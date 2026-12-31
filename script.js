@@ -412,7 +412,7 @@ function showCart(){
 
 // Poster PDF
 function renderPoster(){
- content.innerHTML=pageHeader("poster")+`<div class="panel poster-panel"><div class="poster-toolbar"><div><div class="eyebrow">PROJECT POSTER</div><h2>Lanthanides & Actinides</h2><p class="muted small">Nadir Toprak & Radyoaktivite Elementleri</p></div><a class="btn" href="assets/poster.webp" target="_blank" rel="noopener">Open poster image</a></div><img class="poster-image" src="assets/poster.webp" alt="Erzurum Teknik Üniversitesi kimya posteri: Nadir Toprak ve Radyoaktivite Elementleri — Lantanitler ve Aktinitler"><div class="notice">Bu sürümde gönderdiğin poster görseli gösteriliyor. PDF dosyasını da ayrıca yüklersen aynı alana PDF görüntüleyicisini ekleyebilirim.</div></div>`;
+ content.innerHTML=pageHeader("poster")+`<div class="panel poster-panel"><div class="poster-toolbar"><div><div class="eyebrow">PROJECT POSTER</div><h2>Lanthanides & Actinides</h2><p class="muted small">Nadir Toprak & Radyoaktivite Elementleri</p></div><a class="btn" href="poster.webp" target="_blank" rel="noopener">Open poster image</a></div><img class="poster-image" src="poster.webp" alt="Erzurum Teknik Üniversitesi kimya posteri: Nadir Toprak ve Radyoaktivite Elementleri — Lantanitler ve Aktinitler"><div class="notice">Bu sürümde gönderdiğin poster görseli gösteriliyor. PDF dosyasını da ayrıca yüklersen aynı alana PDF görüntüleyicisini ekleyebilirim.</div></div>`;
 }
 
 // Navigation
