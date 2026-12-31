@@ -411,8 +411,47 @@ function showCart(){
 }
 
 // Poster PDF
-function renderPoster(){
- content.innerHTML=pageHeader("poster")+`<div class="panel poster-panel"><div class="poster-toolbar"><div><div class="eyebrow">PROJECT POSTER</div><h2>Lanthanides & Actinides</h2><p class="muted small">Nadir Toprak & Radyoaktivite Elementleri</p></div><a class="btn" href="poster.webp" target="_blank" rel="noopener">Open poster image</a></div><img class="poster-image" src="poster.webp" alt="Erzurum Teknik Üniversitesi kimya posteri: Nadir Toprak ve Radyoaktivite Elementleri — Lantanitler ve Aktinitler"><div class="notice">Bu sürümde gönderdiğin poster görseli gösteriliyor. PDF dosyasını da ayrıca yüklersen aynı alana PDF görüntüleyicisini ekleyebilirim.</div></div>`;
+
+function renderPoster() {
+  const posterURL = "https://sbsfilip.github.io/elements-byerdem/poster.webp";
+
+  content.innerHTML = `
+    ${pageHeader("poster")}
+
+    <div class="panel poster-panel">
+      <div class="poster-toolbar">
+        <div>
+          <div class="eyebrow">PROJECT POSTER</div>
+          <h2>Lanthanides & Actinides</h2>
+          <p class="muted small">
+            Nadir Toprak & Radyoaktivite Elementleri
+          </p>
+        </div>
+
+        <a class="btn"
+           href="${posterURL}"
+           target="_blank"
+           rel="noopener">
+          Posteri yeni sekmede aç
+        </a>
+      </div>
+
+      <div style="width:100%; text-align:center;">
+        <img
+          class="poster-image"
+          src="${posterURL}"
+          alt="ELEMENTS kimya posteri"
+          style="width:100%; height:auto; display:block;"
+          onerror="this.style.display='none'; document.getElementById('posterError').style.display='block';"
+        >
+
+        <div id="posterError"
+             style="display:none; padding:25px; color:#ff9999;">
+          Poster yüklenemedi. Lütfen sayfayı yenileyin.
+        </div>
+      </div>
+    </div>
+  `;
 }
 
 // Navigation
