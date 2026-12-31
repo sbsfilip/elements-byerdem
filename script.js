@@ -1,5 +1,7 @@
 // ELEMENTS - ilk kapsamli prototip
 const $ = (selector) => document.querySelector(selector);
+// Set this to your Render service URL after deploying server.js. Keep empty for local Node.js.
+const API_BASE = window.ELEMENTS_API_BASE || "";
 const content = $("#content");
 
 const rawElements = [
@@ -31,7 +33,21 @@ const nonmetals = new Set([1,6,7,8,15,16,34]);
 const postMetals = new Set([13,31,49,50,81,82,83,84,113,114,115,116]);
 const lanthanides = new Set(Array.from({length:15},(_,i)=>57+i));
 const actinides = new Set(Array.from({length:15},(_,i)=>89+i));
-const masses = {H:"1.008",He:"4.0026",Li:"6.94",Be:"9.0122",B:"10.81",C:"12.011",N:"14.007",O:"15.999",F:"18.998",Ne:"20.180",Na:"22.990",Mg:"24.305",Al:"26.982",Si:"28.085",P:"30.974",S:"32.06",Cl:"35.45",Ar:"39.948",K:"39.098",Ca:"40.078",Fe:"55.845",Cu:"63.546",Zn:"65.38",Br:"79.904",Ag:"107.868",I:"126.904",Ba:"137.327",Au:"196.967",Hg:"200.592",Pb:"207.2",U:"238.029"};
+const massValues = [
+"1.008","4.0026","6.94","9.0122","10.81","12.011","14.007","15.999","18.998","20.180",
+"22.990","24.305","26.982","28.085","30.974","32.06","35.45","39.948","39.098","40.078",
+"44.956","47.867","50.942","51.996","54.938","55.845","58.933","58.693","63.546","65.38",
+"69.723","72.630","74.922","78.971","79.904","83.798","85.468","87.62","88.906","91.224",
+"92.906","95.95","[98]","101.07","102.906","106.42","107.868","112.414","114.818","118.710",
+"121.760","127.60","126.904","131.293","132.905","137.327","138.905","140.116","140.908","144.242",
+"[145]","150.36","151.964","157.25","158.925","162.500","164.930","167.259","168.934","173.045",
+"174.967","178.49","180.948","183.84","186.207","190.23","192.217","195.084","196.967","200.592",
+"204.38","207.2","208.980","[209]","[210]","[222]","[223]","[226]","[227]","232.038",
+"231.036","238.029","[237]","[244]","[243]","[247]","[247]","[251]","[252]","[257]",
+"[258]","[259]","[266]","[267]","[268]","[269]","[270]","[277]","[278]","[281]",
+"[282]","[285]","[286]","[289]","[290]","[293]","[294]","[294]"
+];
+const masses = Object.fromEntries(rawElements.map(([,symbol],i)=>[symbol,massValues[i]]));
 function category(z){
  if(lanthanides.has(z)) return "Lanthanide";
  if(actinides.has(z)) return "Actinide";
@@ -48,7 +64,7 @@ function category(z){
 }
 const elements = rawElements.map(([name,symbol],i)=>{
  const z=i+1, pos=positions[z]||[null,null];
- return {z,name,symbol,group:pos[0],period:pos[1],mass:masses[symbol]||"Not added",category:category(z)};
+ return {z,name,symbol,group:pos[0],period:pos[1],mass:masses[symbol]||"Not available",category:category(z)};
 });
 const categoryClass = c => ({
  "Alkali metal":"cat-alkali","Alkaline earth metal":"cat-alkaline","Transition metal":"cat-transition",
@@ -64,21 +80,31 @@ const pages = {
  calculator:["05 / CALCULATOR","Chemistry Calculator","Molar mass, mole conversions and solution concentration tools."],
  shop:["06 / SHOP","ELEMENTS Shop","A sample storefront interface with a working demo cart."],
  poster:["MORE / POSTER","Chemistry Poster","View the project poster PDF here."],
- info:["08 / INFO","2026 to the Future","A project that starts with curiosity and looks toward bigger ideas."]
+ profile:["06 / PROFILE","Your Profile","Choose the name your classmates will see in chemistry races."],
+ info:["07 / INFO","2026 to the Future","A project that starts with curiosity and looks toward bigger ideas."]
 };
 let selectedElement = elements[25];
 let activeQuiz = null, quizIndex = 0, quizScore = 0, quizAnswered = false;
 let cart = [];
+let racePollTimer = null;
+let activeRaceCode = "";
+let activeRaceQuestionIndex = 0;
+let activeRacePlayerId = localStorage.getItem("elementsRacePlayerId") || (crypto.randomUUID ? crypto.randomUUID() : `p-${Date.now()}-${Math.random()}`);
+localStorage.setItem("elementsRacePlayerId", activeRacePlayerId);
+const getProfileName = () => (localStorage.getItem("elementsProfileName") || "").trim();
+function stopRacePolling(){ if(racePollTimer){clearInterval(racePollTimer);racePollTimer=null;} }
 
 function pageHeader(key){
  const p=pages[key];
  return `<div class="eyebrow">${p[0]}</div><h1 class="page-title">${p[1]}</h1><p class="page-description">${p[2]}</p>`;
 }
 function renderPage(key){
- if(key==="table") renderTable();
+ stopRacePolling();
+ content.classList.remove("is-detail-view","is-table-view");
+ if(key==="table"){content.classList.add("is-table-view");renderTable();}
  else if(key==="experiment") renderExperiment();
- else if(key==="quiz") renderQuizHome(false);
- else if(key==="poster-quiz") renderQuizHome(true);
+ else if(key==="quiz" || key==="poster-quiz") renderQuizHome(key==="poster-quiz");
+ else if(key==="profile") renderProfile();
  else if(key==="calculator") renderCalculator();
  else if(key==="shop") renderShop();
  else if(key==="poster") renderPoster();
@@ -86,108 +112,66 @@ function renderPage(key){
  document.querySelectorAll(".menu-item").forEach(b=>b.classList.toggle("active",b.dataset.page===key || (key==="element-detail" && b.dataset.page==="table")));
 }
 function renderTable(){
- content.innerHTML=`
- <div class="table-heading"><div><div class="eyebrow">ELEMENTS / 01</div><h1 class="page-title">Periodic Table</h1><p class="page-description">118 elements · Search, filter and select an element to explore its atomic structure.</p></div><div class="table-count">118 ELEMENTS</div></div>
- <section class="panel table-panel">
+ content.innerHTML=`<section class="table-screen">
+  <div class="table-heading"><div><div class="eyebrow">ELEMENTS / 01</div><h1 class="page-title">Periodic Table</h1></div><div class="table-count">118 ELEMENTS</div></div>
   <div class="toolbar table-toolbar">
-   <input id="elementSearch" class="field" placeholder="Search element, symbol or atomic number..." aria-label="Search elements">
+   <input id="elementSearch" class="field" placeholder="Search name, symbol or atomic number..." aria-label="Search elements">
    <select id="categoryFilter" class="select" aria-label="Filter by category"><option value="">All categories</option>${[...new Set(elements.map(e=>e.category))].sort().map(c=>`<option>${c}</option>`).join("")}</select>
    <select id="periodFilter" class="select" aria-label="Filter by period"><option value="">All periods</option>${[1,2,3,4,5,6,7].map(n=>`<option value="${n}">Period ${n}</option>`).join("")}</select>
    <select id="groupFilter" class="select" aria-label="Filter by group"><option value="">All groups</option>${Array.from({length:18},(_,i)=>`<option value="${i+1}">Group ${i+1}</option>`).join("")}</select>
    <button class="btn secondary clear-filters" id="clearElementFilters">Reset</button>
   </div>
-  <div class="legend compact-legend">
-   ${[["Alkali metal","cat-alkali"],["Alkaline earth","cat-alkaline"],["Transition metal","cat-transition"],["Post-transition","cat-post"],["Metalloid","cat-metalloid"],["Nonmetal","cat-nonmetal"],["Halogen","cat-halogen"],["Noble gas","cat-noble"],["Lanthanide","cat-lanthanide"],["Actinide","cat-actinide"]].map(([n,c])=>`<span class="legend-item"><i class="dot ${c}"></i>${n}</span>`).join("")}
-  </div>
+  <div class="legend compact-legend">${[["Alkali metal","cat-alkali"],["Alkaline earth","cat-alkaline"],["Transition metal","cat-transition"],["Post-transition","cat-post"],["Metalloid","cat-metalloid"],["Nonmetal","cat-nonmetal"],["Halogen","cat-halogen"],["Noble gas","cat-noble"],["Lanthanide","cat-lanthanide"],["Actinide","cat-actinide"]].map(([n,c])=>`<span class="legend-item"><i class="dot ${c}"></i>${n}</span>`).join("")}</div>
   <div class="periodic-wrap"><div id="periodicGrid" class="periodic-grid"></div></div>
-  <div class="table-footnote">Select an element to open its detailed profile. On smaller screens, swipe horizontally to view all 18 groups.</div>
-  <div id="elementDetail" aria-live="polite"></div>
  </section>`;
  const grid=$("#periodicGrid");
- elements.forEach(e=>{
-  const pos=positions[e.z]; if(!pos) return;
-  const btn=document.createElement("button");
-  btn.className=`element ${categoryClass(e.category)}`;
-  btn.style.gridColumn=pos[0]; btn.style.gridRow=pos[1]; btn.dataset.z=e.z;
-  btn.innerHTML=`<span class="num">${e.z}</span><span class="sym">${e.symbol}</span><span class="ename">${e.name}</span>`;
-  btn.title=`${e.name} (${e.symbol})`; btn.setAttribute("aria-label",`${e.name}, ${e.symbol}, atomic number ${e.z}`);
-  btn.addEventListener("click",()=>selectElement(e.z));
-  grid.appendChild(btn);
- });
+ elements.forEach(e=>{const pos=positions[e.z];if(!pos)return;const btn=document.createElement("button");btn.className=`element ${categoryClass(e.category)}`;btn.style.gridColumn=pos[0];btn.style.gridRow=pos[1];btn.dataset.z=e.z;btn.innerHTML=`<span class="num">${e.z}</span><span class="sym">${e.symbol}</span><span class="ename">${e.name}</span>`;btn.title=`${e.name} (${e.symbol})`;btn.setAttribute("aria-label",`${e.name}, ${e.symbol}, atomic number ${e.z}`);btn.addEventListener("click",()=>selectElement(e.z));grid.appendChild(btn);});
  ["elementSearch","categoryFilter","periodFilter","groupFilter"].forEach(id=>$("#"+id).addEventListener(id==="elementSearch"?"input":"change",filterElements));
  $("#clearElementFilters").onclick=()=>{["elementSearch","categoryFilter","periodFilter","groupFilter"].forEach(id=>$("#"+id).value="");filterElements();};
 }
 function selectElement(z){
+ content.classList.remove("is-table-view");content.classList.add("is-detail-view");
  selectedElement=elements.find(e=>e.z===Number(z));
- document.querySelectorAll(".element").forEach(b=>b.classList.toggle("selected",Number(b.dataset.z)===selectedElement.z));
  renderElementDetail(selectedElement);
- const detail=$("#elementDetail");
- if(detail) detail.scrollIntoView({behavior:"smooth",block:"nearest"});
+ document.querySelectorAll(".menu-item").forEach(b=>b.classList.toggle("active",b.dataset.page==="table"));
+ content.scrollTop=0;
 }
-const orbitalOrder=[
- ["1s",2],["2s",2],["2p",6],["3s",2],["3p",6],["4s",2],["3d",10],["4p",6],
- ["5s",2],["4d",10],["5p",6],["6s",2],["4f",14],["5d",10],["6p",6],
- ["7s",2],["5f",14],["6d",10],["7p",6]
-];
+const orbitalOrder=[["1s",2],["2s",2],["2p",6],["3s",2],["3p",6],["4s",2],["3d",10],["4p",6],["5s",2],["4d",10],["5p",6],["6s",2],["4f",14],["5d",10],["6p",6],["7s",2],["5f",14],["6d",10],["7p",6]];
 const orbitalExceptions={
- 24:"[Ar] 3d⁵ 4s¹",29:"[Ar] 3d¹⁰ 4s¹",41:"[Kr] 4d⁴ 5s¹",42:"[Kr] 4d⁵ 5s¹",
- 44:"[Kr] 4d⁷ 5s¹",45:"[Kr] 4d⁸ 5s¹",46:"[Kr] 4d¹⁰",47:"[Kr] 4d¹⁰ 5s¹",
-  "46":"[Kr] 4d¹⁰",57:"[Xe] 5d¹ 6s²",58:"[Xe] 4f¹ 5d¹ 6s²",64:"[Xe] 4f⁷ 5d¹ 6s²",
- 78:"[Xe] 4f¹⁴ 5d⁹ 6s¹", "79":"[Xe] 4f¹⁴ 5d¹⁰ 6s¹",89:"[Rn] 6d¹ 7s²",
- 90:"[Rn] 6d² 7s²",91:"[Rn] 5f² 6d¹ 7s²",92:"[Rn] 5f³ 6d¹ 7s²",
- 93:"[Rn] 5f⁴ 6d¹ 7s²",96:"[Rn] 5f⁷ 6d¹ 7s²",103:"[Rn] 5f¹⁴ 7s² 7p¹"
+ 24:"[Ar] 3d5 4s1",29:"[Ar] 3d10 4s1",41:"[Kr] 4d4 5s1",42:"[Kr] 4d5 5s1",44:"[Kr] 4d7 5s1",45:"[Kr] 4d8 5s1",46:"[Kr] 4d10",47:"[Kr] 4d10 5s1",57:"[Xe] 5d1 6s2",58:"[Xe] 4f1 5d1 6s2",59:"[Xe] 4f3 6s2",60:"[Xe] 4f4 6s2",61:"[Xe] 4f5 6s2",62:"[Xe] 4f6 6s2",63:"[Xe] 4f7 6s2",64:"[Xe] 4f7 5d1 6s2",65:"[Xe] 4f9 6s2",66:"[Xe] 4f10 6s2",67:"[Xe] 4f11 6s2",68:"[Xe] 4f12 6s2",69:"[Xe] 4f13 6s2",70:"[Xe] 4f14 6s2",71:"[Xe] 4f14 5d1 6s2",
+ 78:"[Xe] 4f14 5d9 6s1",79:"[Xe] 4f14 5d10 6s1",89:"[Rn] 6d1 7s2",90:"[Rn] 6d2 7s2",91:"[Rn] 5f2 6d1 7s2",92:"[Rn] 5f3 6d1 7s2",93:"[Rn] 5f4 6d1 7s2",96:"[Rn] 5f7 6d1 7s2",103:"[Rn] 5f14 7s2 7p1",110:"[Rn] 5f14 6d9 7s1",111:"[Rn] 5f14 6d10 7s1",112:"[Rn] 5f14 6d10 7s2"
 };
-function orbitalConfiguration(z){
- if(orbitalExceptions[z]) return orbitalExceptions[z];
- let left=z, parts=[];
- for(const [orbital,capacity] of orbitalOrder){
-  if(left<=0)break;
-  const count=Math.min(left,capacity);parts.push(`${orbital}${"⁰¹²³⁴⁵⁶⁷⁸⁹"[count]}`);left-=count;
- }
- return parts.join(" ");
+const nobleCores={He:2,Ne:10,Ar:18,Kr:36,Xe:54,Rn:86};
+function occupancyFor(z){
+ const config=orbitalExceptions[z];let occ={};
+ if(config){const core=config.match(/^\[(He|Ne|Ar|Kr|Xe|Rn)\]/);let left=core?nobleCores[core[1]]:0;if(left){for(const [orb,cap] of orbitalOrder){if(left<=0)break;const n=Math.min(left,cap);occ[orb]=n;left-=n;}}const rest=config.replace(/^\[[A-Za-z]+\]\s*/,"");for(const m of rest.matchAll(/(\d[spdf])(\d+)/g))occ[m[1]]=Number(m[2]);return occ;}
+ let left=z;for(const [orb,cap] of orbitalOrder){if(left<=0)break;const n=Math.min(left,cap);occ[orb]=n;left-=n;}return occ;
 }
-function relativeMass(e){return e.mass==="Not added"?"Veri eklenmemiş":`${e.mass} u`;}
+function superscript(n){return String(n).replace(/\d/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(d)]);}
+function orbitalConfiguration(z){const occ=occupancyFor(z);return orbitalOrder.filter(([orb])=>occ[orb]).map(([orb])=>`${orb}${superscript(occ[orb])}`).join(" ");}
+function shorthandConfiguration(z){const occ=occupancyFor(z);let core="",coreZ=0;for(const [symbol,n] of Object.entries(nobleCores)){if(n<z&&n>coreZ){coreZ=n;core=symbol;}}if(!core)return orbitalConfiguration(z);const base=occupancyFor(coreZ);const suffix=orbitalOrder.filter(([orb])=>(occ[orb]||0)>(base[orb]||0)).map(([orb])=>`${orb}${superscript((occ[orb]||0)-(base[orb]||0))}`);return `[${core}] ${orbitalOrder.filter(([orb])=>(occ[orb]||0)!==(base[orb]||0)).map(([orb])=>`${orb}${superscript(occ[orb]||0)}`).join(" ")}`;}
+function orbitalBoxes(z){const occ=occupancyFor(z);return orbitalOrder.filter(([orb])=>occ[orb]).map(([orb,capacity])=>{const n=occ[orb],boxes=capacity/2;let arrows="";for(let i=0;i<boxes;i++){const up=n>i?"↑":"";const down=n>boxes+i?"↓":"";arrows+=`<span class="orbital-box">${up}${down}</span>`;}return `<div class="orbital-row"><b>${orb}</b><div class="orbital-boxes">${arrows}</div><small>${n}e⁻</small></div>`;}).join("");}
+function relativeMass(e){return e.mass?(/^[\[]/.test(e.mass)?`${e.mass} u (radyoaktif izotop kütle numarası)`:`${e.mass} u`):"Veri yok";}
 function renderElementDetail(e){
- const block=$("#elementDetail");if(!block)return;
- const shellCounts=[];let remaining=e.z;[2,8,18,32,32,18,8].forEach(cap=>{if(remaining>0){const n=Math.min(cap,remaining);shellCounts.push(n);remaining-=n;}});
- const shellText=shellCounts.join(" · ");
- const blockName=e.z<=4?"s":e.z<=10?"p":e.z<=12?"s":e.z<=18?"p":e.z<=20?"s":e.z<=30?"d":e.z<=36?"p":e.z<=38?"s":e.z<=48?"d":e.z<=54?"p":e.z<=56?"s":e.z<=71?"f":e.z<=80?"d":e.z<=86?"p":e.z<=88?"s":e.z<=103?"f":e.z<=112?"d":"p";
+ const shellCounts=[];let remaining=e.z;[2,8,18,32,32,18,8].forEach(cap=>{if(remaining>0){const n=Math.min(cap,remaining);shellCounts.push(n);remaining-=n;}});const shellText=shellCounts.join(" · ");
+ const blockName=e.z<=2?"s":e.z<=10?"p":e.z<=12?"s":e.z<=18?"p":e.z<=20?"s":e.z<=30?"d":e.z<=36?"p":e.z<=38?"s":e.z<=48?"d":e.z<=54?"p":e.z<=56?"s":e.z<=71?"f":e.z<=80?"d":e.z<=86?"p":e.z<=88?"s":e.z<=103?"f":e.z<=112?"d":"p";
  const state=[1,2,7,8,9,10,17,18,36,54,86,118].includes(e.z)?"Gas":[35,80].includes(e.z)?"Liquid":"Usually solid";
- const known={
-  1:["Hydrogen is the lightest element and the most abundant element in the universe.","Stars use hydrogen as the main fuel in nuclear fusion. It is also a constituent of water and many compounds.","Nonmetal; diatomic gas (H₂)."],
-  6:["Carbon forms an extraordinary range of stable compounds because it can form four covalent bonds.","It is central to organic chemistry, living systems, fuels, polymers and advanced materials such as graphene.","Nonmetal; allotropes include graphite and diamond."],
-  7:["Nitrogen makes up most of Earth's atmosphere and is essential to proteins and nucleic acids.","It is used in ammonia and fertilizer production, food packaging and inert atmospheres.","Nonmetal; diatomic gas (N₂)."],
-  8:["Oxygen is a reactive nonmetal and a major component of Earth's crust, oceans and atmosphere.","It is essential for aerobic respiration and is used in medicine, metallurgy and chemical production.","Nonmetal; diatomic gas (O₂)."],
-  26:["Iron is a transition metal known for strength, magnetic behavior and multiple oxidation states.","It is foundational to steel, construction, machinery and transport; it is also essential in hemoglobin.","Transition metal; ferromagnetic at room temperature."],
-  29:["Copper is an excellent electrical and thermal conductor and has been used for thousands of years.","It is used in wiring, electronics, heat exchangers, plumbing and alloys such as bronze and brass.","Transition metal; reddish metallic appearance."],
-  79:["Gold is a dense, relatively unreactive precious metal with high electrical conductivity and corrosion resistance.","It is used in jewelry, electronics, specialized coatings and some medical and scientific applications.","Transition metal; native metal can occur in nature."],
-  92:["Uranium is a heavy actinide whose isotopes are important in nuclear science and energy.","Its use is tightly regulated and requires specialized facilities, monitoring and safeguards.","Actinide; radioactive. No handling or experimentation outside licensed facilities."]};
- const detail=known[e.z]||[`${e.name} is element ${e.z} in the periodic table. Its chemical behavior is influenced by electron arrangement and periodic position.`,`The element is studied in chemistry, materials science and related fields. Its practical importance depends on physical properties, reactivity, abundance and cost.`,`${e.category}; ${state.toLowerCase()} under ordinary conditions (overview).`];
- const mass=e.mass==="Not added"?"Not available in this prototype":`${e.mass} u`;const valence=shellCounts.at(-1)||"—";
- block.innerHTML=`<section class="element-profile"><div class="profile-top"><button class="btn secondary" id="backToTable">← Back to periodic table</button><span class="profile-kicker">ELEMENT PROFILE · ${String(e.z).padStart(3,"0")}</span></div>
- <div class="profile-hero ${categoryClass(e.category)}"><div class="profile-atomic">${e.z}</div><div class="profile-symbol">${e.symbol}</div><div class="profile-name"><h2>${e.name}</h2><p>${e.category} · Period ${e.period??"—"} · Group ${e.group??"—"}</p></div></div>
- <div class="profile-section-heading"><span>01</span><div><h3>Fundamental properties</h3><p>Core identity and periodic position</p></div></div><div class="profile-grid">${[["Atomic number",e.z],["Chemical symbol",e.symbol],["Standard atomic mass",mass],["Group",e.group??"—"],["Period",e.period??"—"],["Block",`${blockName}-block`],["Element family",e.category],["Valence-shell electrons (simple model)",valence],["Shell distribution",shellText],["Typical state (overview)",state],["Element class","Chemical element"],["Periodic-table position",`Group ${e.group??"—"}, Period ${e.period??"—"}`]].map(([k,v])=>`<div class="profile-property"><span>${k}</span><strong>${v}</strong></div>`).join("")}</div>
- <div class="profile-columns"><article class="profile-info"><div class="profile-section-heading"><span>02</span><div><h3>Atomic structure</h3><p>How the atom is organized</p></div></div><p><strong>Protons:</strong> ${e.z}</p><p><strong>Electrons:</strong> ${e.z} in a neutral atom.</p><p><strong>Neutrons:</strong> depend on the isotope. Standard atomic mass is not a neutron count.</p><p><strong>Shell model:</strong> ${shellText}. This is a simplified introductory model, not a full orbital configuration.</p></article>
- <article class="profile-info"><div class="profile-section-heading"><span>03</span><div><h3>Importance and context</h3><p>What makes this element notable?</p></div></div><p>${detail[0]}</p><p>${detail[1]}</p><p>${detail[2]}</p></article></div>
- <div class="profile-section-heading"><span>04</span><div><h3>Chemical behavior and periodic trends</h3><p>How position helps predict properties</p></div></div><div class="profile-grid"><div class="profile-property"><span>Group relationship</span><strong>${e.group?`Elements in group ${e.group} can share patterns in valence-electron arrangement and chemistry.`:"Group position is not assigned in this table layout."}</strong></div><div class="profile-property"><span>Period relationship</span><strong>${e.period?`Period ${e.period} indicates the principal occupied shell level in the basic periodic model.`:"Period not assigned."}</strong></div><div class="profile-property"><span>Reactivity overview</span><strong>Reactivity depends on electron structure, bonding, conditions and the substances involved; category alone is not enough.</strong></div></div>
- <div class="profile-section-heading"><span>05</span><div><h3>Electron configuration</h3><p>Orbital arrangement and atomic mass</p></div></div>
- <div class="profile-grid orbital-grid">
-  <div class="profile-property"><span>Relative atomic mass (Aᵣ)</span><strong>${relativeMass(e)}</strong></div>
-  <div class="profile-property orbital-wide"><span>Orbital electron configuration · Aufbau approximation</span><strong class="orbital-value">${orbitalConfiguration(e.z)}</strong></div>
-  <div class="profile-property"><span>Shell distribution</span><strong>${shellText}</strong></div>
- </div>
- <div class="profile-note"><strong>Scientific note:</strong> Orbital configurations are generated using the Aufbau filling order; some transition-metal and heavy-element configurations have known exceptions. The common exceptions included here are displayed explicitly. Atomic masses are only populated for selected elements in this prototype; missing values are labelled rather than estimated.</div><div class="toolbar profile-actions"><button class="btn" id="profileExperiment">Use in EXPERIMENT</button><button class="btn secondary" id="profileCalculator">Calculate with ${e.symbol}</button></div></section>`;
- $("#backToTable").onclick=()=>{renderTable();setTimeout(()=>document.querySelector(`[data-z="${e.z}"]`)?.scrollIntoView({block:"center",behavior:"smooth"}),0);};
- $("#profileExperiment").onclick=()=>{renderPage("experiment");$("#compoundInput").value=e.symbol;updateFormulaPreview();};
- $("#profileCalculator").onclick=()=>{renderPage("calculator");$("#formulaInput").value=e.symbol;calculateMolarMass();};
+ content.innerHTML=`<section class="element-detail-page"><div class="detail-toolbar"><button class="btn secondary" id="backToTable">← PERİYODİK TABLOYA DÖN</button><span class="profile-kicker">ELEMENT DOSYASI / ${String(e.z).padStart(3,"0")}</span></div>
+ <div class="detail-hero ${categoryClass(e.category)}"><div class="detail-atomic">${e.z}</div><div class="detail-symbol">${e.symbol}</div><div><h1>${e.name}</h1><p>${e.category} · Periyot ${e.period??"—"} · Grup ${e.group??"—"}</p></div></div>
+ <div class="detail-grid"><article class="detail-card"><span>Atom numarası</span><strong>${e.z}</strong></article><article class="detail-card"><span>Atom kütlesi</span><strong>${relativeMass(e)}</strong></article><article class="detail-card"><span>Mol kütlesi</span><strong>${e.mass?`${e.mass} g/mol${e.mass.startsWith("[")?" (izotop yaklaşık)":""}`:"Veri yok"}</strong></article><article class="detail-card"><span>Grup / Periyot</span><strong>${e.group??"—"} / ${e.period??"—"}</strong></article><article class="detail-card"><span>Blok</span><strong>${blockName}-blok</strong></article><article class="detail-card"><span>Elektron katmanları</span><strong>${shellText}</strong></article></div>
+ <section class="detail-section"><div class="detail-section-title"><span>01</span><div><h2>Elektron dizilimi</h2><p>Orbital dolum sırasına göre tam ve kısaltılmış gösterim</p></div></div><div class="config-card"><label>Kısaltılmış elektron dizilimi</label><strong class="config-short">${shorthandConfiguration(e.z)}</strong><label>Tam elektron dizilimi</label><strong class="config-full">${orbitalConfiguration(e.z)}</strong></div></section>
+ <section class="detail-section"><div class="detail-section-title"><span>02</span><div><h2>Orbital şeması</h2><p>Her orbital kutusunda elektronlar oklarla gösterilir (↑ / ↓)</p></div></div><div class="orbital-diagram">${orbitalBoxes(e.z)}</div></section>
+ <section class="detail-section"><div class="detail-section-title"><span>03</span><div><h2>Atom yapısı</h2><p>Nötr atom için temel parçacık sayıları</p></div></div><div class="detail-grid"><article class="detail-card"><span>Proton</span><strong>${e.z}</strong></article><article class="detail-card"><span>Elektron</span><strong>${e.z}</strong></article><article class="detail-card"><span>Nötron</span><strong>İzotopa bağlı</strong></article></div><p class="detail-note">Standart atom kütlesi, tek bir atomdaki nötron sayısını doğrudan vermez. Nötron sayısı seçilen izotopa göre değişir.</p></section>
+ <div class="detail-actions"><button class="btn" id="profileExperiment">Deney alanında kullan</button><button class="btn secondary" id="profileCalculator">Mol kütlesi hesaplayıcısında aç</button></div>
+ </section>`;
+ $("#backToTable").onclick=()=>renderPage("table");
+ $("#profileExperiment").onclick=()=>{renderPage("experiment");const input=$("#compoundInput");if(input){input.value=e.symbol;updateFormulaPreview();}};
+ $("#profileCalculator").onclick=()=>{renderPage("calculator");const input=$("#formulaInput");if(input){input.value=e.symbol;calculateMolarMass();}};
+ content.scrollTop=0;
 }
 function filterElements(){
  const q=$("#elementSearch").value.trim().toLowerCase(),cat=$("#categoryFilter").value,period=$("#periodFilter").value,group=$("#groupFilter").value;
- document.querySelectorAll(".element").forEach(b=>{
-  const e=elements[Number(b.dataset.z)-1];
-  const match=(!q||e.name.toLowerCase().includes(q)||e.symbol.toLowerCase().includes(q)||String(e.z)===q)&&(!cat||e.category===cat)&&(!period||String(e.period)===period)&&(!group||String(e.group)===group);
-  b.classList.toggle("dimmed",!match);
- });
+ document.querySelectorAll(".element").forEach(b=>{const e=elements[Number(b.dataset.z)-1];const match=(!q||e.name.toLowerCase().includes(q)||e.symbol.toLowerCase().includes(q)||String(e.z)===q)&&(!cat||e.category===cat)&&(!period||String(e.period)===period)&&(!group||String(e.group)===group);b.classList.toggle("dimmed",!match);});
 }
 // EXPERIMENT LAB
 // Product prediction is intentionally limited to a small set of well-known,
@@ -264,8 +248,8 @@ function renderExperiment(){
    <div id="reactionResult" aria-live="polite"></div>
   </section>
   <section class="panel study-assistant">
-   <div class="lab-heading"><div><div class="eyebrow">03 / STUDY ASSISTANT</div><h2>Chemistry guide</h2></div><span class="assistant-tag">AI-READY</span></div>
-   <p class="muted small">Ask a guided question about formulas, reaction types or balancing. This prototype provides built-in explanations; connecting a real AI model requires a secure server/API integration.</p>
+   <div class="lab-heading"><div><div class="eyebrow">03 / STUDY ASSISTANT</div><h2>Chemistry guide</h2></div><span class="assistant-tag">AI ASSISTANT</span></div>
+   <p class="muted small">Ask chemistry questions in natural language. The assistant connects to the server-side OpenAI Responses API; your API key stays on the server.</p>
    <div class="assistant-prompts"><button class="prompt-chip" data-question="How do I balance a chemical equation?">How to balance?</button><button class="prompt-chip" data-question="What is a synthesis reaction?">Synthesis reaction</button><button class="prompt-chip" data-question="What does a subscript mean in a formula?">Subscripts</button></div>
    <div class="assistant-chat" id="assistantChat"><div class="assistant-message">Hello! Choose a topic above and I’ll explain the chemistry step by step.</div></div>
    <form id="assistantForm" class="assistant-input-row"><input id="assistantQuestion" class="field" placeholder="Write a chemistry question..." autocomplete="off"><button class="btn" type="submit">Ask</button></form>
@@ -280,15 +264,19 @@ function renderExperiment(){
  $("#analyzeReaction").onclick=analyzeReaction;
  $("#clearReaction").onclick=()=>{$("#reactantsInput").value="";$("#compoundInput").value="";history=[];updateFormulaPreview();$("#reactionResult").innerHTML="";};
  $("#reactantsInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();analyzeReaction();}});
- const answerQuestion=q=>{
-  const s=q.toLowerCase();let answer;
-  if(s.includes("balanc"))answer="To balance an equation, count each type of atom on both sides. Change only the coefficients in front of formulas—not the subscripts inside formulas. Repeat until every element has the same atom count on both sides.";
-  else if(s.includes("synthesis")||s.includes("birleş"))answer="A synthesis (combination) reaction is a reaction in which two or more reactants form one product. A general pattern is A + B → AB. The actual products depend on the substances and reaction conditions.";
-  else if(s.includes("subscript")||s.includes("indis"))answer="A subscript tells how many atoms of the element immediately before it are present in one formula unit or molecule. For example, H₂O has two hydrogen atoms and one oxygen atom. A coefficient multiplies the entire formula.";
-  else answer="I can help with formula writing, subscripts, reaction types and equation balancing. Try one of the suggested topics, or enter reactants in the Reaction workspace to see a balanced classroom example.";
-  const chat=$("#assistantChat");chat.insertAdjacentHTML("beforeend",`<div class="user-message">${escapeHTML(q)}</div><div class="assistant-message">${answer}</div>`);chat.scrollTop=chat.scrollHeight;
+ const answerQuestion=async q=>{
+  const chat=$("#assistantChat");
+  const user=document.createElement("div");user.className="user-message";user.textContent=q;chat.appendChild(user);
+  const loading=document.createElement("div");loading.className="assistant-message assistant-loading";loading.textContent="Thinking…";chat.appendChild(loading);chat.scrollTop=chat.scrollHeight;
+  document.querySelectorAll(".prompt-chip,#assistantForm button").forEach(b=>b.disabled=true);
+  try{
+   const response=await fetch(`${API_BASE}/api/chemistry-assistant`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q})});
+   const data=await response.json();if(!response.ok)throw new Error(data.error||"Assistant service is unavailable.");
+   loading.textContent=data.answer||"No answer was returned.";
+  }catch(err){loading.textContent=`Assistant connection error: ${err.message}. Check that the ELEMENTS server is running and the API key is configured.`;loading.classList.add("assistant-error");}
+  finally{document.querySelectorAll(".prompt-chip,#assistantForm button").forEach(b=>b.disabled=false);chat.scrollTop=chat.scrollHeight;}
  };
- $("#assistantForm").onsubmit=e=>{e.preventDefault();const q=$("#assistantQuestion").value.trim();if(!q)return;answerQuestion(q);$("#assistantQuestion").value="";};
+ $("#assistantForm").onsubmit=e=>{e.preventDefault();const q=$("#assistantQuestion").value.trim();if(!q)return;$("#assistantQuestion").value="";answerQuestion(q);};
  document.querySelectorAll(".prompt-chip").forEach(b=>b.onclick=()=>answerQuestion(b.dataset.question));
  updateFormulaPreview();
 }
@@ -334,28 +322,103 @@ const posterQuestions=[
  {q:"What is one important use of neodymium?",a:["Permanent magnets","Table salt","Glass of water","Paper production"],c:0,why:"Neodymium is used in powerful permanent magnets."},
  {q:"What is an important environmental concern in rare-earth extraction?",a:["Mining waste and pollution","No energy use","No land disturbance","It creates oxygen"],c:0,why:"Mining and processing can create waste and pollution if not managed well."}
 ];
-function renderQuizHome(isPoster){
- const key=isPoster?"poster-quiz":"quiz",qs=isPoster?posterQuestions:generalQuestions;
- content.innerHTML=pageHeader(key)+`<div class="panel"><div class="eyebrow">${isPoster?"POSTER KNOWLEDGE":"GENERAL CHEMISTRY"}</div><h2>${isPoster?"Lanthanides & Actinides":"Test Your Chemistry Knowledge"}</h2><p class="muted small">${qs.length} questions · Multiple choice · Explanations after each answer</p><button class="btn" id="startQuiz">Start quiz</button></div><div id="quizArea"></div>`;
- $("#startQuiz").onclick=()=>startQuiz(qs);
+function renderProfile(){
+ const current=getProfileName();
+ content.innerHTML=pageHeader("profile")+`<section class="panel profile-panel"><div class="eyebrow">CLASSROOM IDENTITY</div><h2>How should we call you?</h2><p class="muted small">This name will appear in the live race room and leaderboard.</p><label class="profile-label" for="profileNameInput">Display name</label><input id="profileNameInput" class="field" maxlength="24" placeholder="Enter your name" value="${escapeHTML(current)}"><div class="profile-actions"><button class="btn" id="saveProfile">Save profile</button><span id="profileSaved" class="muted small">${current?`Current name: ${escapeHTML(current)}`:"No name saved yet."}</span></div></section>`;
+ $("#saveProfile").onclick=()=>{const name=$("#profileNameInput").value.trim();if(!name){alert("Please enter your name.");return;}localStorage.setItem("elementsProfileName",name);$("#profileSaved").textContent=`Saved as: ${name}`;};
 }
-function startQuiz(qs){activeQuiz=qs;quizIndex=0;quizScore=0;quizAnswered=false;showQuestion();}
+function renderQuizHome(isPoster){
+ const key=isPoster?"poster-quiz":"quiz";
+ content.innerHTML=pageHeader(key)+`<div class="quiz-hub-grid">
+  <button class="quiz-hub-card" id="openPractice"><span class="quiz-hub-icon">✎</span><span class="eyebrow">LEARN AT YOUR PACE</span><strong>ALIŞTIRMALAR</strong><small>Konuları çalış, soruları çöz ve cevaplarının açıklamalarını gör.</small><b>Alıştırmalara git →</b></button>
+  <button class="quiz-hub-card race-card" id="openRaces"><span class="quiz-hub-icon">🏁</span><span class="eyebrow">CLASSROOM LIVE</span><strong>YARIŞLAR</strong><small>Oda koduyla arkadaşlarına katıl, yönetici yarışmayı başlattığında yarış.</small><b>Yarışlara git →</b></button>
+ </div><div id="quizHubContent"></div>`;
+ $("#openPractice").onclick=()=>renderPracticeChooser(isPoster);
+ $("#openRaces").onclick=renderRaceLobby;
+}
+function renderPracticeChooser(isPoster){
+ const area=$("#quizHubContent");
+ area.innerHTML=`<section class="panel quiz-practice-panel"><div class="eyebrow">PRACTICE MODE</div><h2>Alıştırmalar</h2><p class="muted small">İstediğin konuyu seç ve kendi hızında ilerle.</p><div class="practice-options"><button class="btn" id="startGeneralPractice">Genel Kimya Alıştırmaları</button><button class="btn secondary" id="startPosterPractice">Lantanitler & Aktinitler</button></div><div id="practiceArea"></div></section>`;
+ $("#startGeneralPractice").onclick=()=>startQuiz(generalQuestions,"#practiceArea");
+ $("#startPosterPractice").onclick=()=>startQuiz(posterQuestions,"#practiceArea");
+ if(isPoster) $("#startPosterPractice").focus();
+}
+function renderRaceLobby(){
+ stopRacePolling();
+ const area=$("#quizHubContent");
+ area.innerHTML=`<section class="panel race-lobby"><div class="eyebrow">LIVE CLASSROOM COMPETITION</div><h2>Yarışma Odası</h2><p class="muted small">Yönetici oda oluşturur. Katılımcılar 6 haneli kodla katılır. Yarışmayı yalnızca yönetici başlatabilir.</p>
+ <div class="race-profile-note">Katılımcı: <strong>${escapeHTML(getProfileName()||"Profil adı belirlenmedi")}</strong> · <button class="text-button" id="goProfile">Profili düzenle</button></div>
+ <div class="race-join-grid"><div><label for="raceCodeInput">Oda kodu</label><input id="raceCodeInput" class="field" inputmode="numeric" maxlength="6" placeholder="Örn. 482193"><button class="btn" id="joinRace">Odaya katıl</button></div><div class="race-admin-box"><label for="raceAdminPassword">Yönetici şifresi</label><input id="raceAdminPassword" class="field" type="password" placeholder="Yalnızca yönetici"><button class="btn secondary" id="createRace">Yeni yarışma oluştur</button></div></div>
+ <div id="raceRoomView"></div></section>`;
+ $("#goProfile").onclick=()=>renderPage("profile");
+ $("#createRace").onclick=createRaceRoom;
+ $("#joinRace").onclick=joinRaceRoom;
+ $("#raceCodeInput").addEventListener("keydown",e=>{if(e.key==="Enter")joinRaceRoom();});
+}
+async function raceRequest(url,options={}){
+ const response=await fetch(`${API_BASE}${url}`,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
+ const data=await response.json().catch(()=>({error:"Sunucudan geçersiz yanıt alındı."}));
+ if(!response.ok)throw new Error(data.error||"İşlem tamamlanamadı.");
+ return data;
+}
+async function createRaceRoom(){
+ const password=$("#raceAdminPassword").value.trim();if(!password){alert("Yönetici şifresini gir.");return;}
+ try{const data=await raceRequest("/api/race/rooms",{method:"POST",headers:{"x-admin-password":password},body:"{}"});activeRaceCode=data.room.code;renderRaceRoom(data.room);startRacePolling();}
+ catch(err){alert(err.message);}
+}
+async function joinRaceRoom(){
+ const name=getProfileName();if(!name){alert("Önce MAIN MENU > PROFILE bölümünden ismini kaydet.");return;}
+ const code=$("#raceCodeInput").value.replace(/\D/g,"").slice(0,6);if(code.length!==6){alert("6 haneli oda kodunu gir.");return;}
+ try{const room=await raceRequest(`/api/race/rooms/${code}/join`,{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,name})});activeRaceCode=code;renderRaceRoom(room);startRacePolling();}
+ catch(err){alert(err.message);}
+}
+function renderRaceRoom(room){
+ activeRaceQuestionIndex = room.questionIndex || 0;
+ const target=$("#raceRoomView");if(!target)return;
+ const isAdmin=!!$("#raceAdminPassword")?.value.trim();
+ const statusText={waiting:"Katılımcılar bekleniyor",running:"YARIŞMA DEVAM EDİYOR",finished:"YARIŞMA TAMAMLANDI"}[room.status]||room.status;
+ target.innerHTML=`<div class="race-room-card"><div class="race-room-head"><div><span class="eyebrow">ROOM CODE</span><div class="race-room-code">${room.code}</div></div><span class="race-status ${room.status}">${statusText}</span></div>
+ <div class="race-room-columns"><div class="race-main-stage">${room.status==="waiting"?`<h3>Başlamak için hazırız!</h3><p class="muted small">Yönetici yarışmayı başlatana kadar bu ekranda bekle. Katılımcı listesi otomatik güncellenir.</p>${isAdmin?`<button class="btn" id="startRaceNow">YARIŞMAYI BAŞLAT</button>`:`<div class="waiting-note">Yönetici başlatması bekleniyor…</div>`}`:room.status==="running"?`<div class="race-timer">${String(room.remainingSeconds).padStart(2,"0")}<small> SANİYE</small></div><div class="quiz-top"><span>SORU ${room.questionIndex+1} / ${room.questionCount}</span><span>+100 PUAN</span></div><h3 class="race-question">${escapeHTML(room.question.q)}</h3>${room.isParticipant?`<div class="race-answers">${room.question.a.map((a,i)=>`<button class="answer-option race-answer" data-race-answer="${i}" ${room.myAnswered?"disabled":""}>${String.fromCharCode(65+i)}. ${escapeHTML(a)}</button>`).join("")}</div><div class="waiting-note">${room.myAnswered?"Cevabın kaydedildi. Sonraki soruyu bekle.":"Cevabını seç. Her soru için tek cevap hakkın var."}</div>`:`<div class="waiting-note">Yönetici ekranı · Katılımcıların cevapları ve skorları canlı izleniyor.</div>`}`:`<div class="eyebrow">FINAL RESULTS</div><h3>Yarışma sona erdi!</h3><p class="muted small">Tüm sorular tamamlandı. Tebrikler!</p><div class="race-final-list">${room.results.map((p,i)=>`<div class="race-result-row"><b>${i+1}</b><span>${escapeHTML(p.name)}</span><strong>${p.score} puan</strong></div>`).join("")}</div>`}</div>
+ <aside class="race-scoreboard"><h3>CANLI SKOR</h3><div class="race-player-count">${room.players.length} katılımcı</div>${room.players.length?room.players.map((p,i)=>`<div class="race-player-row"><span class="race-rank">${i+1}</span><span class="race-player-name">${escapeHTML(p.name)}</span><strong>${p.score}</strong></div>`).join(""):`<p class="muted small">Henüz katılımcı yok.</p>`}</aside></div></div>`;
+ if(room.status==="waiting"&&isAdmin){$("#startRaceNow").onclick=startRaceNow;}
+ if(room.status==="running"&&!room.myAnswered){target.querySelectorAll("[data-race-answer]").forEach(b=>b.onclick=()=>submitRaceAnswer(Number(b.dataset.raceAnswer)));}
+}
+async function startRaceNow(){
+ const password=$("#raceAdminPassword")?.value.trim();if(!password)return;
+ try{await raceRequest(`/api/race/rooms/${activeRaceCode}/start`,{method:"POST",headers:{"x-admin-password":password},body:"{}"});await pollRaceRoom();}
+ catch(err){alert(err.message);}
+}
+async function submitRaceAnswer(choice){
+ try{const data=await raceRequest(`/api/race/rooms/${activeRaceCode}/answer`,{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,choice,questionIndex:activeRaceQuestionIndex})});renderRaceRoom(data.room);}
+ catch(err){alert(err.message);}
+}
+async function pollRaceRoom(){
+ if(!activeRaceCode)return;
+ try{const room=await raceRequest(`/api/race/rooms/${activeRaceCode}?playerId=${encodeURIComponent(activeRacePlayerId)}`);renderRaceRoom(room);if(room.status==="finished")stopRacePolling();}
+ catch(err){stopRacePolling();const target=$("#raceRoomView");if(target)target.innerHTML=`<p class="race-error">${escapeHTML(err.message)}</p>`;}
+}
+function startRacePolling(){stopRacePolling();pollRaceRoom();racePollTimer=setInterval(pollRaceRoom,1000);}
+function startQuiz(qs,targetSelector="#quizArea"){
+ activeQuiz=qs;quizIndex=0;quizScore=0;quizAnswered=false;window.activeQuizTarget=targetSelector;showQuestion();
+}
 function showQuestion(){
- const area=$("#quizArea"),q=activeQuiz[quizIndex];
+ const area=$(window.activeQuizTarget||"#quizArea"),q=activeQuiz[quizIndex];if(!area)return;
  area.innerHTML=`<div class="panel" style="margin-top:16px"><div class="quiz-top"><span>QUESTION ${quizIndex+1} / ${activeQuiz.length}</span><span>SCORE: ${quizScore}</span></div><div class="quiz-question">${q.q}</div><div class="answer-list">${q.a.map((a,i)=>`<button class="answer-option" data-answer="${i}">${String.fromCharCode(65+i)}. ${a}</button>`).join("")}</div><div id="answerFeedback"></div><button class="btn" id="nextQuestion" disabled>${quizIndex===activeQuiz.length-1?"See result":"Next question"}</button></div>`;
- document.querySelectorAll(".answer-option").forEach(b=>b.onclick=()=>answerQuestion(Number(b.dataset.answer)));
- $("#nextQuestion").onclick=()=>{quizIndex++;if(quizIndex<activeQuiz.length)showQuestion();else showQuizResult();};
+ area.querySelectorAll(".answer-option").forEach(b=>b.onclick=()=>answerQuestion(Number(b.dataset.answer)));
+ area.querySelector("#nextQuestion").onclick=()=>{quizIndex++;if(quizIndex<activeQuiz.length)showQuestion();else showQuizResult();};
 }
 function answerQuestion(choice){
  if(quizAnswered)return;quizAnswered=true;
  const q=activeQuiz[quizIndex];if(choice===q.c)quizScore++;
- document.querySelectorAll(".answer-option").forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add("correct");else if(i===choice)b.classList.add("wrong");});
- $("#answerFeedback").innerHTML=`<p class="small ${choice===q.c?"":"muted"}">${choice===q.c?"Correct!":"Not quite."} ${q.why}</p>`;
- $("#nextQuestion").disabled=false;
+ const area=$(window.activeQuizTarget||"#quizArea");
+ area.querySelectorAll(".answer-option").forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add("correct");else if(i===choice)b.classList.add("wrong");});
+ area.querySelector("#answerFeedback").innerHTML=`<p class="small ${choice===q.c?"":"muted"}">${choice===q.c?"Correct!":"Not quite."} ${q.why}</p>`;
+ area.querySelector("#nextQuestion").disabled=false;
 }
 function showQuizResult(){
- $("#quizArea").innerHTML=`<div class="panel" style="margin-top:16px"><div class="eyebrow">QUIZ COMPLETED</div><h2>Your score: ${quizScore} / ${activeQuiz.length}</h2><p class="muted small">You have completed this quiz.</p><button class="btn" id="retryQuiz">Try again</button></div>`;
- $("#retryQuiz").onclick=()=>startQuiz(activeQuiz);
+ const area=$(window.activeQuizTarget||"#quizArea");
+ area.innerHTML=`<div class="panel" style="margin-top:16px"><div class="eyebrow">QUIZ COMPLETED</div><h2>Your score: ${quizScore} / ${activeQuiz.length}</h2><p class="muted small">You have completed this quiz.</p><button class="btn" id="retryQuiz">Try again</button></div>`;
+ area.querySelector("#retryQuiz").onclick=()=>startQuiz(activeQuiz,window.activeQuizTarget||"#quizArea");
 }
 
 // Calculator
@@ -411,47 +474,8 @@ function showCart(){
 }
 
 // Poster PDF
-
-function renderPoster() {
-  const posterURL = "https://sbsfilip.github.io/elements-byerdem/poster.webp";
-
-  content.innerHTML = `
-    ${pageHeader("poster")}
-
-    <div class="panel poster-panel">
-      <div class="poster-toolbar">
-        <div>
-          <div class="eyebrow">PROJECT POSTER</div>
-          <h2>Lanthanides & Actinides</h2>
-          <p class="muted small">
-            Nadir Toprak & Radyoaktivite Elementleri
-          </p>
-        </div>
-
-        <a class="btn"
-           href="${posterURL}"
-           target="_blank"
-           rel="noopener">
-          Posteri yeni sekmede aç
-        </a>
-      </div>
-
-      <div style="width:100%; text-align:center;">
-        <img
-          class="poster-image"
-          src="${posterURL}"
-          alt="ELEMENTS kimya posteri"
-          style="width:100%; height:auto; display:block;"
-          onerror="this.style.display='none'; document.getElementById('posterError').style.display='block';"
-        >
-
-        <div id="posterError"
-             style="display:none; padding:25px; color:#ff9999;">
-          Poster yüklenemedi. Lütfen sayfayı yenileyin.
-        </div>
-      </div>
-    </div>
-  `;
+function renderPoster(){
+ content.innerHTML=pageHeader("poster")+`<div class="panel poster-panel"><div class="poster-toolbar"><div><div class="eyebrow">PROJECT POSTER</div><h2>Lanthanides & Actinides</h2><p class="muted small">Nadir Toprak & Radyoaktivite Elementleri</p></div><a class="btn" href="./poster.webp" target="_blank" rel="noopener">Open poster image</a></div><img class="poster-image" src="./poster.webp" alt="Erzurum Teknik Üniversitesi kimya posteri: Nadir Toprak ve Radyoaktivite Elementleri — Lantanitler ve Aktinitler"><div class="notice">Bu sürümde gönderdiğin poster görseli gösteriliyor. PDF dosyasını da ayrıca yüklersen aynı alana PDF görüntüleyicisini ekleyebilirim.</div></div>`;
 }
 
 // Navigation
@@ -459,22 +483,34 @@ document.querySelectorAll(".menu-item").forEach(button=>{
  button.addEventListener("click",()=>renderPage(button.dataset.page));
 });
 
-// Announcements: locally managed by the site owner in this browser.
-const ANNOUNCEMENT_KEY="elements_by_erdem_announcements_v1";
-function getAnnouncements(){try{return JSON.parse(localStorage.getItem(ANNOUNCEMENT_KEY)||"[]");}catch{return [];}}
-function saveAnnouncements(items){localStorage.setItem(ANNOUNCEMENT_KEY,JSON.stringify(items));}
+// Shared announcements are stored by the server and shown to every visitor.
+let announcementItems=[];
+async function loadAnnouncements(){
+ const list=$("#announcementList"),badge=$("#announcementBadge");
+ try{const response=await fetch(`${API_BASE}/api/announcements`);if(!response.ok)throw new Error("Announcement service unavailable");announcementItems=await response.json();renderAnnouncements();}
+ catch(err){list.innerHTML='<div class="announcement-empty">Announcements could not be loaded. Please try again later.</div>';badge.textContent="!";badge.hidden=false;}
+}
 function renderAnnouncements(){
- const items=getAnnouncements(),list=$("#announcementList"),badge=$("#announcementBadge");
- badge.textContent=items.length;badge.hidden=!items.length;
- list.innerHTML=items.length?items.map((a,i)=>`<article class="announcement-card"><div class="announcement-meta">${new Date(a.date).toLocaleDateString("tr-TR")} · BY ERDEM</div><h3>${escapeHTML(a.title)}</h3><p>${escapeHTML(a.body).replace(/\n/g,"<br>")}</p><button class="announcement-delete" data-delete-announcement="${i}">Delete</button></article>`).join(""):`<div class="announcement-empty">No announcements yet.</div>`;
- list.querySelectorAll("[data-delete-announcement]").forEach(b=>b.onclick=()=>{const next=getAnnouncements();next.splice(Number(b.dataset.deleteAnnouncement),1);saveAnnouncements(next);renderAnnouncements();});
+ const list=$("#announcementList"),badge=$("#announcementBadge");badge.textContent=announcementItems.length;badge.hidden=!announcementItems.length;
+ list.innerHTML=announcementItems.length?announcementItems.map(a=>`<article class="announcement-card"><div class="announcement-meta">${new Date(a.date).toLocaleDateString("tr-TR")} · BY ERDEM</div><h3>${escapeHTML(a.title)}</h3><p>${escapeHTML(a.body).replace(/\n/g,"<br>")}</p><button class="announcement-delete" data-delete-announcement="${escapeHTML(a.id)}">Delete</button></article>`).join(""):'<div class="announcement-empty">No announcements yet.</div>';
+ list.querySelectorAll("[data-delete-announcement]").forEach(button=>{button.hidden=!$("#announcementPassword")?.value;button.onclick=async()=>{
+  const password=$("#announcementPassword").value;if(!password){alert("Enter the admin password first.");return;}
+  try{const response=await fetch(`${API_BASE}/api/announcements/${encodeURIComponent(button.dataset.deleteAnnouncement)}`,{method:"DELETE",headers:{"x-admin-password":password}});const data=await response.json();if(!response.ok)throw new Error(data.error||"Could not delete announcement.");await loadAnnouncements();}catch(err){alert(err.message);}
+ };});
 }
 function initAnnouncements(){
  const drawer=$("#announcementDrawer"),toggle=$("#announcementToggle");
- renderAnnouncements();
- toggle.onclick=()=>{drawer.hidden=!drawer.hidden;toggle.setAttribute("aria-expanded",String(!drawer.hidden));if(!drawer.hidden)renderAnnouncements();};
+ loadAnnouncements();
+ $("#announcementPassword").addEventListener("input",renderAnnouncements);
+ toggle.onclick=()=>{drawer.hidden=!drawer.hidden;toggle.setAttribute("aria-expanded",String(!drawer.hidden));if(!drawer.hidden)loadAnnouncements();};
  $("#closeAnnouncements").onclick=()=>{drawer.hidden=true;toggle.setAttribute("aria-expanded","false");};
- $("#publishAnnouncement").onclick=()=>{const title=$("#announcementTitle").value.trim(),body=$("#announcementBody").value.trim();if(!title||!body){alert("Please enter both a title and announcement.");return;}const items=getAnnouncements();items.unshift({title,body,date:new Date().toISOString()});saveAnnouncements(items);$("#announcementTitle").value="";$("#announcementBody").value="";renderAnnouncements();};
+ $("#publishAnnouncement").onclick=async()=>{
+  const title=$("#announcementTitle").value.trim(),body=$("#announcementBody").value.trim(),password=$("#announcementPassword").value;
+  if(!title||!body||!password){alert("Enter the title, announcement and admin password.");return;}
+  const button=$("#publishAnnouncement");button.disabled=true;
+  try{const response=await fetch(`${API_BASE}/api/announcements`,{method:"POST",headers:{"Content-Type":"application/json","x-admin-password":password},body:JSON.stringify({title,body})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Could not publish announcement.");$("#announcementTitle").value="";$("#announcementBody").value="";await loadAnnouncements();alert("Announcement published for all visitors.");}
+  catch(err){alert(err.message);}finally{button.disabled=false;}
+ };
 }
 // Startup: keep splash visible for at least 2 seconds and until UI is ready.
 document.addEventListener("DOMContentLoaded",()=>{

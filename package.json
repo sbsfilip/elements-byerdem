@@ -1,0 +1,17 @@
+{
+  "name": "elements-by-erdem",
+  "version": "2.0.0",
+  "private": true,
+  "description": "ELEMENTS chemistry learning platform",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0"
+  }
+}
