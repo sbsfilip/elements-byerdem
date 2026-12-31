@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101c32">
+  <title>ELEMENTS | BY ERDEM</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <section id="splash" class="splash" aria-label="ELEMENTS yükleniyor">
+    <div class="splash-center">
+      <div class="splash-brand">
+        <div class="splash-logo">E</div>
+        <div class="splash-word">ELEMENTS</div>
+      </div>
+      <div class="by-erdem">BY ERDEM</div>
+    </div>
+    <div class="loading">
+      <span class="spinner"></span>
+      <span>Loading...</span>
+    </div>
+  </section>
+
+  <div id="app" class="app is-hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">E</div>
+        <span>ELEMENTS</span>
+      </div>
+      <div class="topbar-actions"><button class="announcement-trigger" id="announcementToggle" aria-label="Announcements" aria-expanded="false"><span class="bell-icon">♢</span><span>ANNOUNCEMENTS</span><b id="announcementBadge" class="announcement-badge">0</b></button><div class="topbar-right">BY ERDEM</div></div>
+    </header>
+    <section class="announcement-drawer" id="announcementDrawer" aria-label="Announcements" hidden>
+      <div class="announcement-head"><div><div class="eyebrow">BY ERDEM / UPDATES</div><h2>Announcements</h2></div><button id="closeAnnouncements" class="drawer-close" aria-label="Close announcements">×</button></div>
+      <div id="announcementList" class="announcement-list"></div>
+      <div class="announcement-admin"><label for="announcementTitle">New announcement</label><input id="announcementTitle" class="field" maxlength="90" placeholder="Announcement title"><textarea id="announcementBody" class="field" rows="3" maxlength="600" placeholder="Write your announcement..."></textarea><button id="publishAnnouncement" class="btn">Publish announcement</button><p>Announcements are saved in this browser on this device.</p></div>
+    </section>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar-section"><div class="menu-caption">MAIN MENU</div><nav class="menu" aria-label="Main menu">
+<button class="menu-item active" data-page="table"><span>01</span> TABLE</button><button class="menu-item" data-page="experiment"><span>02</span> EXPERIMENT</button><button class="menu-item" data-page="quiz"><span>03</span> QUIZ</button><button class="menu-item" data-page="calculator"><span>04</span> CALCULATOR</button><button class="menu-item" data-page="shop"><span>05</span> SHOP</button><button class="menu-item" data-page="info"><span>06</span> INFO</button></nav></div>
+<div class="sidebar-section more-section"><div class="menu-caption">MORE</div><nav class="menu" aria-label="More pages"><button class="menu-item" data-page="poster"><span>+</span> POSTER</button><button class="menu-item" data-page="poster-quiz"><span>+</span> POSTER QUIZ</button></nav></div>
+<div class="sidebar-bottom"><span class="copyright">2026 © ELEMENTS</span><a class="sidebar-contact" href="mailto:mrfilip.business@gmail.com">CONTACT</a><a class="sidebar-email" href="mailto:mrfilip.business@gmail.com">mrfilip.business@gmail.com</a></div>
+      </aside>
+
+      <main id="content" class="content" tabindex="-1"></main>
+    </div>
+  </div>
+</body>
+</html>
