@@ -124,8 +124,15 @@ function renderTable(){
    <select id="groupFilter" class="select" aria-label="Filter by group"><option value="">All groups</option>${Array.from({length:18},(_,i)=>`<option value="${i+1}">Group ${i+1}</option>`).join("")}</select>
    <button class="btn secondary clear-filters" id="clearElementFilters">Reset</button>
   </div>
+  <div class="periodic-axis-shell">
+   <div class="group-axis" aria-label="Group numbers">${Array.from({length:18},(_,i)=>`<span>${i+1}</span>`).join("")}</div>
+   <div class="periodic-body">
+    <div class="period-axis" aria-label="Period numbers">${[1,2,3,4,5,6,7,"",""].map(n=>`<span>${n}</span>`).join("")}</div>
+    <div class="periodic-wrap"><div id="periodicGrid" class="periodic-grid"></div></div>
+   </div>
+  </div>
+  <div class="legend-title">ELEMENT COLORS / CATEGORY KEY</div>
   <div class="legend compact-legend">${[["Alkali metal","cat-alkali"],["Alkaline earth","cat-alkaline"],["Transition metal","cat-transition"],["Post-transition","cat-post"],["Metalloid","cat-metalloid"],["Nonmetal","cat-nonmetal"],["Halogen","cat-halogen"],["Noble gas","cat-noble"],["Lanthanide","cat-lanthanide"],["Actinide","cat-actinide"]].map(([n,c])=>`<span class="legend-item"><i class="dot ${c}"></i>${n}</span>`).join("")}</div>
-  <div class="periodic-wrap"><div id="periodicGrid" class="periodic-grid"></div></div>
  </section>`;
  const grid=$("#periodicGrid");
  elements.forEach(e=>{const pos=positions[e.z];if(!pos)return;const btn=document.createElement("button");btn.className=`element ${categoryClass(e.category)}`;btn.style.setProperty("grid-column",String(pos[0]),"important");btn.style.setProperty("grid-row",String(pos[1]),"important");btn.dataset.z=e.z;btn.innerHTML=`<span class="num">${e.z}</span><span class="sym">${e.symbol}</span><span class="ename">${e.name}</span>`;btn.title=`${e.name} (${e.symbol})`;btn.setAttribute("aria-label",`${e.name}, ${e.symbol}, atomic number ${e.z}`);btn.addEventListener("click",()=>selectElement(e.z));grid.appendChild(btn);});
