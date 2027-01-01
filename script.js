@@ -1148,6 +1148,26 @@ async function joinRaceRoom(){
     renderRaceRoom(room);startRacePolling();
   }catch(error){if(errorNode)errorNode.textContent=error.message;else alert(error.message);if(button)button.disabled=false;}
 }
+function showRaceParticipantProfile_2027(player,roomCode){
+  document.querySelector(".race-participant-profile-layer")?.remove();
+  const layer=document.createElement("div");
+  layer.className="race-participant-profile-layer";
+  layer.innerHTML='<section class="race-participant-profile" role="dialog" aria-modal="true" aria-label="Katılımcı profili">'+
+    '<button type="button" class="race-participant-profile-close" aria-label="Kapat">×</button>'+
+    '<div class="race-participant-profile-kicker">✦ ELEMENTS MEMBER</div>'+
+    '<div class="race-participant-profile-avatar" style="--player-color:'+escapeHTML(player.color||"#7657E8")+'">'+escapeHTML(player.avatar||"⚛")+'</div>'+
+    '<h2>'+escapeHTML(player.name||"İsimsiz kullanıcı")+'</h2>'+
+    '<p class="race-participant-profile-subtitle">Yarışma katılımcısı</p>'+
+    '<div class="race-participant-profile-details"><div><span>ODA KODU</span><strong>'+escapeHTML(roomCode)+'</strong></div><div><span>YARIŞMA PUANI</span><strong>'+Number(player.score||0)+'</strong></div></div>'+
+    '<div class="race-participant-profile-hint">Bu profil, katılımcının bu odada paylaştığı herkese açık bilgileri gösterir.</div>'+
+    '</section>';
+  document.body.appendChild(layer);
+  const close=()=>{layer.remove();document.removeEventListener("keydown",onKey);};
+  const onKey=event=>{if(event.key==="Escape")close();};
+  layer.querySelector(".race-participant-profile-close").onclick=close;
+  layer.addEventListener("click",event=>{if(event.target===layer)close();});
+  document.addEventListener("keydown",onKey);
+}
 function renderRaceRoom(room){
   activeRaceQuestionIndex=room.questionIndex||0;
   const node=ensureRaceScreen_2027();
@@ -1160,8 +1180,8 @@ function renderRaceRoom(room){
   const tiles=new Map(players.map(p=>[Number(p.tileIndex),p]));
   const table=slots.map((slot,index)=>{
     const p=tiles.get(index),pos=positions[slot];
-    return '<div class="race-periodic-slot '+(p?"occupied":"empty")+'" style="grid-column:'+pos[0]+' !important;grid-row:'+pos[1]+' !important;'+(p?"--player-color:"+(p.color||"#7657E8"):"")+'"'+(p?' title="'+escapeHTML(p.name)+'"':"")+'>'+
-      (p?'<span class="race-tile-avatar">'+escapeHTML(p.avatar||"👸")+'</span><span class="race-tile-name">'+escapeHTML(p.name)+'</span>':"")+'</div>';
+    return '<div class="race-periodic-slot '+(p?"occupied":"empty")+'" style="grid-column:'+pos[0]+' !important;grid-row:'+pos[1]+' !important;'+(p?"--player-color:"+(p.color||"#7657E8"):"")+'"'+(p?' title="'+escapeHTML(p.name)+' · Profili görüntüle" role="button" tabindex="0" data-profile-player-id="'+escapeHTML(p.id)+'"':"")+'>'+
+      (p?'<span class="race-tile-avatar">'+escapeHTML(p.avatar||"⚛")+'</span><span class="race-tile-name">'+escapeHTML(p.name)+'</span>':"")+'</div>';
   }).join("");
   let stage="";
   if(room.status==="waiting"){
@@ -1182,6 +1202,15 @@ function renderRaceRoom(room){
     '</div><form id="raceChatForm" class="race-chat-form"><input id="raceChatInput" class="field" maxlength="240" placeholder="Mesajını yaz..."><button class="btn" type="submit">Gönder</button></form></section>':"";
   node.innerHTML='<section class="race-screen-shell race-room-screen"><header class="race-screen-header"><button class="race-back-button" id="leaveRaceScreen">×</button><span>ODA <strong>'+room.code+'</strong></span><span class="race-status '+room.status+'">'+statusText+'</span></header><main class="race-room-main '+room.status+'">'+stage+'</main>'+chatMarkup+'</section>';
   $("#leaveRaceScreen").onclick=()=>{closeRaceScreen_2027();renderPage("poster-quiz");};
+  if(room.status==="waiting"){
+    node.querySelectorAll("[data-profile-player-id]").forEach(tile=>{
+      const player=players.find(item=>String(item.id)===tile.dataset.profilePlayerId);
+      if(!player)return;
+      const open=()=>showRaceParticipantProfile_2027(player,room.code);
+      tile.addEventListener("click",open);
+      tile.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}});
+    });
+  }
   if(room.status==="waiting"&&isAdmin)$("#startRaceNow").onclick=startRaceNow;
   if(room.status==="running"&&room.isParticipant&&!room.myAnswered){
     node.querySelectorAll("[data-race-answer]").forEach(b=>b.onclick=()=>submitRaceAnswer(Number(b.dataset.raceAnswer)));
