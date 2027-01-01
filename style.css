@@ -2390,3 +2390,21 @@ body.race-screen-open{overflow:hidden!important}
 /* Match live-chat avatars to the periodic-table participant symbols */
 .race-waiting-chat .race-chat-message{align-items:center}
 .race-waiting-chat .race-chat-message p{margin:0}
+
+
+/* Live-chat element tile uses the same participant color as the periodic table */
+.race-chat-message .race-tile-avatar{
+  display:grid;
+  place-items:center;
+  width:32px;
+  height:32px;
+  min-width:32px;
+  flex:0 0 32px;
+  border:1px solid rgba(255,255,255,.45);
+  border-radius:7px;
+  background:var(--player-color,#7657E8);
+  color:#fff;
+  box-shadow:0 3px 12px rgba(0,0,0,.2);
+  font-size:clamp(12px,1.6vw,22px);
+  line-height:1.2;
+}
