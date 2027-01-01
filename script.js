@@ -486,12 +486,12 @@ document.querySelectorAll(".menu-item").forEach(button=>{
 // Shared announcements are stored by the server and shown to every visitor.
 let announcementItems=[];
 async function loadAnnouncements(){
- const list=$("#announcementList"),badge=$("#announcementBadge");
+ const list=$("#announcementList");
  try{const response=await fetch(`${API_BASE}/api/announcements`);if(!response.ok)throw new Error("Announcement service unavailable");announcementItems=await response.json();renderAnnouncements();}
- catch(err){list.innerHTML='<div class="announcement-empty">Announcements could not be loaded. Please try again later.</div>';badge.textContent="!";badge.hidden=false;}
+ catch(err){list.innerHTML='<div class="announcement-empty">Announcements could not be loaded. Please try again later.</div>';}
 }
 function renderAnnouncements(){
- const list=$("#announcementList"),badge=$("#announcementBadge");badge.textContent=announcementItems.length;badge.hidden=!announcementItems.length;
+ const list=$("#announcementList"),badge=$("#announcementBadge");if(badge){badge.textContent=announcementItems.length;badge.hidden=!announcementItems.length;}
  list.innerHTML=announcementItems.length?announcementItems.map(a=>`<article class="announcement-card"><div class="announcement-meta">${new Date(a.date).toLocaleDateString("tr-TR")} · BY ERDEM</div><h3>${escapeHTML(a.title)}</h3><p>${escapeHTML(a.body).replace(/\n/g,"<br>")}</p><button class="announcement-delete" data-delete-announcement="${escapeHTML(a.id)}">Delete</button></article>`).join(""):'<div class="announcement-empty">No announcements yet.</div>';
  list.querySelectorAll("[data-delete-announcement]").forEach(button=>{button.hidden=!$("#announcementPassword")?.value;button.onclick=async()=>{
   const password=$("#announcementPassword").value;if(!password){alert("Enter the admin password first.");return;}
@@ -530,9 +530,9 @@ document.addEventListener("DOMContentLoaded",()=>{
 // 4 PUAN / 10 SANİYE / RASTGELE RENKLİ OYUNCU KUTULARI
 // ==================================================
 
-const RACE_AVATARS = ['🧑‍🚀', '🤖', '👾', '🦊', '🧙'];
+const RACE_AVATARS = [{value:'👸',label:'Prenses'},{value:'🧑🏿',label:'Koyu tenli kişi'},{value:'🧔🏻',label:'Minecraft Steve'},{value:'👑',label:'Fatih Sultan Mehmet'},{value:'🐈',label:'Kedi'}];
 const getProfileAvatar = () =>
-  localStorage.getItem('elementsProfileAvatar') || '🧑‍🚀';
+  localStorage.getItem('elementsProfileAvatar') || RACE_AVATARS[0].value;
 
 let raceChatDraft = '';
 
@@ -953,3 +953,174 @@ function renderRaceRoom(room) {
   if (messages) messages.scrollTop = messages.scrollHeight;
 }
 
+
+
+// ==================================================
+// UPDATED FULL-SCREEN RACE FLOW
+// ==================================================
+let raceAdminSecret_2027 = "";
+
+function renderProfile() {
+  const current = getProfileName();
+  const avatar = getProfileAvatar();
+  content.innerHTML = pageHeader("profile") +
+    '<section class="panel profile-panel"><div class="eyebrow">CLASSROOM IDENTITY</div><h2>Profilini oluştur</h2>' +
+    '<p class="muted small">İsmin ve seçtiğin avatar yarışma odasında görünecek.</p>' +
+    '<label class="profile-label" for="profileNameInput">Kullanıcı adı</label>' +
+    '<input id="profileNameInput" class="field" maxlength="24" placeholder="İsmini yaz" value="' + escapeHTML(current) + '">' +
+    '<div class="race-avatar-picker"><h3>Avatarını seç</h3><div class="race-avatar-options">' +
+    RACE_AVATARS.map(item => '<button type="button" class="race-avatar-option ' + (item.value===avatar?'selected':'') +
+    '" data-avatar="' + item.value + '" title="' + item.label + '"><span class="avatar-art">' + item.value +
+    '</span><small>' + item.label + '</small></button>').join("") +
+    '</div></div><div class="profile-actions"><button class="btn" id="saveProfile">Profili kaydet</button>' +
+    '<span id="profileSaved" class="muted small">' + (current?'Kayıtlı profil: '+escapeHTML(current):'Henüz profil oluşturulmadı.') +
+    '</span></div></section>';
+  let selectedAvatar=avatar;
+  document.querySelectorAll(".race-avatar-option").forEach(button=>button.onclick=()=>{
+    selectedAvatar=button.dataset.avatar;
+    document.querySelectorAll(".race-avatar-option").forEach(item=>item.classList.toggle("selected",item.dataset.avatar===selectedAvatar));
+  });
+  $("#saveProfile").onclick=()=>{
+    const name=$("#profileNameInput").value.trim();
+    if(!name)return alert("Lütfen kullanıcı adını gir.");
+    localStorage.setItem("elementsProfileName",name);
+    localStorage.setItem("elementsProfileAvatar",selectedAvatar);
+    $("#profileSaved").textContent="Profil başarıyla kaydedildi.";
+  };
+}
+function ensureRaceScreen_2027(){
+  let node=$("#raceFullscreen");
+  if(!node){node=document.createElement("div");node.id="raceFullscreen";node.className="race-fullscreen";document.body.appendChild(node);}
+  document.body.classList.add("race-screen-open");
+  return node;
+}
+function closeRaceScreen_2027(){
+  stopRacePolling();activeRaceCode="";raceAdminSecret_2027="";raceChatDraft="";
+  document.body.classList.remove("race-screen-open");
+  const node=$("#raceFullscreen");if(node)node.remove();
+}
+function renderRaceLobby(){
+  stopRacePolling();activeRaceCode="";raceAdminSecret_2027="";
+  const node=ensureRaceScreen_2027();
+  node.innerHTML='<section class="race-screen-shell"><header class="race-screen-header"><button class="race-back-button" id="raceExit">←</button><span>ELEMENTS <small>/ YARIŞLAR</small></span></header>' +
+  '<div class="race-screen-center"><div class="eyebrow">LIVE CLASSROOM COMPETITION</div><h1>Yarışma Odası</h1><p>Yeni bir yarışma oluştur veya oda kodunla katıl.</p>' +
+  '<div class="race-choice-grid"><button class="race-choice-card" id="createRace"><span>＋</span><strong>Yeni yarışma oluştur</strong><small>Yönetici olarak yeni bir oda aç.</small></button>' +
+  '<button class="race-choice-card" id="showJoinRace"><span>⌁</span><strong>Kod ile odaya katıl</strong><small>Altı haneli oda kodunu gir.</small></button></div>' +
+  '<div class="race-profile-note">Katılımcı: <strong>'+escapeHTML(getProfileAvatar())+' '+escapeHTML(getProfileName()||"Profil adı belirlenmedi")+
+  '</strong> · <button class="text-button" id="goProfile">Profili düzenle</button></div></div></section>';
+  $("#raceExit").onclick=closeRaceScreen_2027;
+  $("#goProfile").onclick=()=>{closeRaceScreen_2027();renderPage("profile");};
+  $("#showJoinRace").onclick=renderRaceJoinScreen_2027;
+  $("#createRace").onclick=createRaceRoom;
+}
+function renderRaceJoinScreen_2027(){
+  const node=ensureRaceScreen_2027();
+  node.innerHTML='<section class="race-screen-shell"><header class="race-screen-header"><button class="race-back-button" id="raceBackLobby">←</button><span>ODAYA KATIL</span></header>' +
+  '<div class="race-screen-center race-code-entry"><div class="eyebrow">JOIN A ROOM</div><h1>Oda kodunu gir</h1><p>Yöneticinin paylaştığı 6 haneli kodu yaz.</p>' +
+  '<input id="raceCodeInput" class="race-code-input" inputmode="numeric" maxlength="6" placeholder="000000">' +
+  '<button class="btn race-primary-button" id="joinRace">Odaya katıl</button><div id="raceJoinError" class="race-error"></div></div></section>';
+  $("#raceBackLobby").onclick=renderRaceLobby;
+  $("#joinRace").onclick=joinRaceRoom;
+  $("#raceCodeInput").addEventListener("input",e=>e.target.value=e.target.value.replace(/\D/g,"").slice(0,6));
+  $("#raceCodeInput").addEventListener("keydown",e=>{if(e.key==="Enter")joinRaceRoom();});
+  $("#raceCodeInput").focus();
+}
+async function createRaceRoom(){
+  if(!getProfileName()){alert("Önce profil bölümünden kullanıcı adını kaydet.");closeRaceScreen_2027();renderPage("profile");return;}
+  const password=prompt("Yönetici şifresini gir:");
+  if(!password)return;
+  try{
+    const data=await raceRequest("/api/race/rooms",{method:"POST",headers:{"x-admin-password":password},body:"{}"});
+    activeRaceCode=data.room.code;raceAdminSecret_2027=password;
+    const room=await raceRequest("/api/race/rooms/"+activeRaceCode+"/join",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,name:getProfileName(),avatar:getProfileAvatar()})});
+    renderRaceCodeScreen_2027(room);
+  }catch(error){alert(error.message);}
+}
+function renderRaceCodeScreen_2027(room){
+  const node=ensureRaceScreen_2027();
+  node.innerHTML='<section class="race-screen-shell"><header class="race-screen-header"><button class="race-back-button" id="raceCodeBack">←</button><span>YENİ YARIŞMA OLUŞTURULDU</span></header>' +
+  '<div class="race-screen-center"><div class="eyebrow">ODA KODUN</div><div class="race-created-code">'+room.code+'</div><p>Bu kodu katılımcılarla paylaş.</p>' +
+  '<button class="btn race-primary-button" id="copyRaceCode">Kodu kopyala</button><button class="race-continue-button" id="enterRaceRoom">Bekleme odasına geç →</button></div></section>';
+  $("#raceCodeBack").onclick=renderRaceLobby;
+  $("#copyRaceCode").onclick=()=>{GenUI.copy(room.code);$("#copyRaceCode").textContent="Kod kopyalandı";};
+  $("#enterRaceRoom").onclick=()=>{renderRaceRoom(room);startRacePolling();};
+}
+async function joinRaceRoom(){
+  if(!getProfileName()){alert("Önce profil bölümünden kullanıcı adını kaydet.");closeRaceScreen_2027();renderPage("profile");return;}
+  const code=($("#raceCodeInput")?.value||"").replace(/\D/g,"").slice(0,6);
+  const errorNode=$("#raceJoinError");
+  if(code.length!==6){if(errorNode)errorNode.textContent="6 haneli oda kodunu gir.";return;}
+  const button=$("#joinRace");if(button)button.disabled=true;
+  try{
+    const room=await raceRequest("/api/race/rooms/"+code+"/join",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,name:getProfileName(),avatar:getProfileAvatar()})});
+    activeRaceCode=code;raceAdminSecret_2027="";raceChatDraft="";
+    renderRaceRoom(room);startRacePolling();
+  }catch(error){if(errorNode)errorNode.textContent=error.message;else alert(error.message);if(button)button.disabled=false;}
+}
+function renderRaceRoom(room){
+  activeRaceQuestionIndex=room.questionIndex||0;
+  const node=ensureRaceScreen_2027();
+  const hadFocus=document.activeElement?.id==="raceChatInput";
+  const players=room.players||[];
+  const chat=room.status==="waiting"?(room.chat||[]):[];
+  const isAdmin=!!raceAdminSecret_2027;
+  const statusText={waiting:"BEKLEME ODASI",running:"YARIŞMA DEVAM EDİYOR",finished:"YARIŞMA TAMAMLANDI"}[room.status]||room.status;
+  const slots=Object.keys(positions).map(Number).sort((a,b)=>a-b);
+  const tiles=new Map(players.map(p=>[Number(p.tileIndex),p]));
+  const table=slots.map((slot,index)=>{
+    const p=tiles.get(index),pos=positions[slot];
+    return '<div class="race-periodic-slot '+(p?"occupied":"empty")+'" style="grid-column:'+pos[0]+';grid-row:'+pos[1]+';'+(p?"--player-color:"+(p.color||"#7657E8"):"")+'"'+(p?' title="'+escapeHTML(p.name)+'"':"")+'>'+
+      (p?'<span class="race-tile-avatar">'+escapeHTML(p.avatar||"👸")+'</span><span class="race-tile-name">'+escapeHTML(p.name)+'</span>':"")+'</div>';
+  }).join("");
+  let stage="";
+  if(room.status==="waiting"){
+    stage='<div class="race-waiting-grid-wrap"><div class="race-table-heading"><span>CANLI KATILIMCILAR</span><strong>'+players.length+' / 118</strong></div><div class="race-periodic-grid">'+table+'</div></div>' +
+    '<aside class="race-side-panel"><div class="eyebrow">YARIŞMA KURALLARI</div><ul><li>Toplam <strong>25 soru</strong></li><li>Her soru için <strong>10 saniye</strong></li><li>Doğru cevap <strong>4 puan</strong></li><li>En yüksek puan <strong>100</strong></li><li>Her soruda tek cevap hakkı</li></ul><div class="race-side-players">'+players.length+' oyuncu odada</div>'+
+    (isAdmin?'<button class="btn race-start-button" id="startRaceNow">YARIŞMAYI BAŞLAT</button>':'<div class="waiting-note">Yönetici yarışmayı başlatana kadar bekle.</div>')+'</aside>';
+  }else if(room.status==="running"){
+    stage='<section class="race-question-stage"><div class="race-timer">'+String(room.remainingSeconds).padStart(2,"0")+'<small> SANİYE</small></div><div class="quiz-top"><span>SORU '+(room.questionIndex+1)+' / '+room.questionCount+'</span><span>+4 PUAN</span></div><h2 class="race-question">'+escapeHTML(room.question.q)+'</h2>'+
+    (room.isParticipant?'<div class="race-answers">'+room.question.a.map((a,i)=>'<button class="answer-option race-answer" data-race-answer="'+i+'"'+(room.myAnswered?" disabled":"")+'>'+String.fromCharCode(65+i)+'. '+escapeHTML(a)+'</button>').join("")+'</div><div class="waiting-note">'+(room.myAnswered?"Cevabın kaydedildi. Sonraki soruyu bekle.":"Cevabını seç. Her soruda tek cevap hakkın var.")+'</div>':'<div class="waiting-note">Yönetici ekranı · Yarışma canlı olarak devam ediyor.</div>')+'</section>'+
+    '<aside class="race-side-panel race-live-score"><div class="eyebrow">CANLI SKOR</div>'+players.map((p,i)=>'<div class="race-player-row"><span class="race-rank">'+(i+1)+'</span><span class="race-player-name">'+escapeHTML(p.avatar||"👸")+' '+escapeHTML(p.name)+'</span><strong>'+p.score+'</strong></div>').join("")+'</aside>';
+  }else{
+    const results=room.results||players;
+    stage='<section class="race-question-stage race-finished-stage"><div class="eyebrow">FINAL RESULTS</div><h2>Yarışma sona erdi!</h2><p>Tüm sorular tamamlandı. Tebrikler!</p>'+
+    results.map((p,i)=>'<div class="race-result-row"><b>'+(i+1)+'</b><span>'+escapeHTML(p.avatar||"👸")+' '+escapeHTML(p.name)+'</span><strong>'+p.score+' puan</strong></div>').join("")+'</section>';
+  }
+  const chatMarkup=room.status==="waiting"?'<section class="race-chat race-waiting-chat"><div class="race-chat-heading"><h3>CANLI SOHBET</h3><span>'+chat.length+' mesaj</span></div><div class="race-chat-messages" id="raceChatMessages">'+
+    (chat.length?chat.map(m=>'<div class="race-chat-message"><span class="race-chat-avatar">'+escapeHTML(m.avatar||"👸")+'</span><div><strong>'+escapeHTML(m.name)+'</strong><p>'+escapeHTML(m.message)+'</p></div></div>').join(""):'<p class="muted small">Henüz mesaj yok. İlk mesajı sen gönder!</p>')+
+    '</div><form id="raceChatForm" class="race-chat-form"><input id="raceChatInput" class="field" maxlength="240" placeholder="Mesajını yaz..."><button class="btn" type="submit">Gönder</button></form></section>':"";
+  node.innerHTML='<section class="race-screen-shell race-room-screen"><header class="race-screen-header"><button class="race-back-button" id="leaveRaceScreen">×</button><span>ODA <strong>'+room.code+'</strong></span><span class="race-status '+room.status+'">'+statusText+'</span></header><main class="race-room-main '+room.status+'">'+stage+'</main>'+chatMarkup+'</section>';
+  $("#leaveRaceScreen").onclick=()=>{closeRaceScreen_2027();renderPage("poster-quiz");};
+  if(room.status==="waiting"&&isAdmin)$("#startRaceNow").onclick=startRaceNow;
+  if(room.status==="running"&&room.isParticipant&&!room.myAnswered){
+    node.querySelectorAll("[data-race-answer]").forEach(b=>b.onclick=()=>submitRaceAnswer(Number(b.dataset.raceAnswer)));
+  }
+  const input=$("#raceChatInput");
+  if(input){
+    input.value=raceChatDraft;
+    input.addEventListener("input",()=>{raceChatDraft=input.value;});
+    $("#raceChatForm").onsubmit=async e=>{
+      e.preventDefault();const message=input.value.trim();if(!message)return;
+      const send=$("#raceChatForm button");send.disabled=true;
+      try{await raceRequest("/api/race/rooms/"+activeRaceCode+"/chat",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,message:message})});raceChatDraft="";await pollRaceRoom();}
+      catch(error){alert(error.message);send.disabled=false;}
+    };
+    if(hadFocus){input.focus();input.setSelectionRange(input.value.length,input.value.length);}
+  }
+  const messages=$("#raceChatMessages");if(messages)messages.scrollTop=messages.scrollHeight;
+}
+async function startRaceNow(){
+  if(!raceAdminSecret_2027)return;
+  try{await raceRequest("/api/race/rooms/"+activeRaceCode+"/start",{method:"POST",headers:{"x-admin-password":raceAdminSecret_2027},body:"{}"});await pollRaceRoom();}
+  catch(error){alert(error.message);}
+}
+async function submitRaceAnswer(choice){
+  try{const data=await raceRequest("/api/race/rooms/"+activeRaceCode+"/answer",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,choice:choice,questionIndex:activeRaceQuestionIndex})});renderRaceRoom(data.room);}
+  catch(error){alert(error.message);}
+}
+async function pollRaceRoom(){
+  if(!activeRaceCode)return;
+  try{const room=await raceRequest("/api/race/rooms/"+activeRaceCode+"?playerId="+encodeURIComponent(activeRacePlayerId));renderRaceRoom(room);if(room.status==="finished")stopRacePolling();}
+  catch(error){stopRacePolling();const node=$("#raceFullscreen");if(node)node.innerHTML='<section class="race-screen-shell"><p class="race-error">'+escapeHTML(error.message)+'</p></section>';}
+}
+function startRacePolling(){stopRacePolling();pollRaceRoom();racePollTimer=setInterval(pollRaceRoom,1000);}
