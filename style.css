@@ -1163,3 +1163,41 @@ body.race-screen-open{overflow:hidden!important}
     max-height:220px!important;
   }
 }
+
+
+/* Mobile periodic table: show all 18 groups and 9 rows at once, like the lobby. */
+@media(max-width:650px) {
+  #periodicGrid.periodic-grid {
+    width:100%!important;
+    min-width:0!important;
+    height:auto!important;
+    aspect-ratio:2 / 1!important;
+    grid-template-columns:repeat(18,minmax(0,1fr))!important;
+    grid-template-rows:repeat(9,minmax(0,1fr))!important;
+    gap:1px!important;
+    align-content:stretch!important;
+  }
+  .periodic-wrap {
+    width:100%!important;
+    min-width:0!important;
+    overflow:hidden!important;
+    padding:2px 0 6px!important;
+  }
+  #periodicGrid .element {
+    min-width:0!important;
+    min-height:0!important;
+    height:auto!important;
+    padding:1px 0!important;
+    border-radius:2px!important;
+    overflow:hidden!important;
+  }
+  #periodicGrid .element .num {
+    font-size:clamp(4px,1.35vw,6px)!important;
+    margin-left:1px!important;
+  }
+  #periodicGrid .element .sym {
+    font-size:clamp(7px,2.35vw,11px)!important;
+    line-height:1!important;
+  }
+  #periodicGrid .element .ename {display:none!important;}
+}
