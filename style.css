@@ -2359,3 +2359,8 @@ body.race-screen-open{overflow:hidden!important}
   }
   .content:not(.is-table-view) .profile-badge-icon {font-size:26px!important}
 }
+
+
+/* Center only the competition score in participant profile */
+.race-participant-profile-details{grid-template-columns:1fr}
+.race-participant-profile-details>div{width:min(100%,220px);margin-inline:auto}
