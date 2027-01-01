@@ -1001,3 +1001,11 @@ body.race-screen-open{overflow:hidden!important}
   .race-room-main.waiting .race-tile-name{display:none!important}
   .race-waiting-chat{flex-basis:140px!important}
 }
+
+@media(min-width:651px){
+  .more-menu-toggle{display:none!important}
+  .more-menu-items{display:contents!important}
+}
+@media(max-width:650px){
+  .more-menu-toggle span{display:inline!important;font-size:14px!important;opacity:1!important}
+}
