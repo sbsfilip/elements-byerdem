@@ -2025,3 +2025,151 @@ body.race-screen-open{overflow:hidden!important}
 }
 
 .race-back-button svg{display:block;width:21px;height:21px;flex:0 0 21px;stroke:#fff!important}
+
+
+/* DESKTOP WAITING ROOM: match the mobile lobby structure.
+   Scoped to desktop only; phone layout remains completely untouched. */
+@media (min-width:651px) {
+  .race-room-main.waiting {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+    align-content:start!important;
+    gap:10px!important;
+    padding:12px 20px!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+  }
+  .race-room-main.waiting .race-waiting-grid-wrap {
+    width:100%!important;
+    min-width:0!important;
+    min-height:0!important;
+    display:flex!important;
+    flex-direction:column!important;
+    overflow:visible!important;
+  }
+  .race-room-main.waiting .race-periodic-grid {
+    display:grid!important;
+    width:100%!important;
+    height:clamp(230px,39dvh,410px)!important;
+    min-height:230px!important;
+    max-height:none!important;
+    flex:0 0 auto!important;
+    grid-template-columns:repeat(18,minmax(0,1fr))!important;
+    grid-template-rows:repeat(10,minmax(0,1fr))!important;
+    grid-auto-flow:row!important;
+    gap:2px!important;
+    align-content:stretch!important;
+    overflow:hidden!important;
+    padding:0!important;
+    margin:0!important;
+  }
+  .race-room-main.waiting .race-periodic-slot,
+  .race-room-main.waiting .race-periodic-slot.empty,
+  .race-room-main.waiting .race-periodic-slot.occupied {
+    display:flex!important;
+    min-width:0!important;
+    min-height:0!important;
+    width:auto!important;
+    height:auto!important;
+    padding:0!important;
+    border-radius:4px!important;
+    overflow:hidden!important;
+  }
+  .race-room-main.waiting .race-periodic-slot.occupied {
+    justify-content:center!important;
+    gap:0!important;
+  }
+  .race-room-main.waiting .race-tile-avatar {
+    font-size:clamp(11px,1.25vw,19px)!important;
+    line-height:1!important;
+  }
+  .race-room-main.waiting .race-tile-name {
+    display:block!important;
+    width:100%!important;
+    max-width:100%!important;
+    padding:0 2px!important;
+    font-size:clamp(6px,.68vw,10px)!important;
+    line-height:1.1!important;
+    text-align:center!important;
+  }
+  .race-room-main.waiting .race-side-panel {
+    width:100%!important;
+    max-height:none!important;
+    height:auto!important;
+    min-height:0!important;
+    overflow:visible!important;
+    align-self:start!important;
+    padding:10px 13px!important;
+    margin:0!important;
+  }
+  .race-room-main.waiting .race-side-panel ul {
+    display:flex!important;
+    flex-wrap:wrap!important;
+    align-items:center!important;
+    gap:4px 20px!important;
+    padding-left:18px!important;
+    margin:5px 0 8px!important;
+    font-size:10px!important;
+    line-height:1.35!important;
+  }
+  .race-room-main.waiting .race-side-panel li {margin:0!important}
+  .race-room-main.waiting .race-side-panel .race-side-players {display:none!important}
+  .race-room-main.waiting .race-side-panel .race-start-button {
+    display:block!important;
+    width:100%!important;
+    min-height:38px!important;
+    margin:4px 0 0!important;
+    padding:8px 12px!important;
+  }
+  .race-room-main.waiting .race-side-panel .waiting-note {
+    margin:5px 0 0!important;
+    padding:6px 9px!important;
+    font-size:10px!important;
+  }
+  .race-waiting-chat {
+    flex:0 0 190px!important;
+    min-height:0!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto minmax(0,1fr) 38px!important;
+    gap:6px!important;
+    padding:8px 20px!important;
+  }
+  .race-waiting-chat .race-chat-heading {
+    grid-row:auto!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+  }
+  .race-waiting-chat .race-chat-messages {
+    grid-column:1!important;
+    grid-row:2!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    overflow-y:auto!important;
+    padding:7px 10px!important;
+  }
+  .race-waiting-chat .race-chat-form {
+    grid-column:1!important;
+    grid-row:3!important;
+    display:flex!important;
+    flex-direction:row!important;
+    gap:7px!important;
+    margin:0!important;
+  }
+  .race-waiting-chat .race-chat-form .field {
+    flex:1 1 auto!important;
+    width:auto!important;
+    min-width:0!important;
+    min-height:38px!important;
+    padding:7px 10px!important;
+    font-size:12px!important;
+  }
+  .race-waiting-chat .race-chat-form .btn {
+    flex:0 0 86px!important;
+    min-height:38px!important;
+    padding:7px!important;
+  }
+}
