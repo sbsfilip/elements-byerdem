@@ -524,3 +524,422 @@ document.addEventListener("DOMContentLoaded",()=>{
   requestAnimationFrame(()=>$("#splash").classList.add("fade-out"));
  },wait);
 });
+
+// ==================================================
+// YENİ YARIŞMA ARAYÜZÜ
+// 4 PUAN / 10 SANİYE / RASTGELE RENKLİ OYUNCU KUTULARI
+// ==================================================
+
+const RACE_AVATARS = ['🧑‍🚀', '🤖', '👾', '🦊', '🧙'];
+const getProfileAvatar = () =>
+  localStorage.getItem('elementsProfileAvatar') || '🧑‍🚀';
+
+let raceChatDraft = '';
+
+function renderProfile() {
+  const current = getProfileName();
+  const avatar = getProfileAvatar();
+
+  content.innerHTML = pageHeader('profile') + `
+    <section class="panel profile-panel">
+      <div class="eyebrow">CLASSROOM IDENTITY</div>
+      <h2>Profilini oluştur</h2>
+      <p class="muted small">
+        İsmin ve seçtiğin avatar yarışma odasında görünecek.
+      </p>
+
+      <label class="profile-label" for="profileNameInput">Kullanıcı adı</label>
+      <input id="profileNameInput" class="field"
+        maxlength="24" placeholder="İsmini yaz"
+        value="${escapeHTML(current)}">
+
+      <div class="race-avatar-picker">
+        <h3>Avatarını seç</h3>
+        <div class="race-avatar-options">
+          ${RACE_AVATARS.map(item => `
+            <button type="button"
+              class="race-avatar-option ${item === avatar ? 'selected' : ''}"
+              data-avatar="${item}">
+              ${item}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="profile-actions">
+        <button class="btn" id="saveProfile">Profili kaydet</button>
+        <span id="profileSaved" class="muted small">
+          ${current ? 'Kayıtlı profil: ' + escapeHTML(current) : 'Henüz profil oluşturulmadı.'}
+        </span>
+      </div>
+    </section>
+  `;
+
+  let selectedAvatar = avatar;
+
+  document.querySelectorAll('.race-avatar-option').forEach(button => {
+    button.onclick = () => {
+      selectedAvatar = button.dataset.avatar;
+
+      document.querySelectorAll('.race-avatar-option').forEach(item => {
+        item.classList.toggle(
+          'selected',
+          item.dataset.avatar === selectedAvatar
+        );
+      });
+    };
+  });
+
+  $('#saveProfile').onclick = () => {
+    const name = $('#profileNameInput').value.trim();
+
+    if (!name) {
+      alert('Lütfen kullanıcı adını gir.');
+      return;
+    }
+
+    localStorage.setItem('elementsProfileName', name);
+    localStorage.setItem('elementsProfileAvatar', selectedAvatar);
+
+    $('#profileSaved').textContent = 'Profil başarıyla kaydedildi.';
+  };
+}
+
+function renderRaceLobby() {
+  stopRacePolling();
+
+  const area = $('#quizHubContent');
+
+  area.innerHTML = `
+    <section class="panel race-lobby">
+      <div class="eyebrow">LIVE CLASSROOM COMPETITION</div>
+      <h2>Yarışma Odası</h2>
+      <p class="muted small">
+        Yönetici oda oluşturur. Katılımcılar 6 haneli kodla katılır.
+        Yarışmayı yalnızca yönetici başlatabilir.
+      </p>
+
+      <div class="race-profile-note">
+        Katılımcı:
+        <strong>${escapeHTML(getProfileAvatar())}
+        ${escapeHTML(getProfileName() || 'Profil adı belirlenmedi')}</strong>
+        · <button class="text-button" id="goProfile">Profili düzenle</button>
+      </div>
+
+      <div class="race-join-grid">
+        <div>
+          <label for="raceCodeInput">Oda kodu</label>
+          <input id="raceCodeInput" class="field"
+            inputmode="numeric" maxlength="6"
+            placeholder="Örn. 482193">
+          <button class="btn" id="joinRace">Odaya katıl</button>
+        </div>
+
+        <div class="race-admin-box">
+          <label for="raceAdminPassword">Yönetici şifresi</label>
+          <input id="raceAdminPassword" class="field"
+            type="password" placeholder="Yalnızca yönetici">
+          <button class="btn secondary" id="createRace">
+            Yeni yarışma oluştur
+          </button>
+        </div>
+      </div>
+
+      <div id="raceRoomView"></div>
+    </section>
+  `;
+
+  $('#goProfile').onclick = () => renderPage('profile');
+  $('#createRace').onclick = createRaceRoom;
+  $('#joinRace').onclick = joinRaceRoom;
+
+  $('#raceCodeInput').addEventListener('keydown', event => {
+    if (event.key === 'Enter') joinRaceRoom();
+  });
+}
+
+async function joinRaceRoom() {
+  const name = getProfileName();
+
+  if (!name) {
+    alert('Önce profil bölümünden ismini kaydet.');
+    return;
+  }
+
+  const code = $('#raceCodeInput').value
+    .replace(/\D/g, '')
+    .slice(0, 6);
+
+  if (code.length !== 6) {
+    alert('6 haneli oda kodunu gir.');
+    return;
+  }
+
+  try {
+    const room = await raceRequest(`/api/race/rooms/${code}/join`, {
+      method: 'POST',
+      body: JSON.stringify({
+        playerId: activeRacePlayerId,
+        name,
+        avatar: getProfileAvatar()
+      })
+    });
+
+    activeRaceCode = code;
+    raceChatDraft = '';
+    renderRaceRoom(room);
+    startRacePolling();
+
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+function renderRaceRoom(room) {
+  activeRaceQuestionIndex = room.questionIndex || 0;
+
+  const target = $('#raceRoomView');
+  if (!target) return;
+
+  const isAdmin = !!$('#raceAdminPassword')?.value.trim();
+
+  const statusText = {
+    waiting: 'Katılımcılar bekleniyor',
+    running: 'YARIŞMA DEVAM EDİYOR',
+    finished: 'YARIŞMA TAMAMLANDI'
+  }[room.status] || room.status;
+
+  const players = room.players || [];
+  const chat = room.chat || [];
+
+  // Boş periyodik tablo görünümü.
+  // Burada element isimleri, sembolleri ve atom numaraları yoktur.
+  const tableSlots = Object.keys(positions)
+    .map(Number)
+    .sort((a, b) => a - b);
+
+  const playerTiles = new Map(
+    players.map(player => [Number(player.tileIndex), player])
+  );
+
+  const tableHTML = tableSlots.map((slot, index) => {
+    const player = playerTiles.get(index);
+    const position = positions[slot];
+
+    return `
+      <div class="race-periodic-slot ${player ? 'occupied' : 'empty'}"
+        style="grid-column:${position[0]};grid-row:${position[1]};
+        ${player ? `--player-color:${player.color || '#7657E8'}` : ''}"
+        ${player ? `title="${escapeHTML(player.name)}"` : ''}>
+        ${player ? `
+          <span class="race-tile-avatar">${escapeHTML(player.avatar || '🧑‍🚀')}</span>
+          <span class="race-tile-name">${escapeHTML(player.name)}</span>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+
+  let mainContent = '';
+
+  if (room.status === 'waiting') {
+    mainContent = `
+      <h3>Katılımcılar bekleniyor!</h3>
+      <p class="muted small">
+        Oyuncular geldikçe boş kutucuklar rastgele renkli oyuncu kartlarıyla dolacak.
+      </p>
+
+      <div class="race-table-heading">
+        <span>BEKLEME ODASI</span>
+        <strong>${players.length} / 118 KATILIMCI</strong>
+      </div>
+
+      <div class="race-periodic-grid">
+        ${tableHTML}
+      </div>
+
+      ${isAdmin
+        ? `<button class="btn" id="startRaceNow">YARIŞMAYI BAŞLAT</button>`
+        : `<div class="waiting-note">Yönetici yarışmayı başlatana kadar bekle...</div>`
+      }
+    `;
+  } else if (room.status === 'running') {
+    mainContent = `
+      <div class="race-timer">
+        ${String(room.remainingSeconds).padStart(2, '0')}
+        <small> SANİYE</small>
+      </div>
+
+      <div class="quiz-top">
+        <span>SORU ${room.questionIndex + 1} / ${room.questionCount}</span>
+        <span>+4 PUAN</span>
+      </div>
+
+      <h3 class="race-question">
+        ${escapeHTML(room.question.q)}
+      </h3>
+
+      ${room.isParticipant ? `
+        <div class="race-answers">
+          ${room.question.a.map((answer, index) => `
+            <button class="answer-option race-answer"
+              data-race-answer="${index}"
+              ${room.myAnswered ? 'disabled' : ''}>
+              ${String.fromCharCode(65 + index)}.
+              ${escapeHTML(answer)}
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="waiting-note">
+          ${room.myAnswered
+            ? 'Cevabın kaydedildi. Sonraki soruyu bekle.'
+            : 'Cevabını seç. Her soru için tek cevap hakkın var.'
+          }
+        </div>
+      ` : `
+        <div class="waiting-note">
+          Yönetici ekranı: Yarışmayı canlı izliyorsun.
+        </div>
+      `}
+    `;
+  } else {
+    mainContent = `
+      <div class="eyebrow">FINAL RESULTS</div>
+      <h3>Yarışma sona erdi!</h3>
+      <p class="muted small">Tüm sorular tamamlandı. Tebrikler!</p>
+
+      <div class="race-final-list">
+        ${(room.results || players).map((player, index) => `
+          <div class="race-result-row">
+            <b>${index + 1}</b>
+            <span>${escapeHTML(player.avatar || '🧑‍🚀')}
+              ${escapeHTML(player.name)}</span>
+            <strong>${player.score} puan</strong>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  const chatHTML = `
+    <section class="race-chat">
+      <div class="race-chat-heading">
+        <h3>CANLI SOHBET</h3>
+        <span>${chat.length} mesaj</span>
+      </div>
+
+      <div class="race-chat-messages" id="raceChatMessages">
+        ${chat.length ? chat.map(message => `
+          <div class="race-chat-message">
+            <span class="race-chat-avatar">
+              ${escapeHTML(message.avatar || '🧑‍🚀')}
+            </span>
+            <div>
+              <strong>${escapeHTML(message.name)}</strong>
+              <p>${escapeHTML(message.message)}</p>
+            </div>
+          </div>
+        `).join('') : `
+          <p class="muted small">Henüz mesaj yok. İlk mesajı sen gönder!</p>
+        `}
+      </div>
+
+      <form id="raceChatForm" class="race-chat-form">
+        <input id="raceChatInput" class="field"
+          maxlength="240" placeholder="Mesajını yaz..."
+          ${room.status === 'finished' ? 'disabled' : ''}>
+        <button class="btn" type="submit"
+          ${room.status === 'finished' ? 'disabled' : ''}>
+          Gönder
+        </button>
+      </form>
+    </section>
+  `;
+
+  target.innerHTML = `
+    <div class="race-room-card">
+      <div class="race-room-head">
+        <div>
+          <span class="eyebrow">ROOM CODE</span>
+          <div class="race-room-code">${room.code}</div>
+        </div>
+        <span class="race-status ${room.status}">${statusText}</span>
+      </div>
+
+      <div class="race-room-columns">
+        <div class="race-main-stage">
+          ${mainContent}
+        </div>
+
+        <aside class="race-scoreboard">
+          <h3>CANLI SKOR</h3>
+          <div class="race-player-count">
+            ${players.length} katılımcı
+          </div>
+
+          ${players.length ? players.map((player, index) => `
+            <div class="race-player-row">
+              <span class="race-rank">${index + 1}</span>
+              <span class="race-player-name">
+                ${escapeHTML(player.avatar || '🧑‍🚀')}
+                ${escapeHTML(player.name)}
+              </span>
+              <strong>${player.score}</strong>
+            </div>
+          `).join('') : `
+            <p class="muted small">Henüz katılımcı yok.</p>
+          `}
+        </aside>
+      </div>
+
+      ${chatHTML}
+    </div>
+  `;
+
+  if (room.status === 'waiting' && isAdmin) {
+    $('#startRaceNow').onclick = startRaceNow;
+  }
+
+  if (room.status === 'running' && !room.myAnswered && room.isParticipant) {
+    target.querySelectorAll('[data-race-answer]').forEach(button => {
+      button.onclick = () =>
+        submitRaceAnswer(Number(button.dataset.raceAnswer));
+    });
+  }
+
+  const chatInput = $('#raceChatInput');
+  if (chatInput) {
+    chatInput.value = raceChatDraft;
+
+    chatInput.addEventListener('input', () => {
+      raceChatDraft = chatInput.value;
+    });
+
+    $('#raceChatForm').onsubmit = async event => {
+      event.preventDefault();
+
+      const message = chatInput.value.trim();
+      if (!message) return;
+
+      try {
+        await raceRequest(`/api/race/rooms/${activeRaceCode}/chat`, {
+          method: 'POST',
+          body: JSON.stringify({
+            playerId: activeRacePlayerId,
+            message
+          })
+        });
+
+        raceChatDraft = '';
+        await pollRaceRoom();
+
+      } catch (error) {
+        alert(error.message);
+      }
+    };
+  }
+
+  const messages = $('#raceChatMessages');
+  if (messages) messages.scrollTop = messages.scrollHeight;
+}
+
