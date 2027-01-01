@@ -847,6 +847,7 @@ app.post('/api/race/rooms/:code/chat', (req, res) => {
     playerId,
     name: player.name,
     avatar: player.avatar,
+    color: player.color,
     message,
     date: Date.now()
   });
