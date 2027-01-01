@@ -90,46 +90,94 @@ function allowAiRequest(ip) {
   return true;
 }
 
+
 app.post('/api/chemistry-assistant', async (req, res) => {
-  if (!process.env.OPENAI_API_KEY) {
-    return res.status(503).json({ error: 'OPENAI_API_KEY is not configured on the server yet.' });
+  if (!process.env.GEMINI_API_KEY) {
+    return res.status(503).json({
+      error: 'GEMINI_API_KEY is not configured on the server yet.'
+    });
   }
-  const question = typeof req.body?.question === 'string' ? req.body.question.trim() : '';
-  if (!question) return res.status(400).json({ error: 'Please enter a chemistry question.' });
-  if (question.length > 1200) return res.status(400).json({ error: 'Question is too long (maximum 1200 characters).' });
-  if (!allowAiRequest(req.ip)) return res.status(429).json({ error: 'Too many questions. Please wait a minute and try again.' });
+
+  const question = typeof req.body?.question === 'string'
+    ? req.body.question.trim()
+    : '';
+
+  if (!question) {
+    return res.status(400).json({
+      error: 'Please enter a chemistry question.'
+    });
+  }
+
+  if (question.length > 1200) {
+    return res.status(400).json({
+      error: 'Question is too long (maximum 1200 characters).'
+    });
+  }
+
+  if (!allowAiRequest(req.ip)) {
+    return res.status(429).json({
+      error: 'Too many questions. Please wait a minute and try again.'
+    });
+  }
 
   try {
-    const upstream = await fetch('https://api.openai.com/v1/responses', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || 'gpt-6.3-astra',
-        instructions: 'You are ELEMENTS | BY ERDEM chemistry tutor. Answer in Turkish unless the user explicitly writes in another language. Explain chemistry accurately at an accessible high-school/early-university level. Show formulas clearly. Distinguish established facts from approximations and uncertainty. Never invent reaction products or claim an unverified reaction is safe. Do not provide operational instructions for dangerous chemical synthesis, toxic substances, explosives, or unsupervised hazardous experiments; explain the risk and redirect to safe theory. Keep answers structured and concise.',
-        input: question,
-        max_output_tokens: 900
-      })
-    });
+    const upstream = await fetch(
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': process.env.GEMINI_API_KEY
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{
+              text: 'You are ELEMENTS | BY ERDEM chemistry tutor. Answer in Turkish unless the user explicitly writes in another language. Explain chemistry accurately at an accessible high-school/early-university level. Show formulas clearly. Distinguish established facts from approximations and uncertainty. Never invent reaction products or claim an unverified reaction is safe. Do not provide operational instructions for dangerous chemical synthesis, toxic substances, explosives, or unsupervised hazardous experiments; explain the risk and redirect to safe theory. Keep answers structured and concise.'
+            }]
+          },
+          contents: [{
+            role: 'user',
+            parts: [{ text: question }]
+          }],
+          generationConfig: {
+            maxOutputTokens: 900
+          }
+        })
+      }
+    );
+
     const data = await upstream.json();
+
     if (!upstream.ok) {
-      const message = data?.error?.message || 'The AI service returned an error.';
+      console.error('Gemini API error:', data);
+      const message = data?.error?.message ||
+        'The Gemini service returned an error.';
+
       return res.status(502).json({ error: message });
     }
-    const answer = data.output_text || (data.output || [])
-      .flatMap(item => item.content || [])
-      .filter(part => part.type === 'output_text')
-      .map(part => part.text)
-      .join('\n');
-    if (!answer) return res.status(502).json({ error: 'The AI service returned an empty answer.' });
+
+    const answer = data.candidates?.[0]?.content?.parts
+      ?.map(part => part.text || '')
+      .join('\n')
+      .trim();
+
+    if (!answer) {
+      return res.status(502).json({
+        error: 'The Gemini service returned an empty answer.'
+      });
+    }
+
     res.json({ answer });
+
   } catch (error) {
-    console.error('AI assistant error:', error.message);
-    res.status(502).json({ error: 'Could not reach the AI service. Please try again.' });
+    console.error('Gemini assistant error:', error.message);
+
+    res.status(502).json({
+      error: 'Could not reach the Gemini service. Please try again.'
+    });
   }
 });
+
 
 
 
