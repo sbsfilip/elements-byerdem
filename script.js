@@ -615,6 +615,22 @@ const getProfileAvatar = () => {
   const saved = localStorage.getItem('elementsProfileAvatar');
   return RACE_AVATARS.some(item => item.value === saved) ? saved : 'H';
 };
+function getProfileBadgeData_2027(){
+  const stats=getProfileStats(),name=getProfileName();
+  return [
+    {icon:"⚗",name:"İlk Adım",earned:!!name},
+    {icon:"🧪",name:"Deneyimli",earned:stats.races.length>=1},
+    {icon:"🏆",name:"Şampiyon",earned:stats.wins>=1},
+    {icon:"⭐",name:"Mükemmel",earned:stats.bestScore>=100},
+    {icon:"🔬",name:"Bilim İnsanı",earned:stats.races.length>=5},
+    {icon:"💎",name:"Element Ustası",earned:stats.totalPoints>=500}
+  ].filter(item=>item.earned);
+}
+function getRaceJoinProfile_2027(){
+  return {playerId:activeRacePlayerId,name:getProfileName(),avatar:getProfileAvatar(),
+    flag:localStorage.getItem("elementsProfileFlag")||"🇹🇷",badges:getProfileBadgeData_2027()};
+}
+
 
 let raceChatDraft = '';
 
@@ -1164,7 +1180,7 @@ async function createRaceRoom(){
   try{
     const data=await raceRequest("/api/race/rooms",{method:"POST",headers:{"x-admin-password":password},body:"{}"});
     activeRaceCode=data.room.code;raceAdminSecret_2027=password;
-    const room=await raceRequest("/api/race/rooms/"+activeRaceCode+"/join",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,name:getProfileName(),avatar:getProfileAvatar()})});
+    const room=await raceRequest("/api/race/rooms/"+activeRaceCode+"/join",{method:"POST",body:JSON.stringify(getRaceJoinProfile_2027())});
     renderRaceCodeScreen_2027(room);
   }catch(error){alert(error.message);}
 }
@@ -1184,10 +1200,17 @@ async function joinRaceRoom(){
   if(code.length!==6){if(errorNode)errorNode.textContent="6 haneli oda kodunu gir.";return;}
   const button=$("#joinRace");if(button)button.disabled=true;
   try{
-    const room=await raceRequest("/api/race/rooms/"+code+"/join",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,name:getProfileName(),avatar:getProfileAvatar()})});
+    const room=await raceRequest("/api/race/rooms/"+code+"/join",{method:"POST",body:JSON.stringify(getRaceJoinProfile_2027())});
     activeRaceCode=code;raceAdminSecret_2027="";raceChatDraft="";
     renderRaceRoom(room);startRacePolling();
   }catch(error){if(errorNode)errorNode.textContent=error.message;else alert(error.message);if(button)button.disabled=false;}
+}
+async function leaveRaceScreen_2027(){
+  const code=activeRaceCode;
+  try{if(code)await raceRequest("/api/race/rooms/"+code+"/leave",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId})});}
+  catch(error){/* Room may already have started or expired; leave the local screen regardless. */}
+  closeRaceScreen_2027();
+  renderPage("poster-quiz");
 }
 function showRaceParticipantProfile_2027(player,roomCode){
   document.querySelector(".race-participant-profile-layer")?.remove();
@@ -1196,11 +1219,12 @@ function showRaceParticipantProfile_2027(player,roomCode){
   layer.innerHTML='<section class="race-participant-profile" role="dialog" aria-modal="true" aria-label="Katılımcı profili">'+
     '<button type="button" class="race-participant-profile-close" aria-label="Kapat">×</button>'+
     '<div class="race-participant-profile-kicker">✦ ELEMENTS MEMBER</div>'+
-    '<div class="race-participant-profile-avatar" style="--player-color:'+escapeHTML(player.color||"#7657E8")+'">'+escapeHTML(player.avatar||"⚛")+'</div>'+
+    '<div class="race-participant-profile-avatar" style="--player-color:'+escapeHTML(player.color||"#7657E8")+'"><strong>'+escapeHTML(player.avatar||"H")+'</strong><span>'+escapeHTML(player.flag||"🇹🇷")+'</span></div>'+
     '<h2>'+escapeHTML(player.name||"İsimsiz kullanıcı")+'</h2>'+
-    '<p class="race-participant-profile-subtitle">Yarışma katılımcısı</p>'+
+    '<p class="race-participant-profile-subtitle">Yarışma katılımcısı · '+escapeHTML(player.flag||"🇹🇷")+'</p>'+
     '<div class="race-participant-profile-details"><div><span>ODA KODU</span><strong>'+escapeHTML(roomCode)+'</strong></div><div><span>YARIŞMA PUANI</span><strong>'+Number(player.score||0)+'</strong></div></div>'+
-    '<div class="race-participant-profile-hint">Bu profil, katılımcının bu odada paylaştığı herkese açık bilgileri gösterir.</div>'+
+    '<div class="race-participant-badges"><span class="race-participant-badges-title">KAZANILAN ROZETLER</span>'+(player.badges||[]).length?(player.badges||[]).map(b=>'<span class="race-participant-badge" title="'+escapeHTML(b.name)+'"><strong>'+escapeHTML(b.icon)+'</strong><small>'+escapeHTML(b.name)+'</small></span>').join(""):'<p class="race-participant-no-badges">Henüz kazanılmış rozet yok.</p>'+'</div>'+
+    '<div class="race-participant-profile-hint">Katılımcının profilinde herkese açık olan bilgiler.</div>'+
     '</section>';
   document.body.appendChild(layer);
   const close=()=>{layer.remove();document.removeEventListener("keydown",onKey);};
@@ -1222,7 +1246,7 @@ function renderRaceRoom(room){
   const table=slots.map((slot,index)=>{
     const p=tiles.get(index),pos=positions[slot];
     return '<div class="race-periodic-slot '+(p?"occupied":"empty")+'" style="grid-column:'+pos[0]+' !important;grid-row:'+pos[1]+' !important;'+(p?"--player-color:"+(p.color||"#7657E8"):"")+'"'+(p?' title="'+escapeHTML(p.name)+' · Profili görüntüle" role="button" tabindex="0" data-profile-player-id="'+escapeHTML(p.id)+'"':"")+'>'+
-      (p?'<span class="race-tile-avatar">'+escapeHTML(p.avatar||"⚛")+'</span><span class="race-tile-name">'+escapeHTML(p.name)+'</span>':"")+'</div>';
+      (p?'<span class="race-element-logo"><small>'+escapeHTML(String(RACE_AVATARS.find(item=>item.value===p.avatar)?.number||""))+'</small><strong>'+escapeHTML(p.avatar||"H")+'</strong></span><span class="race-tile-name">'+escapeHTML(p.name)+'</span><span class="race-tile-flag">'+escapeHTML(p.flag||"🇹🇷")+'</span>':"")+'</div>';
   }).join("");
   let stage="";
   if(room.status==="waiting"){
@@ -1242,7 +1266,7 @@ function renderRaceRoom(room){
     (chat.length?chat.map(m=>'<div class="race-chat-message"><span class="race-chat-avatar">'+escapeHTML(m.avatar||"👸")+'</span><div><strong>'+escapeHTML(m.name)+'</strong><p>'+escapeHTML(m.message)+'</p></div></div>').join(""):'<p class="muted small">Henüz mesaj yok. İlk mesajı sen gönder!</p>')+
     '</div><form id="raceChatForm" class="race-chat-form"><input id="raceChatInput" class="field" maxlength="240" placeholder="Mesajını yaz..."><button class="btn" type="submit">Gönder</button></form></section>':"";
   node.innerHTML='<section class="race-screen-shell race-room-screen"><header class="race-screen-header"><button class="race-back-button" id="leaveRaceScreen">×</button><span>ODA <strong>'+room.code+'</strong></span><span class="race-status '+room.status+'">'+statusText+'</span></header><main class="race-room-main '+room.status+'">'+stage+'</main>'+chatMarkup+'</section>';
-  $("#leaveRaceScreen").onclick=()=>{closeRaceScreen_2027();renderPage("poster-quiz");};
+  $("#leaveRaceScreen").onclick=leaveRaceScreen_2027;
   if(room.status==="waiting"){
     node.querySelectorAll("[data-profile-player-id]").forEach(tile=>{
       const player=players.find(item=>String(item.id)===tile.dataset.profilePlayerId);
