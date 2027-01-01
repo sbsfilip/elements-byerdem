@@ -2173,3 +2173,189 @@ body.race-screen-open{overflow:hidden!important}
     padding:7px!important;
   }
 }
+
+
+/* DESKTOP TABLE + PROFILE: mirror the mobile presentation.
+   All rules are desktop-only; the mobile layout is not modified. */
+@media (min-width:651px) {
+  /* TABLE page palette and compact mobile-style controls */
+  .content.is-table-view {
+    background:linear-gradient(180deg,#0d1b2b 0%,#101f32 100%)!important;
+    padding:13px 18px 18px!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+  }
+  .content.is-table-view .table-screen {
+    width:100%!important;
+    max-width:1560px!important;
+    min-height:100%!important;
+    height:auto!important;
+    gap:9px!important;
+    margin:0 auto!important;
+    overflow:visible!important;
+  }
+  .content.is-table-view .table-heading {
+    align-items:center!important;
+    padding:0 2px!important;
+  }
+  .content.is-table-view .table-heading .page-title {
+    color:#e8f4ff!important;
+    font-size:22px!important;
+  }
+  .content.is-table-view .table-heading .eyebrow {color:#79c7f0!important}
+  .content.is-table-view .table-count {
+    color:#b9e4fb!important;
+    background:#15334d!important;
+    border-color:#28516e!important;
+    font-size:8px!important;
+    padding:7px 9px!important;
+  }
+  .content.is-table-view .table-search-row {
+    padding:7px!important;
+    gap:6px!important;
+    border-radius:10px!important;
+    background:linear-gradient(135deg,#163a57,#102b44)!important;
+    border-color:#28516d!important;
+    box-shadow:0 6px 18px rgba(2,15,29,.2)!important;
+  }
+  .content.is-table-view .table-search-row .field {
+    min-height:38px!important;
+    padding:8px 9px!important;
+    font-size:11px!important;
+    color:#17334c!important;
+    background:#f1f8fd!important;
+    border-color:#b8d2e4!important;
+  }
+  .content.is-table-view .table-search-row .field::placeholder {color:#71889b!important}
+  .content.is-table-view .table-search-row #toggleElementFilters {
+    min-height:38px!important;
+    padding:0 10px!important;
+    font-size:9px!important;
+  }
+  .content.is-table-view .table-toolbar.filter-panel {
+    padding:9px!important;
+    gap:7px!important;
+    background:#173b58!important;
+    border-color:#2b5875!important;
+  }
+  .content.is-table-view .table-toolbar.filter-panel .select {
+    min-height:38px!important;
+    color:#17334c!important;
+    background:#f1f8fd!important;
+  }
+  .content.is-table-view .periodic-axis-shell {
+    padding:9px 10px!important;
+    gap:2px!important;
+    border-radius:11px!important;
+    background:
+      radial-gradient(ellipse at 50% 0%,rgba(76,164,211,.18),transparent 62%),
+      linear-gradient(145deg,#173b58 0%,#102d47 100%)!important;
+    border-color:#2b5875!important;
+    box-shadow:0 8px 22px rgba(1,16,30,.22),inset 0 1px 0 rgba(255,255,255,.06)!important;
+  }
+  .content.is-table-view .group-axis,
+  .content.is-table-view .period-axis {
+    color:#b7d8ec!important;
+    text-shadow:0 1px 2px rgba(0,0,0,.25);
+  }
+  .content.is-table-view .periodic-wrap {
+    max-width:1320px!important;
+    padding:0!important;
+  }
+  .content.is-table-view #periodicGrid .element {
+    filter:brightness(.72) saturate(1.35)!important;
+    border:1px solid rgba(255,255,255,.58)!important;
+    border-radius:3px!important;
+    box-shadow:0 1px 3px rgba(0,0,0,.2)!important;
+  }
+  .content.is-table-view #periodicGrid .element .num,
+  .content.is-table-view #periodicGrid .element .sym,
+  .content.is-table-view #periodicGrid .element .ename {
+    color:#fff!important;
+    text-shadow:0 1px 2px rgba(0,0,0,.55)!important;
+  }
+  .content.is-table-view .compact-legend {
+    padding:7px 8px!important;
+    gap:6px 9px!important;
+    max-height:none!important;
+    overflow:visible!important;
+    border-radius:9px!important;
+    background:linear-gradient(135deg,#173b58,#102d47)!important;
+    border-color:#2b5875!important;
+    box-shadow:0 5px 15px rgba(1,16,30,.16)!important;
+  }
+  .content.is-table-view .compact-legend .legend-item {
+    color:#e0f0fb!important;
+    font-size:8px!important;
+  }
+  .content.is-table-view .daily-chemistry-card {
+    margin:12px 0 5px!important;
+    padding:18px 15px!important;
+    border-radius:10px!important;
+  }
+  .content.is-table-view .daily-chemistry-heading-row {
+    align-items:flex-start!important;
+    flex-direction:column!important;
+    gap:5px!important;
+  }
+  .content.is-table-view .daily-chemistry-heading-row h2 {font-size:18px!important}
+  .content.is-table-view .daily-chemistry-article {padding:15px 0 11px!important}
+  .content.is-table-view .daily-chemistry-article h3 {font-size:20px!important}
+  .content.is-table-view .daily-chemistry-article p {font-size:14px!important;line-height:1.8!important}
+  .content.is-table-view .daily-chemistry-footer {font-size:8px!important;flex-wrap:wrap!important}
+
+  /* PROFILE page: same compact card, editor and three-column badge grid */
+  .content:not(.is-table-view) .profile-page-heading {
+    align-items:flex-start!important;
+    margin-bottom:15px!important;
+    max-width:900px!important;
+  }
+  .content:not(.is-table-view) .profile-heading-mark {
+    font-size:7px!important;
+    padding:7px 8px!important;
+  }
+  .content:not(.is-table-view) .profile-element-card {
+    max-width:900px!important;
+    min-height:112px!important;
+    margin:0 auto 14px!important;
+    padding:15px!important;
+    border-radius:15px!important;
+  }
+  .content:not(.is-table-view) .profile-element-identity {gap:13px!important}
+  .content:not(.is-table-view) .profile-element-symbol {
+    width:68px!important;
+    height:68px!important;
+    flex-basis:68px!important;
+    border-radius:15px!important;
+    font-size:36px!important;
+  }
+  .content:not(.is-table-view) .profile-element-user strong {font-size:19px!important}
+  .content:not(.is-table-view) .profile-card-status {display:none!important}
+  .content:not(.is-table-view) .profile-card-side {gap:0!important}
+  .content:not(.is-table-view) .profile-pencil-button {
+    width:38px!important;
+    height:38px!important;
+    flex-basis:38px!important;
+  }
+  .content:not(.is-table-view) .profile-element-editor,
+  .content:not(.is-table-view) .profile-badges-panel {
+    max-width:900px!important;
+    padding:16px!important;
+    border-radius:14px!important;
+  }
+  .content:not(.is-table-view) .profile-element-picker {
+    grid-template-columns:repeat(6,minmax(0,1fr))!important;
+    gap:6px!important;
+    max-height:265px!important;
+  }
+  .content:not(.is-table-view) .profile-element-option {aspect-ratio:1/1!important}
+  .content:not(.is-table-view) .profile-badges-grid {
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:8px!important;
+  }
+  .content:not(.is-table-view) .profile-badge-item {
+    min-height:105px!important;
+    padding:8px 5px!important;
+  }
+  .content:not(.is-table-view) .profile-badge-icon {font-size:26px!important}
+}
