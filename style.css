@@ -821,3 +821,102 @@ body.race-screen-open{overflow:hidden!important}
   }
   .sidebar-bottom { display:none!important; }
 }
+
+
+/* Mobile More accordion + cleaner phone waiting room */
+.mobile-more-toggle{display:none}
+@media(max-width:650px){
+  .mobile-more-toggle{
+    display:flex!important;align-items:center;justify-content:space-between;
+    width:100%;min-height:38px;padding:0 11px;border:1px solid rgba(173,202,230,.16);
+    border-radius:9px;background:#172a43;color:#d9e9f8;font-size:10px;
+    font-weight:800;letter-spacing:1.5px;text-align:left;
+  }
+  .mobile-more-toggle span{font-size:17px;line-height:1;transition:transform .18s ease}
+  .more-section.is-open .mobile-more-toggle span{transform:rotate(180deg)}
+  .desktop-more-caption{display:none!important}
+  .more-section:not(.is-open) #mobileMoreNav{display:none!important}
+  .more-section.is-open #mobileMoreNav{display:flex!important;margin-top:6px}
+  .more-section{padding-top:5px!important}
+  .more-section .menu-item{min-height:40px!important;height:40px!important}
+  .sidebar{gap:6px!important}
+}
+
+/* Bekleme odasi: telefonda bos periyodik hucreleri kaldir,
+   katilimcilari okunakli kartlar halinde goster. */
+@media(max-width:650px){
+  .race-room-main.waiting{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,1fr) auto!important;
+    gap:8px!important;padding:8px!important;
+  }
+  .race-waiting-grid-wrap{min-height:0;overflow:hidden}
+  .race-room-main.waiting .race-periodic-grid{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-template-rows:none!important;
+    grid-auto-rows:minmax(66px,auto)!important;
+    align-content:start;align-items:stretch;
+    gap:7px!important;overflow-y:auto;overflow-x:hidden;
+    padding:2px 3px 8px 1px;
+  }
+  .race-room-main.waiting .race-periodic-slot.empty{display:none!important}
+  .race-room-main.waiting .race-periodic-slot.occupied{
+    grid-column:auto!important;grid-row:auto!important;
+    min-height:66px!important;height:auto!important;
+    display:flex;flex-direction:column;justify-content:center;gap:3px;
+    padding:5px 3px;border-radius:9px!important;
+    border:1px solid rgba(255,255,255,.35);
+  }
+  .race-room-main.waiting .race-tile-avatar{font-size:23px!important;line-height:1.1}
+  .race-room-main.waiting .race-tile-name{
+    display:block!important;max-width:100%;font-size:10px!important;
+    line-height:1.2;padding:0 2px;text-align:center;
+  }
+  .race-room-main.waiting .race-side-panel{
+    max-height:none!important;overflow:visible!important;
+    padding:10px 11px!important;border-radius:10px;
+  }
+  .race-room-main.waiting .race-side-panel .eyebrow{font-size:9px;margin-bottom:5px}
+  .race-room-main.waiting .race-side-panel ul{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:4px 12px!important;margin:5px 0 8px!important;
+    padding-left:15px;font-size:9px!important;line-height:1.35;
+  }
+  .race-room-main.waiting .race-start-button{min-height:40px!important;margin-top:3px}
+  .race-room-main.waiting .waiting-note{font-size:10px;line-height:1.35;margin-top:6px}
+  .race-waiting-chat{
+    flex:0 0 190px!important;min-height:0;
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto minmax(0,1fr) 38px!important;
+    gap:6px!important;padding:8px 10px!important;
+    border-top:1px solid #263b52!important;
+  }
+  .race-waiting-chat .race-chat-heading{
+    grid-row:auto!important;display:flex!important;
+    align-items:center;justify-content:space-between;
+  }
+  .race-waiting-chat .race-chat-heading h3{font-size:10px!important}
+  .race-waiting-chat .race-chat-heading span{font-size:9px!important}
+  .race-waiting-chat .race-chat-messages{
+    grid-column:1!important;grid-row:2!important;
+    height:auto!important;min-height:0;overflow-y:auto;
+    padding:7px 9px!important;border-radius:8px;
+  }
+  .race-waiting-chat .race-chat-form{
+    grid-column:1!important;grid-row:3!important;
+    display:flex!important;flex-direction:row!important;gap:6px!important;
+  }
+  .race-waiting-chat .race-chat-form .field{
+    flex:1 1 auto!important;width:auto!important;min-width:0;
+    min-height:38px!important;padding:7px 9px!important;font-size:11px!important;
+  }
+  .race-waiting-chat .race-chat-form .btn{
+    flex:0 0 76px!important;min-height:38px!important;padding:7px!important;
+  }
+}
+@media(max-width:380px){
+  .race-room-main.waiting .race-periodic-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .race-waiting-chat{flex-basis:180px!important}
+}
