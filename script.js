@@ -198,7 +198,7 @@ function renderElementDetail(e){
  const state=[1,2,7,8,9,10,17,18,36,54,86,118].includes(e.z)?"Gaz":[35,80].includes(e.z)?"Sıvı":"Katı";
  const fullConfig=orbitalConfiguration(e.z), shortConfig=shorthandConfiguration(e.z);
  content.innerHTML=`<section class="element-detail-page element-profile-redesign">
-  <div class="detail-toolbar detail-toolbar-clean"><button class="detail-back-button" id="backToTable" aria-label="Geri" title="Geri">←</button></div>
+  <div class="detail-toolbar detail-toolbar-clean"><button class="detail-back-button" id="backToTable" aria-label="Geri" title="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18 9 12l6-6"/></svg></button></div>
   <section class="element-atom-card ${categoryClass(e.category)}">
    <div class="atom-card-glow"></div>
    <div class="atom-visual" aria-hidden="true">
@@ -234,8 +234,22 @@ function renderElementDetail(e){
  content.scrollTop=0;
 }
 function filterElements(){
- const q=$("#elementSearch").value.trim().toLowerCase(),cat=$("#categoryFilter").value,period=$("#periodFilter").value,group=$("#groupFilter").value;
- document.querySelectorAll(".element").forEach(b=>{const e=elements[Number(b.dataset.z)-1];const match=(!q||e.name.toLowerCase().includes(q)||e.symbol.toLowerCase().includes(q)||String(e.z)===q)&&(!cat||e.category===cat)&&(!period||String(e.period)===period)&&(!group||String(e.group)===group);b.classList.toggle("dimmed",!match);});
+ const input=$("#elementSearch");
+ const q=(input?.value||"").trim().toLocaleLowerCase("tr");
+ const cat=$("#categoryFilter")?.value||"",period=$("#periodFilter")?.value||"",group=$("#groupFilter")?.value||"";
+ document.querySelectorAll("#periodicGrid .element[data-z]").forEach(button=>{
+  const z=Number(button.dataset.z);
+  const e=elements.find(item=>Number(item.z)===z);
+  if(!e){button.classList.add("dimmed");return;}
+  const name=String(e.name||"").toLocaleLowerCase("tr");
+  const symbol=String(e.symbol||"").toLocaleLowerCase("tr");
+  const number=String(e.z);
+  const textMatch=!q||symbol===q||name===q||number===q||symbol.startsWith(q)||name.includes(q);
+  const categoryMatch=!cat||e.category===cat;
+  const periodMatch=!period||String(e.period??"")===period;
+  const groupMatch=!group||String(e.group??"")===group;
+  button.classList.toggle("dimmed",!(textMatch&&categoryMatch&&periodMatch&&groupMatch));
+ });
 }
 // EXPERIMENT LAB
 // Product prediction is intentionally limited to a small set of well-known,
