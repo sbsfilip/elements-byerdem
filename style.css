@@ -1222,3 +1222,18 @@ body.race-screen-open{overflow:hidden!important}
  .compact-legend{display:flex!important;max-height:none!important;overflow:visible!important;gap:5px 9px!important;margin:0 0 8px!important}
  .compact-legend .legend-item{font-size:8px!important}
 }
+
+
+/* Align each group number precisely over its element column. */
+.group-axis{display:grid!important;grid-template-columns:repeat(18,minmax(0,1fr))!important;gap:5px!important;margin:0 0 4px 25px!important;padding:0!important}
+.periodic-body .periodic-wrap{padding-left:0!important;padding-right:0!important}
+.legend-title{display:none!important}
+.compact-legend{justify-content:flex-start;align-items:center;gap:7px 14px}
+.compact-legend .legend-item{white-space:nowrap}
+@media(max-width:650px){
+ .group-axis{gap:1px!important;margin:0 0 3px 22px!important;font-size:clamp(6px,1.7vw,9px)!important}
+ .periodic-body{grid-template-columns:19px minmax(0,1fr)!important;gap:3px!important}
+ .periodic-body .periodic-wrap{padding:0!important}
+ .compact-legend{justify-content:flex-start;gap:5px 9px!important}
+ .compact-legend .legend-item{font-size:clamp(7px,1.8vw,9px)!important}
+}
