@@ -1236,6 +1236,10 @@ function renderRaceRoom(room){
   activeRaceQuestionIndex=room.questionIndex||0;
   const node=ensureRaceScreen_2027();
   const hadFocus=document.activeElement?.id==="raceChatInput";
+  const previousChatMessages=$("#raceChatMessages");
+  const previousChatScrollTop=previousChatMessages?.scrollTop||0;
+  const keepChatAtBottom=!previousChatMessages||
+    previousChatMessages.scrollHeight-previousChatMessages.clientHeight-previousChatMessages.scrollTop<40;
   const players=room.players||[];
   const chat=room.status==="waiting"?(room.chat||[]):[];
   const isAdmin=!!raceAdminSecret_2027;
@@ -1291,7 +1295,10 @@ function renderRaceRoom(room){
     };
     if(hadFocus){input.focus();input.setSelectionRange(input.value.length,input.value.length);}
   }
-  const messages=$("#raceChatMessages");if(messages)messages.scrollTop=messages.scrollHeight;
+  const messages=$("#raceChatMessages");
+  if(messages){
+    messages.scrollTop=keepChatAtBottom?messages.scrollHeight:previousChatScrollTop;
+  }
 }
 async function startRaceNow(){
   if(!raceAdminSecret_2027)return;
