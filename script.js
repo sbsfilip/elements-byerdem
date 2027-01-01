@@ -1126,3 +1126,23 @@ async function pollRaceRoom(){
   catch(error){stopRacePolling();const node=$("#raceFullscreen");if(node)node.innerHTML='<section class="race-screen-shell"><p class="race-error">'+escapeHTML(error.message)+'</p></section>';}
 }
 function startRacePolling(){stopRacePolling();pollRaceRoom();racePollTimer=setInterval(pollRaceRoom,1000);}
+
+
+// Mobile MORE section disclosure: keep its state in sync with the button.
+document.addEventListener("click", event => {
+  const toggle = event.target.closest("#mobileMoreToggle");
+  if (toggle) {
+    const section = toggle.closest(".more-section");
+    const isOpen = section.classList.toggle("is-open");
+    toggle.setAttribute("aria-expanded", String(isOpen));
+    return;
+  }
+  if (event.target.closest(".more-section .menu-item")) {
+    const section = document.querySelector(".more-section");
+    const button = document.querySelector("#mobileMoreToggle");
+    if (section && button && window.matchMedia("(max-width: 650px)").matches) {
+      section.classList.remove("is-open");
+      button.setAttribute("aria-expanded", "false");
+    }
+  }
+});
