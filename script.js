@@ -131,8 +131,7 @@ function renderTable(){
     <div class="periodic-wrap"><div id="periodicGrid" class="periodic-grid"></div></div>
    </div>
   </div>
-  <div class="legend-title">ELEMENT COLORS / CATEGORY KEY</div>
-  <div class="legend compact-legend">${[["Alkali metal","cat-alkali"],["Alkaline earth","cat-alkaline"],["Transition metal","cat-transition"],["Post-transition","cat-post"],["Metalloid","cat-metalloid"],["Nonmetal","cat-nonmetal"],["Halogen","cat-halogen"],["Noble gas","cat-noble"],["Lanthanide","cat-lanthanide"],["Actinide","cat-actinide"]].map(([n,c])=>`<span class="legend-item"><i class="dot ${c}"></i>${n}</span>`).join("")}</div>
+  <div class="legend compact-legend">${[["Alkali metaller","cat-alkali"],["Toprak alkali metaller","cat-alkaline"],["Geçiş metalleri","cat-transition"],["Geçiş sonrası metaller","cat-post"],["Yarı metaller","cat-metalloid"],["Ametaller","cat-nonmetal"],["Halojenler","cat-halogen"],["Soy gazlar","cat-noble"],["Lantanitler","cat-lanthanide"],["Aktinitler","cat-actinide"]].map(([n,c])=>`<span class="legend-item"><i class="dot ${c}"></i>${n}</span>`).join("")}</div>
  </section>`;
  const grid=$("#periodicGrid");
  elements.forEach(e=>{const pos=positions[e.z];if(!pos)return;const btn=document.createElement("button");btn.className=`element ${categoryClass(e.category)}`;btn.style.setProperty("grid-column",String(pos[0]),"important");btn.style.setProperty("grid-row",String(pos[1]),"important");btn.dataset.z=e.z;btn.innerHTML=`<span class="num">${e.z}</span><span class="sym">${e.symbol}</span><span class="ename">${e.name}</span>`;btn.title=`${e.name} (${e.symbol})`;btn.setAttribute("aria-label",`${e.name}, ${e.symbol}, atomic number ${e.z}`);btn.addEventListener("click",()=>selectElement(e.z));grid.appendChild(btn);});
