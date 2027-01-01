@@ -1913,3 +1913,69 @@ body.race-screen-open{overflow:hidden!important}
 @media(prefers-reduced-motion:reduce){
   .profile-pencil-button,.profile-flag-option,.profile-element-option,.profile-badge-item{transition:none!important}
 }
+
+
+/* ELEMENT DETAIL — clean atom-first profile */
+.content.is-detail-view{overflow-y:auto}
+.element-profile-redesign{max-width:1080px;margin:0 auto;padding-bottom:36px}
+.detail-toolbar-clean{display:flex;align-items:center;justify-content:flex-start;margin:0 0 15px}
+.detail-back-button{
+ width:43px;height:43px;display:grid;place-items:center;border:1px solid #355875;border-radius:13px;
+ background:linear-gradient(145deg,#1a3b57,#10243a);color:#dff4ff;font-size:27px;line-height:1;
+ cursor:pointer;box-shadow:0 7px 18px rgba(0,0,0,.2);transition:transform .18s ease,filter .18s ease;
+}
+.detail-back-button:hover{transform:translateX(-3px);filter:brightness(1.2)}
+.element-atom-card{
+ position:relative;isolation:isolate;overflow:hidden;min-height:310px;padding:36px 42px;
+ display:grid;grid-template-columns:minmax(220px,1fr) minmax(240px,1fr);align-items:center;gap:20px;
+ border:1px solid rgba(117,185,222,.42);border-radius:24px;
+ background:radial-gradient(ellipse at 18% 20%,rgba(61,174,221,.25),transparent 44%),radial-gradient(ellipse at 88% 90%,rgba(124,94,204,.2),transparent 46%),linear-gradient(125deg,#173a55,#10243a 58%,#171d3a);
+ box-shadow:0 20px 48px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.09);
+}
+.atom-card-glow{position:absolute;z-index:-1;width:360px;height:360px;left:8%;top:50%;transform:translateY(-50%);border-radius:50%;background:rgba(57,169,221,.1);filter:blur(45px)}
+.atom-visual{position:relative;width:min(100%,285px);aspect-ratio:1;margin:auto;display:grid;place-items:center}
+.atom-orbit{position:absolute;left:50%;top:50%;width:72%;height:72%;border:1.5px solid rgba(160,221,255,.68);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 18px rgba(88,190,239,.13),inset 0 0 15px rgba(88,190,239,.06)}
+.atom-orbit-one{transform:translate(-50%,-50%) rotate(0deg) scaleX(.52)}
+.atom-orbit-two{transform:translate(-50%,-50%) rotate(58deg) scaleX(.52)}
+.atom-orbit-three{transform:translate(-50%,-50%) rotate(-58deg) scaleX(.52)}
+.atom-orbit i{position:absolute;left:50%;top:-5px;width:10px;height:10px;border-radius:50%;background:#b8edff;box-shadow:0 0 13px 4px rgba(104,206,255,.7)}
+.atom-orbit-two i{top:auto;left:auto;right:15%;bottom:12%}
+.atom-orbit-three i{left:13%;top:auto;bottom:13%}
+.atom-nucleus{width:94px;height:94px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(210,244,255,.8);background:radial-gradient(circle at 35% 28%,#74d9f5,#277ba8 52%,#193d71);box-shadow:0 0 35px rgba(75,190,238,.38),inset 0 0 20px rgba(255,255,255,.22)}
+.atom-nucleus strong{font-size:29px;color:white;text-shadow:0 2px 12px rgba(0,0,0,.3)}
+.atom-card-identity{position:relative;z-index:1}
+.atom-card-kicker{color:#9adfff;font-size:9px;font-weight:900;letter-spacing:2px}
+.atom-card-identity h1{margin:9px 0 7px;color:#f5fbff;font-size:clamp(32px,5vw,48px);letter-spacing:-1.4px}
+.atom-card-symbol{color:#8edcff;font-size:20px;font-weight:800;letter-spacing:1px}
+.atom-card-identity p{margin:13px 0 0;color:#c0d7e8;font-size:12px}
+.atom-card-number{position:absolute;right:24px;top:22px;display:flex;flex-direction:column;gap:4px;text-align:right}
+.atom-card-number span{color:#8fb8d2;font-size:7px;font-weight:900;letter-spacing:1.2px}
+.atom-card-number strong{color:#d8f2ff;font-size:18px}
+.element-general-section{margin-top:30px}
+.element-general-section .detail-section-title{margin-bottom:16px}
+.element-general-section .detail-section-title h2{color:#f0f7ff}
+.element-general-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.element-general-grid .detail-card{min-width:0;min-height:91px;padding:17px 18px;border:1px solid #2b455e;border-radius:13px;background:linear-gradient(145deg,#142a40,#0d1c2d);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.element-general-grid .detail-card span{display:block;margin-bottom:9px;color:#91b8d2;font-size:9px;font-weight:800;letter-spacing:.5px}
+.element-general-grid .detail-card strong{display:block;color:#edf7ff;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+.element-general-grid .element-config-card{grid-column:1/-1;min-height:0;background:radial-gradient(ellipse at 0 0,rgba(67,158,207,.13),transparent 55%),linear-gradient(145deg,#172f47,#0e1e30)}
+.element-config-card .config-short{font-size:19px!important;color:#a8e3ff!important}
+.element-config-card small{display:block;margin:12px 0 5px;color:#86a9c2;font-size:9px;font-weight:800;letter-spacing:.6px}
+.element-config-card .config-full{font-size:14px!important;color:#e5f2fc!important;line-height:1.8!important}
+@media(max-width:700px){
+ .element-atom-card{min-height:0;padding:27px 19px 25px;grid-template-columns:1fr;text-align:center;gap:8px;border-radius:19px}
+ .atom-visual{width:205px;grid-row:1}
+ .atom-nucleus{width:75px;height:75px}
+ .atom-nucleus strong{font-size:24px}
+ .atom-card-identity{grid-row:2}
+ .atom-card-identity h1{font-size:35px}
+ .atom-card-number{right:15px;top:14px}
+ .element-general-section{margin-top:23px}
+ .element-general-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .element-general-grid .detail-card{padding:13px 12px;min-height:82px}
+ .element-general-grid .detail-card strong{font-size:14px}
+ .element-general-grid .element-config-card{grid-column:1/-1}
+ .element-config-card .config-short{font-size:16px!important}
+ .element-config-card .config-full{font-size:12px!important}
+}
+@media(max-width:370px){.element-general-grid{grid-template-columns:1fr}.element-general-grid .element-config-card{grid-column:auto}}
