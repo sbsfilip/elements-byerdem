@@ -1471,3 +1471,28 @@ body.race-screen-open{overflow:hidden!important}
 @media(max-width:650px){
   .content.is-table-view .periodic-wrap{max-width:none!important}
 }
+
+
+/* Daily chemistry fact card below the periodic table */
+.daily-chemistry-card{margin:18px 0 8px;padding:22px 24px;background:linear-gradient(125deg,#fff 0%,#f3f9fe 100%);border:1px solid #d8e7f3;border-radius:13px;box-shadow:0 10px 28px rgba(16,40,68,.07);position:relative;overflow:hidden}
+.daily-chemistry-card:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(180deg,#328bc5,#75c9f5)}
+.daily-chemistry-top{display:flex;align-items:center;gap:12px;padding-bottom:15px;border-bottom:1px solid #e4edf5}
+.daily-chemistry-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;background:#e7f3fc;border:1px solid #d4e9f8;border-radius:11px;font-size:21px}
+.daily-chemistry-eyebrow{font-size:9px;letter-spacing:1.7px;font-weight:800;color:#328bc5;margin-bottom:4px}
+.daily-chemistry-top h2{font-size:19px;color:#101c32;margin:0}
+.daily-chemistry-date{margin-left:auto;align-self:flex-start;padding:7px 10px;border-radius:20px;background:#eaf3fa;color:#55718b;font-size:10px;font-weight:700;white-space:nowrap}
+.daily-chemistry-content{padding:17px 0 13px}
+.daily-chemistry-label{font-size:9px;letter-spacing:1.4px;font-weight:800;color:#328bc5}
+.daily-chemistry-content h3{font-size:17px;line-height:1.4;color:#17263d;margin:7px 0}
+.daily-chemistry-content p{max-width:900px;font-size:13px;line-height:1.8;color:#5d7086;margin:0}
+.daily-chemistry-footer{display:flex;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid #e4edf5;color:#7a8da1;font-size:10px;font-weight:600}
+@media(max-width:650px){
+ .daily-chemistry-card{margin-top:13px;padding:17px 15px}
+ .daily-chemistry-top{gap:9px;flex-wrap:wrap}
+ .daily-chemistry-icon{width:36px;height:36px;flex-basis:36px;font-size:18px}
+ .daily-chemistry-top h2{font-size:16px}
+ .daily-chemistry-date{font-size:9px;padding:6px 8px}
+ .daily-chemistry-content h3{font-size:15px}
+ .daily-chemistry-content p{font-size:12px;line-height:1.7}
+ .daily-chemistry-footer{font-size:9px}
+}
