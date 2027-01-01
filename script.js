@@ -569,7 +569,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 // 4 PUAN / 10 SANİYE / RASTGELE RENKLİ OYUNCU KUTULARI
 // ==================================================
 
-const RACE_AVATARS = [{value:'👸',label:'Prenses'},{value:'🧑🏿',label:'Koyu tenli kişi'},{value:'🧔🏻',label:'Minecraft Steve'},{value:'👑',label:'Fatih Sultan Mehmet'},{value:'🐈',label:'Kedi'}];
+const RACE_AVATARS = [{value:"👸",label:"Prenses"},{value:"🧑🏿",label:"Koyu tenli kişi"},{value:"🧔🏻",label:"Minecraft Steve"},{value:"👑",label:"Fatih Sultan Mehmet"},{value:"🐈",label:"Kedi"},{value:"🦊",label:"Tilki"},{value:"🐼",label:"Panda"},{value:"🐯",label:"Kaplan"},{value:"🦁",label:"Aslan"},{value:"🐸",label:"Kurbağa"},{value:"🤖",label:"Robot"},{value:"🧙",label:"Büyücü"}];
 const getProfileAvatar = () => {
   const saved = localStorage.getItem('elementsProfileAvatar');
   return RACE_AVATARS.some(item => item.value === saved) ? saved : RACE_AVATARS[0].value;
