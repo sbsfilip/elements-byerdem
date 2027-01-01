@@ -1417,3 +1417,36 @@ body.race-screen-open{overflow:hidden!important}
 @media(max-width:380px){
   .content.is-table-view .table-heading .page-title{color:#e8f4ff!important}
 }
+
+
+/* TABLE element tiles: stronger definition and readable white typography. */
+.content.is-table-view #periodicGrid .element{
+  filter:brightness(.76) saturate(1.3)!important;
+  border:1px solid rgba(255,255,255,.52)!important;
+  box-shadow:0 2px 5px rgba(3,18,32,.22),inset 0 1px 0 rgba(255,255,255,.22)!important;
+}
+.content.is-table-view #periodicGrid .element .num,
+.content.is-table-view #periodicGrid .element .sym,
+.content.is-table-view #periodicGrid .element .ename{
+  color:#fff!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.48)!important;
+}
+.content.is-table-view #periodicGrid .element:hover{
+  filter:brightness(.9) saturate(1.35)!important;
+  border-color:#fff!important;
+}
+@media(max-width:650px){
+  .content.is-table-view #periodicGrid .element{
+    filter:brightness(.72) saturate(1.35)!important;
+    border:1px solid rgba(255,255,255,.58)!important;
+    box-shadow:0 1px 3px rgba(0,0,0,.2)!important;
+  }
+  .content.is-table-view #periodicGrid .element .num,
+  .content.is-table-view #periodicGrid .element .sym{
+    color:#fff!important;
+    text-shadow:0 1px 2px rgba(0,0,0,.55)!important;
+  }
+}
+/* Poster links are direct items in the main menu; no MORE group. */
+.more-menu-toggle{display:none!important}
+.more-menu-items{display:contents!important}
