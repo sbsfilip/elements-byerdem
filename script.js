@@ -237,6 +237,8 @@ function filterElements(){
  const input=$("#elementSearch");
  const q=(input?.value||"").trim().toLocaleLowerCase("tr");
  const cat=$("#categoryFilter")?.value||"",period=$("#periodFilter")?.value||"",group=$("#groupFilter")?.value||"";
+ // If the query is an exact element symbol, prioritize that unique match.
+ const exactSymbolElement=q?elements.find(item=>String(item.symbol||"").toLocaleLowerCase("tr")===q):null;
  document.querySelectorAll("#periodicGrid .element[data-z]").forEach(button=>{
   const z=Number(button.dataset.z);
   const e=elements.find(item=>Number(item.z)===z);
@@ -244,7 +246,7 @@ function filterElements(){
   const name=String(e.name||"").toLocaleLowerCase("tr");
   const symbol=String(e.symbol||"").toLocaleLowerCase("tr");
   const number=String(e.z);
-  const textMatch=!q||symbol===q||name===q||number===q||symbol.startsWith(q)||name.includes(q);
+  const textMatch=!q||(exactSymbolElement?Number(e.z)===Number(exactSymbolElement.z):(name===q||number===q||symbol.startsWith(q)||name.includes(q)));
   const categoryMatch=!cat||e.category===cat;
   const periodMatch=!period||String(e.period??"")===period;
   const groupMatch=!group||String(e.group??"")===group;
