@@ -297,154 +297,160 @@ function cleanRoomCode() {
 
 const raceQuestions = [
   {
-    q: 'Bir atomun temel hâlinde elektron dizilimi 1s² 2s² 2p⁶ 3s² 3p⁵ şeklindedir. Bu atomun en olası iyon yükü hangisidir?',
-    a: ['+1', '-1', '+2', '-2'],
+    q: 'Lantanit serisi periyodik tabloda hangi atom numaraları arasındaki elementleri kapsar?',
+    a: ['21–35', '57–71', '72–86', '89–103'],
     c: 1,
-    why: 'Son katmanda 7 elektron bulunduğundan atom bir elektron alarak kararlı hâle geçmeye eğilimlidir.'
+    why: 'Lantanitler, atom numaraları 57 olan lantandan 71 olan lutesyuma kadar uzanan 15 elementtir.'
   },
   {
-    q: 'Aynı sıcaklıkta ve eşit hacimde bulunan iki gazdan birinin basıncı diğerinin iki katıdır. İdeal gaz yaklaşımında bu durum neyi gösterir?',
-    a: ['Molekül kütlesi iki katıdır', 'Tanecik sayısı iki katıdır', 'Yoğunluğu kesinlikle aynıdır', 'Ortalama kinetik enerjisi iki katıdır'],
+    q: 'Aktinit serisinin tamamının radyoaktif olmasının temel sonucu aşağıdakilerden hangisidir?',
+    a: ['Hepsinin yalnızca +3 yükseltgenme basamağı göstermesi', 'Kararlı izotoplarının bulunmaması', 'Tamamının doğada hiç bulunmaması', 'Hepsinin oda sıcaklığında gaz olması'],
     c: 1,
-    why: 'PV = nRT bağıntısına göre sıcaklık ve hacim sabitse basınç mol sayısıyla doğru orantılıdır.'
+    why: 'Aktinitlerin bilinen izotoplarının tümü radyoaktiftir; ancak bazıları, özellikle toryum ve uranyum, doğada bulunur.'
   },
   {
-    q: 'Bir tepkimede sıcaklık artırıldığında hızın artmasının temel nedeni hangisidir?',
-    a: ['Aktivasyon enerjisinin azalması', 'Etkin çarpışma sayısının artması', 'Ürünlerin enerjisinin azalması', 'Denge sabitinin her zaman artması'],
+    q: 'Lantanitlarda atom yarıçapının seri boyunca genel olarak küçülmesine ne ad verilir?',
+    a: ['Aktinit etkisi', 'Lantanit büzülmesi', 'İyonlaşma sıçraması', 'Hibritleşme'],
     c: 1,
-    why: 'Daha fazla tanecik aktivasyon enerjisini aşacak enerjiye sahip olur.'
+    why: '4f elektronlarının perdeleme etkisi zayıftır. Proton sayısı arttıkça etkin çekirdek çekimi artar ve yarıçap küçülür.'
   },
   {
-    q: 'Aşağıdaki maddelerden hangisinin suda çözündüğünde elektrik akımını iletmesi beklenmez?',
-    a: ['NaCl', 'HCl', 'C₆H₁₂O₆', 'KNO₃'],
-    c: 2,
-    why: 'Glikoz suda çözünür ancak iyonlarına ayrışmaz; çözeltisi elektrolit değildir.'
-  },
-  {
-    q: 'Bir tepkimenin denge sabiti Kc çok büyükse hangi yorum yapılabilir?',
-    a: ['Tepkime kesinlikle çok hızlıdır', 'Denge ürünler lehinedir', 'Tepkime tersinir değildir', 'Aktivasyon enerjisi sıfırdır'],
+    q: 'Lantanit büzülmesinin temel nedeni aşağıdakilerden hangisidir?',
+    a: ['4f elektronlarının çekirdeği çok güçlü perdelemesi', '4f elektronlarının zayıf perdeleme yapması', 'Nötron sayısının azalması', 'Her elementte yeni bir elektron katmanının eklenmesi'],
     c: 1,
-    why: 'Büyük denge sabiti, denge durumunda ürünlerin derişimlerinin girenlere göre baskın olduğunu gösterir.'
+    why: '4f elektronları çekirdek yükündeki artışı yeterince perdeleyemez; bu nedenle dış elektronlar daha güçlü çekilir.'
   },
   {
-    q: 'Periyotta soldan sağa doğru genel olarak atom yarıçapının küçülmesinin temel nedeni nedir?',
-    a: ['Katman sayısının azalması', 'Etkin çekirdek yükünün artması', 'Nötron sayısının azalması', 'Elektronların kütlesinin artması'],
-    c: 1,
-    why: 'Aynı ana enerji düzeyine elektron eklenirken proton sayısı artar ve elektronlar daha güçlü çekilir.'
-  },
-  {
-    q: 'Bir çözeltinin pH değeri 3 iken pH değeri 5 olan çözeltiye göre hidrojen iyonu derişimi kaç kat fazladır?',
-    a: ['2', '10', '100', '1000'],
-    c: 2,
-    why: 'pH ölçeği logaritmiktir. İki pH birimi fark, hidrojen iyonu derişiminde 100 kat fark demektir.'
-  },
-  {
-    q: 'Ekzotermik bir denge tepkimesinde sıcaklık artırılırsa denge hangi yöne kayar?',
-    a: ['Ürünlere', 'Girenlere', 'Değişmez', 'Önce ürünlere sonra girenlere'],
-    c: 1,
-    why: 'Isı ürün gibi düşünüldüğünde sıcaklık artışı dengeyi ısıyı tüketen, yani girenler yönüne kaydırır.'
-  },
-  {
-    q: 'Bir elementin izotopları için aşağıdakilerden hangisi kesinlikle aynıdır?',
-    a: ['Nötron sayısı', 'Kütle numarası', 'Proton sayısı', 'Atom kütlesi'],
-    c: 2,
-    why: 'İzotoplar aynı elementin atomlarıdır; proton sayıları aynıdır, nötron sayıları farklıdır.'
-  },
-  {
-    q: 'Bir tepkimenin katalizör kullanılarak hızlandırılmasıyla ilgili doğru ifade hangisidir?',
-    a: ['Denge sabiti değişir', 'Ürün miktarı kesinlikle artar', 'Aktivasyon enerjisi düşer', 'Tepkime entalpisi değişir'],
-    c: 2,
-    why: 'Katalizör alternatif ve daha düşük aktivasyon enerjili bir tepkime yolu sağlar.'
-  },
-  {
-    q: 'Aşağıdaki bağlardan hangisi elektronegatiflik farkı en büyük iki atom arasında oluşmaya daha yatkındır?',
-    a: ['Apolar kovalent', 'Polar kovalent', 'İyonik', 'Metalik'],
-    c: 2,
-    why: 'Büyük elektronegatiflik farkı elektron aktarımını kolaylaştırır ve iyonik bağ karakterini artırır.'
-  },
-  {
-    q: '0,5 mol NaCl tamamen suda çözündüğünde ideal koşullarda kaç mol iyon oluşur?',
-    a: ['0,5', '1,0', '1,5', '2,0'],
-    c: 1,
-    why: 'NaCl bir Na⁺ ve bir Cl⁻ iyonu oluşturur. 0,5 mol NaCl toplam 1,0 mol iyon verir.'
-  },
-  {
-    q: 'Bir tepkimede basınç artırıldığında gaz hâlindeki ürünlerin mol sayısı gaz hâlindeki girenlerden azsa denge hangi yöne kayar?',
-    a: ['Gaz mol sayısının fazla olduğu yöne', 'Gaz mol sayısının az olduğu yöne', 'Her zaman girenlere', 'Basınç dengeyi etkilemez'],
-    c: 1,
-    why: 'Basınç artışı, dengeyi gaz mol sayısının daha az olduğu tarafa kaydırır.'
-  },
-  {
-    q: 'Bir redoks tepkimesinde yükseltgenme basamağı artan tür için hangi ifade doğrudur?',
-    a: ['Elektron almıştır', 'İndirgenmiştir', 'Elektron vermiştir', 'Yükseltgenme basamağı azalmıştır'],
-    c: 2,
-    why: 'Yükseltgenme, elektron verme ve yükseltgenme basamağının artmasıdır.'
-  },
-  {
-    q: 'Aynı derişimdeki güçlü asit ve zayıf asit çözeltileri karşılaştırıldığında hangisi doğrudur?',
-    a: ['Zayıf asit tamamen iyonlaşır', 'Güçlü asit daha fazla iyonlaşır', 'İkisinin pH değeri kesinlikle aynıdır', 'Zayıf asit daha fazla H⁺ oluşturur'],
-    c: 1,
-    why: 'Güçlü asit suda büyük ölçüde iyonlaşırken zayıf asit kısmen iyonlaşır.'
-  },
-  {
-    q: 'Bir maddenin erime noktası sırasında sıcaklığının sabit kalmasının nedeni nedir?',
-    a: ['Isı alışverişinin durması', 'Verilen enerjinin tanecikler arası etkileşimleri aşmaya harcanması', 'Taneciklerin hareketinin tamamen durması', 'Maddenin kütlesinin azalması'],
-    c: 1,
-    why: 'Hâl değişimi sırasında alınan enerji sıcaklığı artırmak yerine tanecikler arası etkileşimleri değiştirmeye harcanır.'
-  },
-  {
-    q: 'Aşağıdaki moleküllerden hangisinin geometrisi doğrusal yapıdadır?',
-    a: ['H₂O', 'NH₃', 'CO₂', 'CH₄'],
-    c: 2,
-    why: 'CO₂ molekülünde merkez karbonun çevresinde iki elektron bölgesi bulunur ve molekül doğrusal yapıdadır.'
-  },
-  {
-    q: 'Bir çözeltinin derişimi artırılırken çözücü miktarı sabit tutulursa hangi büyüklük kesinlikle artar?',
-    a: ['Çözünen madde miktarı', 'Çözücü miktarı', 'Çözeltinin hacmi her durumda', 'Sıcaklık'],
+    q: 'Neodimyumun teknolojide öne çıkan kullanım alanı hangisidir?',
+    a: ['Çok güçlü kalıcı mıknatısların üretimi', 'Sofra tuzunun iyotlanması', 'Kurşun-asit akülerde elektrolit', 'Camın temel silikat bileşeni'],
     c: 0,
-    why: 'Aynı çözücü miktarında derişimin artması, çözünen madde miktarının artması anlamına gelir.'
+    why: 'Neodimyum-demir-bor (NdFeB) mıknatısları, yüksek manyetik güçleri nedeniyle motorlarda, kulaklıklarda ve rüzgâr türbinlerinde kullanılır.'
   },
   {
-    q: 'Bir galvanik pilde elektronlar dış devrede hangi yönde hareket eder?',
-    a: ['Katottan anoda', 'Anottan katoda', 'Tuz köprüsünden katoda', 'Elektrolit çözeltisinden anoda'],
-    c: 1,
-    why: 'Galvanik pilde yükseltgenmenin gerçekleştiği anot elektron verir; elektronlar katoda gider.'
-  },
-  {
-    q: 'Bir tepkimenin entalpi değişimi negatifse aşağıdakilerden hangisi doğrudur?',
-    a: ['Endotermiktir', 'Çevreden ısı alır', 'Ekzotermiktir', 'Entropisi kesinlikle azalır'],
-    c: 2,
-    why: 'Negatif entalpi değişimi sistemin çevreye ısı verdiğini, yani ekzotermik olduğunu gösterir.'
-  },
-  {
-    q: 'Bir atomun iyonlaşma enerjisinin yüksek olması genel olarak neyi gösterir?',
-    a: ['Elektron koparmanın zor olduğunu', 'Elektron ilgisinin sıfır olduğunu', 'Nötron sayısının fazla olduğunu', 'Atomun mutlaka metal olduğunu'],
+    q: 'Europiyum bileşiklerinin ekran ve aydınlatma teknolojilerindeki bilinen işlevi hangisidir?',
+    a: ['Kırmızı ışık yayan fosforlarda kullanılması', 'Pil elektrolitini oluşturması', 'Camın saydamlığını tamamen yok etmesi', 'Süperiletkenlerin tamamında zorunlu olması'],
     c: 0,
-    why: 'İyonlaşma enerjisi, gaz hâlindeki atomdan elektron koparmak için gereken enerjidir.'
+    why: 'Europiyum katkılı fosforlar özellikle kırmızı ışık üretiminde kullanılmıştır; terbiyum ise yeşil ışık fosforlarıyla ilişkilidir.'
   },
   {
-    q: 'Bir tepkimede girenlerin derişimi artırıldığında tepkime hızının artması hangi kuramla açıklanır?',
-    a: ['Çarpışma kuramı', 'Atom modeli', 'Dalga mekaniği', 'Kuantum sayıları'],
+    q: 'Gadolinyum içeren bazı bileşiklerin tıpta kullanılmasının temel nedeni nedir?',
+    a: ['Manyetik özellikleriyle MR görüntülemede kontrastı artırabilmeleri', 'Röntgen ışınlarını tamamen üretmeleri', 'Kandaki oksijeni kimyasal olarak bağlamaları', 'Radyoaktif olmadan PET ışını yaymaları'],
     c: 0,
-    why: 'Derişim artışı birim hacimdeki tanecik sayısını ve etkili çarpışma olasılığını artırır.'
+    why: 'Uygun şelatlı gadolinyum bileşikleri, manyetik özellikleri sayesinde bazı MR incelemelerinde kontrast madde olarak kullanılır.'
   },
   {
-    q: 'Aşağıdaki değişimlerden hangisi kimyasal değişime örnektir?',
-    a: ['Buzun erimesi', 'Şekerin suda çözünmesi', 'Demirin paslanması', 'Alkolün buharlaşması'],
-    c: 2,
-    why: 'Paslanma sırasında demir oksit gibi yeni kimyasal maddeler oluşur.'
+    q: 'Seryum(IV) oksidin (CeO₂) endüstride öne çıkan kullanım alanlarından biri hangisidir?',
+    a: ['Cam ve optik yüzeylerin parlatılması', 'Sofra şekerinin tatlandırılması', 'Saf suyun elektrolizi', 'Alüminyum folyonun ana hammaddesi'],
+    c: 0,
+    why: 'Seryum oksit, cam ve hassas optik yüzeylerin parlatılmasında ve bazı katalitik uygulamalarda kullanılır.'
   },
   {
-    q: 'Bir tampon çözeltinin temel işlevi aşağıdakilerden hangisidir?',
-    a: ['Her koşulda pH değerini 7 yapmak', 'Az miktarda asit veya baz eklenince pH değişimini sınırlamak', 'Tüm iyonları çöktürmek', 'Sıcaklığı sabitlemek'],
+    q: 'Lantan-nikel alaşımlarının (ör. LaNi₅) önemli uygulaması aşağıdakilerden hangisidir?',
+    a: ['Hidrojen depolama', 'Uranyum zenginleştirme', 'Klor üretimi', 'Nükleer fisyonu başlatma'],
+    c: 0,
+    why: 'Bazı lantanit-nikel alaşımları hidrojeni soğurup bırakabildiği için metal hidrür tipi hidrojen depolama sistemlerinde kullanılır.'
+  },
+  {
+    q: 'Prometyumun diğer lantanitlerden ayrılan önemli özelliği hangisidir?',
+    a: ['Doğada kararlı izotoplarının bulunması', 'Bütün izotoplarının radyoaktif olması', 'Bir soy gaz olması', 'Lantanit serisine ait olmaması'],
     c: 1,
-    why: 'Tampon çözeltiler, eklenen az miktardaki asit veya baza karşı pH değişimine direnç gösterir.'
+    why: 'Prometyumun kararlı izotopu yoktur; doğada yalnızca çok küçük miktarlarda, radyoaktif bozunma süreçleriyle oluşabilir.'
   },
   {
-    q: 'Bir tepkimenin denge durumunda aşağıdakilerden hangisi gerçekleşir?',
-    a: ['Tepkime tamamen durur', 'Girenlerin derişimi sıfırlanır', 'İleri ve geri tepkime hızları eşit olur', 'Ürün ve giren derişimleri eşit olur'],
+    q: '“Nadir toprak elementleri” ifadesiyle ilgili bilimsel açıdan en doğru yorum hangisidir?',
+    a: ['Bu elementlerin tamamı yerkabuğunda son derece az bulunur', 'Hepsi yalnızca meteor taşlarında bulunur', 'Bazıları görece bol olsa da ekonomik yoğunlukta yatakları sınırlı olabilir', 'Hepsi aynı mineral içinde saf hâlde bulunur'],
     c: 2,
-    why: 'Kimyasal denge dinamiktir; ileri ve geri tepkime hızları eşitlenir, derişimler sabit kalır.'
+    why: '“Nadir” adı yanıltıcı olabilir. Bazı nadir toprak elementleri yerkabuğunda çok seyrek değildir; ekonomik olarak işletilebilir yoğun yatakların oluşması daha sınırlıdır.'
+  },
+  {
+    q: 'Skandiyum ve itriyum neden çoğu sınıflandırmada nadir toprak elementleriyle birlikte anılır?',
+    a: ['Lantanitlerle benzer kimyasal davranış ve cevher birlikteliği gösterebildikleri için', 'İkisi de aktinit olduğu için', 'İkisi de radyoaktif olduğu için', 'Yalnızca +1 iyonu oluşturdukları için'],
+    c: 0,
+    why: 'Nadir toprak elementleri grubu genellikle 15 lantanitin yanı sıra skandiyum ve itriyum olarak tanımlanır.'
+  },
+  {
+    q: 'Nadir toprak elementlerinin cevherlerden birbirinden ayrılması neden zor olabilir?',
+    a: ['Kimyasal özellikleri ve iyon yarıçapları birbirine çok benzediği için', 'Hepsi gaz hâlinde bulunduğu için', 'Suda hiçbir koşulda çözünmedikleri için', 'Hepsi aynı atom numarasına sahip olduğu için'],
+    c: 0,
+    why: 'Lantanitlerin çoğunlukla +3 iyonu oluşturması ve iyon yarıçaplarının yakın olması, seçici ayırmayı güçleştirir.'
+  },
+  {
+    q: 'Lantanitlerin en yaygın yükseltgenme basamağı hangisidir?',
+    a: ['+1', '+2', '+3', '+7'],
+    c: 2,
+    why: 'Lantanitlerde +3 en yaygın yükseltgenme basamağıdır; bazı elementlerde +2 veya +4 durumları da kararlı olabilir.'
+  },
+  {
+    q: 'Lantanit kimyasında seryumun +4, europiyumun ise +2 hâlini gösterebilmesi neyi ortaya koyar?',
+    a: ['Lantanitlerin hiçbirinin değişken yükseltgenme basamağı göstermediğini', 'Bazı elektron dizilimlerinin ek kararlılık sağlayabildiğini', 'Tüm lantanitlerin aynı iyon yarıçapına sahip olduğunu', '4f orbitallerinin hiç dolmadığını'],
+    c: 1,
+    why: 'Boş, yarı dolu veya dolmaya yakın 4f alt kabukları bazı iyonların +2 ya da +4 durumlarını görece kararlı kılabilir.'
+  },
+  {
+    q: 'Aktinitlerin lantanitlere kıyasla daha değişken yükseltgenme basamakları gösterebilmesinin önemli nedeni nedir?',
+    a: ['5f, 6d ve 7s orbitallerinin enerji bakımından yakın olması', 'Aktinitlerde proton bulunmaması', '5f orbitallerinin tamamen dolu olması', 'Aktinitlerin tamamının ametal olması'],
+    c: 0,
+    why: 'Aktinitlerde 5f, 6d ve 7s orbitallerinin enerjileri birbirine yakın olduğundan farklı sayıda elektron bağ oluşumuna katılabilir.'
+  },
+  {
+    q: 'Uranyum-235’in nükleer enerji üretiminde önemli olmasının nedeni hangisidir?',
+    a: ['Uygun koşullarda nötron soğurarak fisyona uğrayabilmesi', 'Kararlı ve radyoaktif olmayan tek uranyum izotopu olması', 'Kimyasal tepkimelerde hiç enerji açığa çıkarmaması', 'Yalnızca alfa ışını yayması'],
+    c: 0,
+    why: 'U-235, uygun enerjili nötronlarla zincirleme fisyon tepkimesini sürdürebilen bölünebilir bir izotoptur.'
+  },
+  {
+    q: 'Uranyum-238’in nötron yakalamasıyla plütonyum-239 üretilebilmesi hangi kavramla ilişkilidir?',
+    a: ['Transmutasyon ve nötron yakalama', 'Basit fiziksel çözünme', 'Asit-baz nötralleşmesi', 'İzomerleşme'],
+    c: 0,
+    why: 'U-238 nötron yakalayıp ardışık beta bozunmaları geçirerek Pu-239’a dönüşebilir; bu nükleer dönüşümdür.'
+  },
+  {
+    q: 'Toryum-232 için “üretken (fertile) madde” denmesinin nedeni nedir?',
+    a: ['Nötron yakalayarak uygun dönüşüm zinciriyle bölünebilir U-233 oluşturabilmesi', 'Her koşulda doğrudan kolayca fisyon yapması', 'Kararlı bir soy gaz olması', 'Kimyasal olarak uranyumla aynı element olması'],
+    c: 0,
+    why: 'Th-232 kendiliğinden termal nötronlarla kolay bölünen bir izotop değildir; nötron yakalama ve beta bozunmalarıyla bölünebilir U-233’e dönüştürülebilir.'
+  },
+  {
+    q: 'Aktinit serisinde atom numarası arttıkça radyoaktif bozunma açısından hangi genel ifade doğrudur?',
+    a: ['Bütün izotopların yarı ömrü aynı olur', 'İzotopların kararlılığı ve yarı ömürleri büyük ölçüde değişebilir', 'Radyoaktiflik zorunlu olarak azalır', 'Nötron sayısı proton sayısına eşitlenir'],
+    c: 1,
+    why: 'Aktinit izotoplarının yarı ömürleri çok geniş bir aralıkta değişir; elementin atom numarası tek başına yarı ömrü belirlemez.'
+  },
+  {
+    q: 'Nadir toprak madenciliğinde çevresel risklerin önemli bir kaynağı hangisidir?',
+    a: ['Cevherin işlenmesi sırasında oluşan atıklar ve kimyasal çözeltiler', 'Elementlerin tümünün oda sıcaklığında gaz olması', 'Madenciliğin hiç su kullanmaması', 'Cevherlerin kendiliğinden tamamen zararsız hâle gelmesi'],
+    c: 0,
+    why: 'Cevher zenginleştirme ve kimyasal ayırma süreçleri atık su, kimyasal kalıntı ve uygun yönetilmezse kirlenme riski oluşturabilir.'
+  },
+  {
+    q: 'Bazı nadir toprak yataklarında toryum ve uranyumun birlikte bulunması neden ek önlem gerektirir?',
+    a: ['Radyoaktif atık ve maruziyet riskleri doğurabileceği için', 'Bu elementler cevherin manyetikliğini tamamen yok ettiği için', 'Tüm mineralleri anında gaza dönüştürdüğü için', 'Nadir toprak elementlerini kararlı izotoplara çevirdiği için'],
+    c: 0,
+    why: 'Toryum ve uranyum içeren yan mineraller, madencilik atıklarının radyoaktivite açısından izlenmesini gerektirebilir.'
+  },
+  {
+    q: 'Nadir toprak elementlerinin geri dönüşümünün stratejik önemi en iyi nasıl açıklanır?',
+    a: ['Birincil madencilik ihtiyacını ve tedarik risklerini azaltmaya katkı sağlayabilir', 'Bütün elementleri başka elementlere dönüştürür', 'Nadir toprak ihtiyacını her durumda sıfırlar', 'Geri dönüşümde kimyasal ayırma gerekmez'],
+    c: 0,
+    why: 'Özellikle mıknatıslar, elektronik atıklar ve batarya bileşenlerinden geri kazanım, kaynak verimliliğini ve tedarik güvenliğini destekler.'
+  },
+  {
+    q: 'Bir rüzgâr türbininde neodimyum içeren güçlü mıknatısların tercih edilmesi hangi mühendislik avantajını sağlayabilir?',
+    a: ['Daha küçük ve hafif jeneratör tasarımlarına olanak vermesi', 'Türbin kanatlarının rüzgâra ihtiyaç duymamasını sağlaması', 'Elektrik üretimini kimyasal yanmaya çevirmesi', 'Jeneratörde manyetik alanı gereksiz kılması'],
+    c: 0,
+    why: 'Yüksek enerji yoğunluklu NdFeB mıknatısları, bazı doğrudan tahrikli jeneratörlerde kompakt ve verimli tasarımlara katkı sağlar.'
+  },
+  {
+    q: 'Nadir toprak elementlerine yönelik tedarik zinciri riskleri neden yalnızca rezerv miktarıyla açıklanamaz?',
+    a: ['Madencilik, rafinasyon, ayırma teknolojisi ve üretim kapasitesi de belirleyicidir', 'Elementlerin atom numaraları her yıl değişir', 'Bütün ülkelerde aynı cevher kalitesi vardır', 'Kimyasal özellikler ekonomik değeri etkilemez'],
+    c: 0,
+    why: 'Rezervlerin yanında rafinasyon altyapısı, ayırma kapasitesi, çevre izinleri ve üretimin coğrafi dağılımı da tedarik güvenliğini etkiler.'
+  },
+  {
+    q: 'Bir mıknatıs üreticisi neodimyum kullanımını azaltmak istiyor ancak performansı korumak istiyorsa hangi yaklaşım daha anlamlıdır?',
+    a: ['Mıknatıs tasarımını ve malzeme bileşimini optimize edip geri kazanılmış malzeme kullanmak', 'Tüm nadir toprak elementlerini rastgele karıştırmak', 'Mıknatısı ısıtarak atom numarasını değiştirmek', 'Manyetik alanı tamamen kaldırmak'],
+    c: 0,
+    why: 'Malzeme verimliliği, tasarım optimizasyonu, alternatif bileşimler ve geri dönüştürülmüş mıknatıs hammaddeleri birlikte değerlendirilebilir.'
   }
 ];
 
@@ -454,10 +460,24 @@ const raceQuestions = [
 
 function assignRandomTiles(room) {
   const players = Object.values(room.players);
-  const indexes = createRandomTileIndexes(players.length);
+  const used = new Set(
+    players
+      .filter(player => Number.isInteger(player.tileIndex))
+      .map(player => player.tileIndex)
+  );
+  const free = Array.from(
+    { length: MAX_ROOM_PLAYERS },
+    (_, index) => index
+  ).filter(index => !used.has(index));
 
-  players.forEach((player, index) => {
-    player.tileIndex = indexes[index];
+  // Var olan oyuncuların kutuları korunur; yalnızca yeni oyuncuya boş kutu atanır.
+  players.forEach(player => {
+    if (!Number.isInteger(player.tileIndex) ||
+        player.tileIndex < 0 ||
+        player.tileIndex >= MAX_ROOM_PLAYERS) {
+      const randomIndex = Math.floor(Math.random() * free.length);
+      player.tileIndex = free.splice(randomIndex, 1)[0];
+    }
   });
 }
 
