@@ -531,8 +531,10 @@ document.addEventListener("DOMContentLoaded",()=>{
 // ==================================================
 
 const RACE_AVATARS = [{value:'👸',label:'Prenses'},{value:'🧑🏿',label:'Koyu tenli kişi'},{value:'🧔🏻',label:'Minecraft Steve'},{value:'👑',label:'Fatih Sultan Mehmet'},{value:'🐈',label:'Kedi'}];
-const getProfileAvatar = () =>
-  localStorage.getItem('elementsProfileAvatar') || RACE_AVATARS[0].value;
+const getProfileAvatar = () => {
+  const saved = localStorage.getItem('elementsProfileAvatar');
+  return RACE_AVATARS.some(item => item.value === saved) ? saved : RACE_AVATARS[0].value;
+};
 
 let raceChatDraft = '';
 
