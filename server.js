@@ -446,12 +446,7 @@ const raceQuestions = [
     c: 0,
     why: 'Rezervlerin yanında rafinasyon altyapısı, ayırma kapasitesi, çevre izinleri ve üretimin coğrafi dağılımı da tedarik güvenliğini etkiler.'
   },
-  {
-    q: 'Bir mıknatıs üreticisi neodimyum kullanımını azaltmak istiyor ancak performansı korumak istiyorsa hangi yaklaşım daha anlamlıdır?',
-    a: ['Mıknatıs tasarımını ve malzeme bileşimini optimize edip geri kazanılmış malzeme kullanmak', 'Tüm nadir toprak elementlerini rastgele karıştırmak', 'Mıknatısı ısıtarak atom numarasını değiştirmek', 'Manyetik alanı tamamen kaldırmak'],
-    c: 0,
-    why: 'Malzeme verimliliği, tasarım optimizasyonu, alternatif bileşimler ve geri dönüştürülmüş mıknatıs hammaddeleri birlikte değerlendirilebilir.'
-  }
+
 ];
 
 // --------------------------------------------------
