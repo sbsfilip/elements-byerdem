@@ -757,6 +757,17 @@ function renderRaceRoom(room) {
         ${tableHTML}
       </div>
 
+      <section class="race-rules">
+        <h3>YARIŞMA KURALLARI</h3>
+        <ul>
+          <li>Yarışma toplam <strong>25 sorudan</strong> oluşur.</li>
+          <li>Her soru için <strong>10 saniye</strong> süre verilir.</li>
+          <li>Her doğru cevap <strong>4 puan</strong> kazandırır. Alınabilecek en yüksek puan 100'dür.</li>
+          <li>Her soruda yalnızca bir cevap hakkın vardır; süre bitince cevap kabul edilmez.</li>
+          <li>Yarışma, yönetici başlattığında tüm katılımcılar için eş zamanlı başlar.</li>
+        </ul>
+      </section>
+
       ${isAdmin
         ? `<button class="btn" id="startRaceNow">YARIŞMAYI BAŞLAT</button>`
         : `<div class="waiting-note">Yönetici yarışmayı başlatana kadar bekle...</div>`
@@ -871,25 +882,24 @@ function renderRaceRoom(room) {
           ${mainContent}
         </div>
 
-        <aside class="race-scoreboard">
-          <h3>CANLI SKOR</h3>
-          <div class="race-player-count">
-            ${players.length} katılımcı
-          </div>
-
-          ${players.length ? players.map((player, index) => `
-            <div class="race-player-row">
-              <span class="race-rank">${index + 1}</span>
-              <span class="race-player-name">
-                ${escapeHTML(player.avatar || '🧑‍🚀')}
-                ${escapeHTML(player.name)}
-              </span>
-              <strong>${player.score}</strong>
-            </div>
-          `).join('') : `
-            <p class="muted small">Henüz katılımcı yok.</p>
-          `}
-        </aside>
+        ${room.status === 'waiting' ? '' : `
+          <aside class="race-scoreboard">
+            <h3>CANLI SKOR</h3>
+            <div class="race-player-count">${players.length} katılımcı</div>
+            ${players.length ? players.map((player, index) => `
+              <div class="race-player-row">
+                <span class="race-rank">${index + 1}</span>
+                <span class="race-player-name">
+                  ${escapeHTML(player.avatar || '🧑‍🚀')}
+                  ${escapeHTML(player.name)}
+                </span>
+                <strong>${player.score}</strong>
+              </div>
+            `).join('') : `
+              <p class="muted small">Henüz katılımcı yok.</p>
+            `}
+          </aside>
+        `}
       </div>
 
       ${chatHTML}
