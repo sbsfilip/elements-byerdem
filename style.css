@@ -1201,3 +1201,24 @@ body.race-screen-open{overflow:hidden!important}
   }
   #periodicGrid .element .ename {display:none!important;}
 }
+
+
+/* Periodic table coordinates and category color key. */
+.periodic-axis-shell{width:100%;min-width:0}
+.group-axis{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:5px;margin:0 2px 4px 25px;text-align:center;color:var(--muted);font-size:10px;font-weight:800}
+.periodic-body{display:grid;grid-template-columns:21px minmax(0,1fr);gap:4px;align-items:stretch}
+.period-axis{display:grid;grid-template-rows:repeat(7,minmax(66px,1fr)) 7px repeat(2,minmax(66px,.82fr));text-align:center;color:var(--muted);font-size:10px;font-weight:800}
+.period-axis span{display:flex;align-items:center;justify-content:center}
+.periodic-body .periodic-wrap{min-width:0}
+.legend-title{margin:8px 0 5px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1px}
+.periodic-axis-shell .periodic-grid{width:100%}
+@media(max-width:650px){
+ .group-axis{gap:1px;margin:0 0 3px 23px;font-size:clamp(6px,1.7vw,9px)}
+ .periodic-body{grid-template-columns:19px minmax(0,1fr);gap:3px}
+ .period-axis{grid-template-rows:repeat(7,minmax(0,1fr)) 5px repeat(2,minmax(0,.82fr));font-size:clamp(6px,1.7vw,9px)}
+ #periodicGrid.periodic-grid{aspect-ratio:unset!important;height:auto!important;grid-template-rows:repeat(7,minmax(0,1fr)) 5px repeat(2,minmax(0,.82fr))!important}
+ .periodic-wrap{padding:0 0 3px!important}
+ .legend-title{font-size:8px;margin-top:5px}
+ .compact-legend{display:flex!important;max-height:none!important;overflow:visible!important;gap:5px 9px!important;margin:0 0 8px!important}
+ .compact-legend .legend-item{font-size:8px!important}
+}
