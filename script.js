@@ -111,6 +111,41 @@ function renderPage(key){
  else if(key==="info") renderInfo();
  document.querySelectorAll(".menu-item").forEach(b=>b.classList.toggle("active",b.dataset.page===key || (key==="element-detail" && b.dataset.page==="table")));
 }
+
+const dailyChemistryFacts = [
+ ["Su neden iyi bir çözücüdür?","Su molekülleri polardır. Kısmi pozitif ve negatif uçları sayesinde birçok iyonik ve polar maddeyi çevreleyip çözebilir."],
+ ["Altın neden paslanmaz?","Altın, birçok metale kıyasla kimyasal tepkimelere karşı oldukça dirençlidir. Bu nedenle nemli havada kolayca oksitlenmez."],
+ ["Elmas ve grafit neden farklıdır?","İkisi de karbondan oluşur; ancak atomlarının bağlanma ve dizilme biçimleri farklıdır. Bu yapı farkı, elması çok sert; grafiti ise yumuşak ve kaygan yapar."],
+ ["Helyum neden uçan balonlarda kullanılır?","Helyum havadan daha düşük yoğunluğa sahip, yanıcı olmayan bir gazdır. Bu yüzden uygun balonların yükselmesini sağlar."],
+ ["Demir neden mıknatıs tarafından çekilir?","Demir ferromanyetik bir elementtir. İçindeki manyetik bölgeler uygun koşullarda aynı yönde hizalanabilir."],
+ ["Oda sıcaklığında sıvı olan iki element hangileridir?","Cıva ve brom, yaklaşık oda sıcaklığında sıvı hâlde bulunan iki elementtir. Cıva metaldir; brom ise ametaldir."],
+ ["Paslanma nasıl gerçekleşir?","Demir, su ve oksijenin bulunduğu ortamda tepkimeye girerek pas olarak bilinen demir oksitleri oluşturur. Tuzlu su bu süreci hızlandırabilir."],
+ ["Neon ışıkları nasıl parlar?","Neon gazından elektrik akımı geçtiğinde atomları enerji kazanır. Enerji geri verilirken belirli renklerde ışık yayılır."],
+ ["Periyodik tabloda elementler nasıl sıralanır?","Elementler artan atom numarasına, yani çekirdekteki proton sayısına göre sıralanır."],
+ ["Sodyum suyla neden şiddetli tepkime verir?","Sodyum bir alkali metaldir. Su ile tepkimesinde sodyum hidroksit ve hidrojen gazı oluşur; tepkime çok ısı açığa çıkarabilir."],
+ ["Ozon tabakası hangi elementten oluşur?","Ozon, üç oksijen atomundan oluşan O₃ molekülüdür. Atmosferin üst katmanlarında Güneş'ten gelen zararlı morötesi ışınımın bir kısmını soğurur."],
+ ["Bakır elektrik kablolarında neden kullanılır?","Bakırın elektrik iletkenliği yüksektir; ayrıca tel hâline getirilebilir ve dayanıklıdır."],
+ ["İzotop ne demektir?","Aynı elementin atomları aynı proton sayısına, farklı nötron sayılarına sahip olabilir. Bu atomlara izotop denir."],
+ ["Havadaki en bol gaz hangisidir?","Dünya atmosferinin yaklaşık yüzde 78'i azottan oluşur. Oksijen yaklaşık yüzde 21 ile ikinci sıradadır."],
+ ["Katalizör ne işe yarar?","Katalizör, bir tepkimenin daha düşük aktivasyon enerjisiyle gerçekleşmesini sağlar. Tepkime sonunda net olarak tüketilmez."],
+ ["pH değeri neyi gösterir?","pH, sulu çözeltilerin asitlik ve bazlık derecesini ifade eder. 25 °C'de pH 7 nötr, 7'nin altı asidik, üstü baziktir."],
+ ["Paslanmaz çelik neden kolay paslanmaz?","Paslanmaz çelikteki krom, yüzeyde ince ve koruyucu bir krom oksit tabakası oluşturur. Bu tabaka metalin daha fazla aşınmasını yavaşlatır."],
+ ["Karbon neden bu kadar çok bileşik oluşturur?","Karbon dört kovalent bağ kurabilir ve kendi atomlarıyla uzun zincirler ile halkalar oluşturabilir. Bu özellik organik kimyanın temelidir."],
+ ["Kuru buz neden duman çıkarıyor gibi görünür?","Kuru buz katı karbondioksittir ve süblimleşerek doğrudan gaza dönüşür. Görülen beyaz sis, soğuyan havadaki küçük su damlacıklarıdır."],
+ ["Bir elementin kimliğini ne belirler?","Bir atomun çekirdeğindeki proton sayısı elementin kimliğini belirler. Proton sayısı değişirse başka bir element oluşur."]
+];
+function renderDailyChemistryFact(){
+ const now=new Date();
+ const dayNumber=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
+ const fact=dailyChemistryFacts[((dayNumber%dailyChemistryFacts.length)+dailyChemistryFacts.length)%dailyChemistryFacts.length];
+ const dateLabel=new Intl.DateTimeFormat("tr-TR",{day:"numeric",month:"long",year:"numeric"}).format(now);
+ return `<article class="daily-chemistry-card" aria-live="polite">
+  <div class="daily-chemistry-top"><span class="daily-chemistry-icon" aria-hidden="true">⚗️</span><div><div class="daily-chemistry-eyebrow">ELEMENTS / HER GÜN YENİ BİR BİLGİ</div><h2>Günlük Kimya Bilgisi</h2></div><span class="daily-chemistry-date">${dateLabel}</span></div>
+  <div class="daily-chemistry-content"><span class="daily-chemistry-label">BUGÜNÜN BİLGİSİ</span><h3>${fact[0]}</h3><p>${fact[1]}</p></div>
+  <div class="daily-chemistry-footer"><span>Merak et, keşfet, öğren.</span><span>Yarın yeni bir bilgi!</span></div>
+ </article>`;
+}
+
 function renderTable(){
  content.innerHTML=`<section class="table-screen">
   <div class="table-heading"><div><div class="eyebrow">ELEMENTS / 01</div><h1 class="page-title">Periodic Table</h1></div><div class="table-count">118 ELEMENTS</div></div>
@@ -128,6 +163,7 @@ function renderTable(){
    <div class="periodic-wrap"><div id="periodicGrid" class="periodic-grid"></div></div>
   </div>
   <div class="legend compact-legend">${[["Alkali metaller","cat-alkali"],["Toprak alkali metaller","cat-alkaline"],["Geçiş metalleri","cat-transition"],["Geçiş sonrası metaller","cat-post"],["Yarı metaller","cat-metalloid"],["Ametaller","cat-nonmetal"],["Halojenler","cat-halogen"],["Soy gazlar","cat-noble"],["Lantanitler","cat-lanthanide"],["Aktinitler","cat-actinide"]].map(([n,c])=>`<span class="legend-item"><i class="dot ${c}"></i>${n}</span>`).join("")}</div>
+  ${renderDailyChemistryFact()}
  </section>`;
  const grid=$("#periodicGrid");
  elements.forEach(e=>{const pos=positions[e.z];if(!pos)return;const btn=document.createElement("button");btn.className=`element ${categoryClass(e.category)}`;btn.style.setProperty("grid-column",String(pos[0]),"important");btn.style.setProperty("grid-row",String(pos[1]),"important");btn.dataset.z=e.z;btn.innerHTML=`<span class="num">${e.z}</span><span class="sym">${e.symbol}</span><span class="ename">${e.name}</span>`;btn.title=`${e.name} (${e.symbol})`;btn.setAttribute("aria-label",`${e.name}, ${e.symbol}, atomic number ${e.z}`);btn.addEventListener("click",()=>selectElement(e.z));grid.appendChild(btn);});
