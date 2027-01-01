@@ -2385,3 +2385,8 @@ body.race-screen-open{overflow:hidden!important}
     border-radius:9px;font-size:15px;
   }
 }
+
+
+/* Match live-chat avatars to the periodic-table participant symbols */
+.race-waiting-chat .race-chat-message{align-items:center}
+.race-waiting-chat .race-chat-message p{margin:0}
