@@ -114,8 +114,11 @@ function renderPage(key){
 function renderTable(){
  content.innerHTML=`<section class="table-screen">
   <div class="table-heading"><div><div class="eyebrow">ELEMENTS / 01</div><h1 class="page-title">Periodic Table</h1></div><div class="table-count">118 ELEMENTS</div></div>
-  <div class="toolbar table-toolbar">
-   <input id="elementSearch" class="field" placeholder="Search name, symbol or atomic number..." aria-label="Search elements">
+  <div class="table-search-row">
+   <input id="elementSearch" class="field" placeholder="Search element, symbol or number..." aria-label="Search elements">
+   <button type="button" class="btn secondary" id="toggleElementFilters" aria-expanded="false" aria-controls="elementFilterPanel">FILTERS <span aria-hidden="true">⌄</span></button>
+  </div>
+  <div class="toolbar table-toolbar filter-panel" id="elementFilterPanel" hidden>
    <select id="categoryFilter" class="select" aria-label="Filter by category"><option value="">All categories</option>${[...new Set(elements.map(e=>e.category))].sort().map(c=>`<option>${c}</option>`).join("")}</select>
    <select id="periodFilter" class="select" aria-label="Filter by period"><option value="">All periods</option>${[1,2,3,4,5,6,7].map(n=>`<option value="${n}">Period ${n}</option>`).join("")}</select>
    <select id="groupFilter" class="select" aria-label="Filter by group"><option value="">All groups</option>${Array.from({length:18},(_,i)=>`<option value="${i+1}">Group ${i+1}</option>`).join("")}</select>
@@ -1128,21 +1131,23 @@ async function pollRaceRoom(){
 function startRacePolling(){stopRacePolling();pollRaceRoom();racePollTimer=setInterval(pollRaceRoom,1000);}
 
 
-// Mobile MORE section disclosure: keep its state in sync with the button.
+
+
+// MORE is a collapsible group inside the main navigation.
 document.addEventListener("click", event => {
   const toggle = event.target.closest("#mobileMoreToggle");
   if (toggle) {
-    const section = toggle.closest(".more-section");
-    const isOpen = section.classList.toggle("is-open");
-    toggle.setAttribute("aria-expanded", String(isOpen));
+    const menu = document.querySelector("#mobileMoreItems");
+    const open = menu.classList.toggle("is-open");
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.querySelector("span").textContent = open ? "⌃" : "⌄";
     return;
   }
-  if (event.target.closest(".more-section .menu-item")) {
-    const section = document.querySelector(".more-section");
-    const button = document.querySelector("#mobileMoreToggle");
-    if (section && button && window.matchMedia("(max-width: 650px)").matches) {
-      section.classList.remove("is-open");
-      button.setAttribute("aria-expanded", "false");
-    }
+  if (event.target.closest("#mobileMoreItems .menu-item")) {
+    const menu = document.querySelector("#mobileMoreItems");
+    const toggle = document.querySelector("#mobileMoreToggle");
+    menu.classList.remove("is-open");
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.querySelector("span").textContent = "⌄";
   }
 });
