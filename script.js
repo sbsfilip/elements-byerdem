@@ -569,7 +569,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 // 4 PUAN / 10 SANİYE / RASTGELE RENKLİ OYUNCU KUTULARI
 // ==================================================
 
-const RACE_AVATARS = [{value:"👸",label:"Prenses"},{value:"🧑🏿",label:"Koyu tenli kişi"},{value:"🧔🏻",label:"Minecraft Steve"},{value:"👑",label:"Fatih Sultan Mehmet"},{value:"🐈",label:"Kedi"},{value:"🦊",label:"Tilki"},{value:"🐼",label:"Panda"},{value:"🐯",label:"Kaplan"},{value:"🦁",label:"Aslan"},{value:"🐸",label:"Kurbağa"},{value:"🤖",label:"Robot"},{value:"🧙",label:"Büyücü"}];
+const RACE_AVATARS = [{value:"👸",label:"Prenses"},{value:"⚔️",label:"Cengaver"},{value:"🧔🏻",label:"Minecraft Steve"},{value:"👑",label:"Fatih Sultan Mehmet"},{value:"🐈",label:"Kedi"},{value:"🦊",label:"Tilki"},{value:"🐼",label:"Panda"},{value:"🐯",label:"Kaplan"},{value:"🦁",label:"Aslan"},{value:"🐸",label:"Kurbağa"},{value:"🤖",label:"Robot"},{value:"🧙",label:"Büyücü"}];
 const getProfileAvatar = () => {
   const saved = localStorage.getItem('elementsProfileAvatar');
   return RACE_AVATARS.some(item => item.value === saved) ? saved : RACE_AVATARS[0].value;
@@ -1021,20 +1021,28 @@ function recordFinishedRace(room) {
   stats.bestScore = Math.max(stats.bestScore,score);
   localStorage.setItem(PROFILE_STATS_KEY,JSON.stringify(stats));
 }
-function renderProfile() {
+function renderProfile(editMode = false) {
   const current = getProfileName();
   const avatar = getProfileAvatar();
   const stats = getProfileStats();
   const statCards = [["Katıldığı yarışma",stats.races.length],["Birincilik",stats.wins],["Toplam puan",stats.totalPoints],["En yüksek puan",stats.bestScore]];
   let selectedAvatar = avatar;
-  content.innerHTML = pageHeader("profile") +
-    '<section class="panel profile-panel profile-editor"><div class="eyebrow">ELEMENTS / KİŞİSEL PROFİL</div><h2>Profilini oluştur</h2><p class="muted small">Yarışmalarda seni bu profil temsil edecek.</p>' +
-    '<div class="profile-live-preview"><div class="profile-preview-avatar" id="profilePreviewAvatar">'+escapeHTML(avatar)+'</div><div class="profile-preview-copy"><span>PROFİL ÖNİZLEMESİ</span><strong id="profilePreviewName">'+escapeHTML(current||"Kullanıcı adın")+'</strong><small id="profilePreviewStatus">'+(current?"Profilin hazır":"Henüz kaydedilmedi")+'</small></div></div>' +
-    '<label class="profile-label" for="profileNameInput">Kullanıcı adı</label><input id="profileNameInput" class="field" maxlength="24" placeholder="Kullanıcı adını yaz" value="'+escapeHTML(current)+'">' +
-    '<div class="race-avatar-picker"><div class="profile-picker-heading"><h3>Avatarını seç</h3><span>12 seçenek</span></div><div class="race-avatar-options">' +
-    RACE_AVATARS.map(item=>'<button type="button" class="race-avatar-option '+(item.value===avatar?"selected":"")+'" data-avatar="'+item.value+'" title="'+escapeHTML(item.label)+'"><span class="avatar-art">'+item.value+'</span><small>'+escapeHTML(item.label)+'</small></button>').join("") +
-    '</div></div><div class="profile-actions"><button class="btn" id="saveProfile">PROFİLİ KAYDET</button><button class="profile-reset-button" id="resetProfile">Profili sıfırla</button><span id="profileSaved" class="muted small">'+(current?"Kayıtlı profil: "+escapeHTML(current):"Henüz profil oluşturulmadı.")+'</span></div></section>' +
+  const profileSection = editMode
+    ? '<section class="panel profile-panel profile-editor"><div class="eyebrow">ELEMENTS / KİŞİSEL PROFİL</div><h2>Profilini düzenle</h2><p class="muted small">Kullanıcı adını ve avatarını buradan değiştirebilirsin.</p>' +
+      '<div class="profile-live-preview"><div class="profile-preview-avatar" id="profilePreviewAvatar">'+escapeHTML(avatar)+'</div><div class="profile-preview-copy"><span>PROFİL ÖNİZLEMESİ</span><strong id="profilePreviewName">'+escapeHTML(current||"Kullanıcı adın")+'</strong><small id="profilePreviewStatus">Değişikliklerini kaydetmeden önce önizle.</small></div></div>' +
+      '<label class="profile-label" for="profileNameInput">Kullanıcı adı</label><input id="profileNameInput" class="field" maxlength="24" placeholder="Kullanıcı adını yaz" value="'+escapeHTML(current)+'">' +
+      '<div class="race-avatar-picker"><div class="profile-picker-heading"><h3>Avatarını seç</h3><span>'+RACE_AVATARS.length+' seçenek</span></div><div class="race-avatar-options">' +
+      RACE_AVATARS.map(item=>'<button type="button" class="race-avatar-option '+(item.value===avatar?"selected":"")+'" data-avatar="'+item.value+'" title="'+escapeHTML(item.label)+'"><span class="avatar-art">'+item.value+'</span><small>'+escapeHTML(item.label)+'</small></button>').join("") +
+      '</div></div><div class="profile-actions"><button class="btn" id="saveProfile">DEĞİŞİKLİKLERİ KAYDET</button><button class="profile-reset-button" id="cancelProfileEdit">Vazgeç</button><button class="profile-reset-button" id="resetProfile">Profili sıfırla</button><span id="profileSaved" class="muted small"></span></div></section>'
+    : '<section class="panel profile-panel profile-editor profile-display"><div class="eyebrow">ELEMENTS / KİŞİSEL PROFİL</div><h2>Profilim</h2><p class="muted small">Yarışmalarda seni temsil eden profil bilgilerin.</p>' +
+      '<div class="profile-live-preview"><div class="profile-preview-avatar">'+escapeHTML(avatar)+'</div><div class="profile-preview-copy"><span>PROFİLİN</span><strong>'+escapeHTML(current||"Kullanıcı adı belirlenmedi")+'</strong><small>'+(current?"Profilin hazır":"Yarışmalara katılmak için profilini oluştur.")+'</small></div></div>' +
+      '<button class="btn" id="editProfile">'+(current?"PROFİLİ DÜZENLE":"PROFİL OLUŞTUR")+'</button></section>';
+  content.innerHTML = pageHeader("profile") + profileSection +
     '<section class="panel profile-stats-panel"><div class="eyebrow">YARIŞMA GEÇMİŞİ</div><h2>İstatistiklerin</h2><p class="muted small">Tamamladığın yarışmalardan toplanır. Bu bilgiler bu tarayıcıda saklanır.</p><div class="profile-stats-grid">'+statCards.map(card=>'<div class="profile-stat-card"><span>'+card[0]+'</span><strong>'+card[1]+'</strong></div>').join("")+'</div></section>';
+  if (!editMode) {
+    $("#editProfile").onclick=()=>renderProfile(true);
+    return;
+  }
   const nameInput=$("#profileNameInput");
   nameInput.addEventListener("input",()=>{
     $("#profilePreviewName").textContent=nameInput.value.trim()||"Kullanıcı adın";
@@ -1050,14 +1058,14 @@ function renderProfile() {
     if(!name)return alert("Lütfen kullanıcı adını gir.");
     localStorage.setItem("elementsProfileName",name);
     localStorage.setItem("elementsProfileAvatar",selectedAvatar);
-    $("#profileSaved").textContent="Profil başarıyla kaydedildi.";
-    $("#profilePreviewStatus").textContent="Profilin kaydedildi";
+    renderProfile(false);
   };
+  $("#cancelProfileEdit").onclick=()=>renderProfile(false);
   $("#resetProfile").onclick=()=>{
     if(!confirm("Kullanıcı adını ve avatarını sıfırlamak istiyor musun? Yarışma istatistiklerin korunur."))return;
     localStorage.removeItem("elementsProfileName");
     localStorage.removeItem("elementsProfileAvatar");
-    renderProfile();
+    renderProfile(false);
   };
 }
 function ensureRaceScreen_2027(){
