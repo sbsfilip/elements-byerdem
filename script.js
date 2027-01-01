@@ -129,18 +129,18 @@ function renderDailyChemistryFact(){
  const dayNumber=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
  const fact=dailyChemistryFacts[((dayNumber%dailyChemistryFacts.length)+dailyChemistryFacts.length)%dailyChemistryFacts.length];
  const dateLabel=new Intl.DateTimeFormat("tr-TR",{day:"numeric",month:"long",year:"numeric"}).format(now);
- return \`<article class="daily-chemistry-card">
+ return `<article class="daily-chemistry-card">
   <header class="daily-chemistry-header">
    <div class="daily-chemistry-kicker">ELEMENTS • BİLİMİN İÇİNDEN</div>
-   <div class="daily-chemistry-heading-row"><h2>Günlük Kimya Makalesi</h2><time class="daily-chemistry-date">\${dateLabel}</time></div>
+   <div class="daily-chemistry-heading-row"><h2>Günlük Kimya Makalesi</h2><time class="daily-chemistry-date">${dateLabel}</time></div>
    <div class="daily-chemistry-rule"></div>
   </header>
   <div class="daily-chemistry-article">
-   <h3>\${fact.title}</h3>
-   \${fact.paragraphs.map(paragraph=>\`<p>\${paragraph}</p>\`).join("")}
+   <h3>${fact.title}</h3>
+   ${fact.paragraphs.map(paragraph=>`<p>${paragraph}</p>`).join("")}
   </div>
   <footer class="daily-chemistry-footer"><span>ELEMENTS | BY ERDEM</span><span>Her gün yeni bir bilimsel konu</span></footer>
- </article>\`;
+ </article>`;
 }
 
 function renderTable(){
