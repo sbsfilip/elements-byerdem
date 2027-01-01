@@ -638,3 +638,141 @@ body.race-screen-open{overflow:hidden!important}
 .race-avatar-option{width:95px}
 }
 @media(max-height:650px){.race-waiting-chat{flex-basis:145px}.race-waiting-chat .race-chat-messages{height:105px}.race-screen-header{flex-basis:46px}}
+
+
+/* =========================================
+   MOBILE FIRST REFINEMENT — phone layouts
+   Desktop styles remain unchanged.
+========================================= */
+@media (max-width: 650px) {
+  html, body { width:100%; height:100%; overflow:hidden; }
+  #app { width:100%; height:100dvh; min-height:0; overflow:hidden; }
+  .topbar {
+    height:56px; min-height:56px; flex:0 0 56px;
+    padding:0 12px; gap:8px;
+  }
+  .brand { gap:7px; font-size:14px; letter-spacing:1.5px; }
+  .brand-logo { width:29px; height:29px; font-size:20px; }
+  .topbar-actions { display:flex; align-items:center; gap:7px; }
+  .topbar-right { font-size:8px; letter-spacing:1.2px; }
+  .announcement-icon-only { width:34px; height:34px; min-width:34px; }
+  .layout {
+    display:flex; flex-direction:column; flex:1 1 auto;
+    width:100%; height:auto; min-height:0; overflow:hidden;
+  }
+  .sidebar {
+    position:relative; top:auto; z-index:5; flex:0 0 auto;
+    width:100%; height:auto; max-height:none; overflow:hidden;
+    padding:8px 9px 7px; gap:6px;
+    border-bottom:1px solid #2b4059;
+  }
+  .sidebar-section { width:100%; min-width:0; }
+  .menu-caption, .sidebar-bottom, .more-section { display:none!important; }
+  .menu {
+    display:flex; flex-direction:row; flex-wrap:nowrap;
+    width:100%; gap:6px; overflow-x:auto; overflow-y:hidden;
+    padding:0 0 3px; scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  .menu::-webkit-scrollbar { display:none; }
+  .menu-item {
+    flex:0 0 auto; min-height:39px; height:39px;
+    padding:0 12px; border:1px solid rgba(173,202,230,.12);
+    border-radius:9px; font-size:10px; letter-spacing:.35px;
+    white-space:nowrap;
+  }
+  .menu-item.active { border-color:#328bc5; }
+  .menu-item span { display:none!important; }
+  .content {
+    flex:1 1 auto; width:100%; min-width:0; height:auto;
+    padding:17px 12px calc(24px + env(safe-area-inset-bottom));
+    overflow-x:hidden; overflow-y:auto;
+    overscroll-behavior:contain; scrollbar-gutter:auto;
+  }
+  .eyebrow { font-size:9px; letter-spacing:1.4px; }
+  .page-title { font-size:25px; line-height:1.18; }
+  .page-description { font-size:12px; line-height:1.6; margin-bottom:17px; }
+  .panel { padding:14px; border-radius:12px; }
+  .panel h2 { font-size:17px; }
+  .toolbar { display:grid; grid-template-columns:1fr; gap:8px; }
+  .toolbar > *, .field, .select { width:100%; min-width:0; max-width:100%; }
+  .btn { min-height:42px; padding:11px 13px; }
+  .stats { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  .stat { min-width:0; padding:9px 7px; }
+  .stat strong { font-size:18px; }
+  .stat span { font-size:9px; line-height:1.3; }
+  .cards, .product-grid, .quiz-hub-grid, .learn-list {
+    grid-template-columns:minmax(0,1fr)!important; gap:10px;
+  }
+  .feature-card, .product { padding:15px; }
+  .calc-grid, .builder-workspace, .profile-columns { grid-template-columns:minmax(0,1fr); }
+  .profile-grid, .properties { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .profile-hero { flex-wrap:wrap; padding:14px; }
+  .profile-symbol { font-size:43px; }
+  .reaction-facts { grid-template-columns:1fr; }
+  .reaction-result { padding:13px; }
+  .equation-box { font-size:17px; padding:13px 8px; }
+  .quiz-question { font-size:16px; }
+  .answer-option { padding:12px; font-size:13px; }
+  .quiz-top { flex-wrap:wrap; }
+  .poster-frame { height:65vh; }
+  .poster-toolbar { align-items:stretch; flex-direction:column; }
+  .poster-toolbar .btn { width:100%; }
+  .announcement-drawer {
+    position:fixed; z-index:11000; top:56px; left:8px; right:8px;
+    width:auto; max-height:calc(100dvh - 68px); overflow:auto;
+  }
+  .race-screen-center {
+    width:calc(100% - 28px); max-height:100%;
+    padding:12px 0; overflow-y:auto;
+  }
+  .race-screen-center h1 { font-size:25px; }
+  .race-choice-grid { grid-template-columns:1fr; gap:9px; margin:13px 0; }
+  .race-choice-card { min-height:90px; padding:12px 14px; }
+  .race-code-input { font-size:25px; letter-spacing:7px; }
+  .race-created-code { font-size:clamp(40px,13vw,65px); letter-spacing:7px; }
+  .race-room-main, .race-room-main.waiting {
+    min-height:0; padding:7px; gap:7px;
+  }
+  .race-room-main .race-table-heading { font-size:8px; letter-spacing:.5px; }
+  .race-room-main .race-periodic-grid { gap:1px; }
+  .race-room-main .race-periodic-slot { border-radius:2px; }
+  .race-room-main .race-tile-avatar { font-size:clamp(8px,2.8vw,14px); }
+  .race-room-main .race-tile-name { display:none; }
+  .race-side-panel { max-height:116px; overflow:auto; }
+  .race-side-panel ul { grid-template-columns:1fr 1fr; font-size:8px; }
+  .race-start-button { min-height:35px; }
+  .race-waiting-chat {
+    flex-basis:160px; min-height:0;
+    grid-template-columns:65px minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) 36px;
+    gap:5px; padding:6px 7px;
+  }
+  .race-waiting-chat .race-chat-heading { grid-row:1/3; }
+  .race-waiting-chat .race-chat-heading h3 { font-size:10px; }
+  .race-waiting-chat .race-chat-heading span { font-size:8px; }
+  .race-waiting-chat .race-chat-messages { min-width:0; height:100%; padding:6px; }
+  .race-waiting-chat .race-chat-message p,
+  .race-waiting-chat .race-chat-message strong { font-size:9px; }
+  .race-waiting-chat .race-chat-form { grid-column:2; gap:5px; }
+  .race-waiting-chat .race-chat-form .field { min-height:34px; padding:6px 8px; font-size:10px; }
+  .race-waiting-chat .race-chat-form .btn { min-height:34px; padding:6px; }
+}
+
+@media (max-width: 380px) {
+  .topbar-right { display:none; }
+  .content { padding-left:9px; padding-right:9px; }
+  .page-title { font-size:22px; }
+  .panel { padding:11px; }
+  .menu-item { padding:0 10px; font-size:9px; }
+  .profile-grid { grid-template-columns:1fr 1fr; }
+  .race-screen-header { gap:8px; font-size:10px; }
+  .race-waiting-chat { grid-template-columns:55px minmax(0,1fr); }
+}
+
+@media (max-height: 560px) and (max-width: 650px) {
+  .sidebar { padding-top:5px; padding-bottom:4px; }
+  .menu-item { min-height:33px; height:33px; }
+  .race-waiting-chat { flex-basis:125px; }
+  .race-waiting-chat .race-chat-messages { height:90px; }
+}
