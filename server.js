@@ -500,6 +500,8 @@ function roomView(room, playerId) {
       id: player.id,
       name: player.name,
       avatar: player.avatar,
+      flag: player.flag || '🇹🇷',
+      badges: Array.isArray(player.badges) ? player.badges : [],
       color: player.color,
       tileIndex: player.tileIndex,
       score: player.score,
@@ -608,6 +610,14 @@ app.post('/api/race/rooms/:code/join', (req, res) => {
   const avatar = AVATARS.includes(requestedAvatar)
     ? requestedAvatar
     : AVATARS[0];
+  const allowedFlags = ['🇹🇷','🇬🇧','🇺🇸','🇩🇪','🇫🇷','🇮🇹','🇯🇵','🇰🇷','🇧🇷','🇨🇦','🇪🇸','🇳🇱'];
+  const requestedFlag = String(req.body?.flag || '🇹🇷');
+  const flag = allowedFlags.includes(requestedFlag) ? requestedFlag : '🇹🇷';
+  const allowedBadgeNames = new Set(['İlk Adım','Deneyimli','Şampiyon','Mükemmel','Bilim İnsanı','Element Ustası']);
+  const badges = Array.isArray(req.body?.badges) ? req.body.badges
+    .filter(b => b && allowedBadgeNames.has(String(b.name)))
+    .slice(0, 6)
+    .map(b => ({name:String(b.name),icon:String(b.icon || '✦').slice(0,8)})) : [];
 
   if (!id || !name) {
     return res.status(400).json({
@@ -627,6 +637,8 @@ app.post('/api/race/rooms/:code/join', (req, res) => {
       id,
       name,
       avatar,
+      flag,
+      badges,
       score: 0,
       answers: {},
       tileIndex: null,
@@ -637,6 +649,8 @@ app.post('/api/race/rooms/:code/join', (req, res) => {
   } else {
     room.players[id].name = name;
     room.players[id].avatar = avatar;
+    room.players[id].flag = flag;
+    room.players[id].badges = badges;
   }
 
   assignRandomTiles(room);
@@ -647,6 +661,16 @@ app.post('/api/race/rooms/:code/join', (req, res) => {
 // --------------------------------------------------
 // ODA BİLGİSİ
 // --------------------------------------------------
+
+app.post('/api/race/rooms/:code/leave', (req, res) => {
+  const code = String(req.params.code || '').replace(/\\D/g, '').slice(0, 6);
+  const room = liveRooms.get(code);
+  if (!room) return res.status(404).json({ error: 'Yarışma odası bulunamadı.' });
+  if (room.status !== 'waiting') return res.json({ left: false, reason: 'Yarışma başladı.' });
+  const playerId = String(req.body?.playerId || '');
+  if (playerId && room.players[playerId]) delete room.players[playerId];
+  res.json({ left: true });
+});
 
 app.get('/api/race/rooms/:code', (req, res) => {
   const room = liveRooms.get(
