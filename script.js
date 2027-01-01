@@ -192,20 +192,45 @@ function shorthandConfiguration(z){const occ=occupancyFor(z);let core="",coreZ=0
 function orbitalBoxes(z){const occ=occupancyFor(z);return orbitalOrder.filter(([orb])=>occ[orb]).map(([orb,capacity])=>{const n=occ[orb],boxes=capacity/2;let arrows="";for(let i=0;i<boxes;i++){const up=n>i?"↑":"";const down=n>boxes+i?"↓":"";arrows+=`<span class="orbital-box">${up}${down}</span>`;}return `<div class="orbital-row"><b>${orb}</b><div class="orbital-boxes">${arrows}</div><small>${n}e⁻</small></div>`;}).join("");}
 function relativeMass(e){return e.mass?(/^[\[]/.test(e.mass)?`${e.mass} u (radyoaktif izotop kütle numarası)`:`${e.mass} u`):"Veri yok";}
 function renderElementDetail(e){
- const shellCounts=[];let remaining=e.z;[2,8,18,32,32,18,8].forEach(cap=>{if(remaining>0){const n=Math.min(cap,remaining);shellCounts.push(n);remaining-=n;}});const shellText=shellCounts.join(" · ");
+ const shellCounts=[];let remaining=e.z;[2,8,18,32,32,18,8].forEach(cap=>{if(remaining>0){const n=Math.min(cap,remaining);shellCounts.push(n);remaining-=n;}});
+ const shellText=shellCounts.join(" · ");
  const blockName=e.z<=2?"s":e.z<=10?"p":e.z<=12?"s":e.z<=18?"p":e.z<=20?"s":e.z<=30?"d":e.z<=36?"p":e.z<=38?"s":e.z<=48?"d":e.z<=54?"p":e.z<=56?"s":e.z<=71?"f":e.z<=80?"d":e.z<=86?"p":e.z<=88?"s":e.z<=103?"f":e.z<=112?"d":"p";
- const state=[1,2,7,8,9,10,17,18,36,54,86,118].includes(e.z)?"Gas":[35,80].includes(e.z)?"Liquid":"Usually solid";
- content.innerHTML=`<section class="element-detail-page"><div class="detail-toolbar"><button class="btn secondary" id="backToTable">← PERİYODİK TABLOYA DÖN</button><span class="profile-kicker">ELEMENT DOSYASI / ${String(e.z).padStart(3,"0")}</span></div>
- <div class="detail-hero ${categoryClass(e.category)}"><div class="detail-atomic">${e.z}</div><div class="detail-symbol">${e.symbol}</div><div><h1>${e.name}</h1><p>${e.category} · Periyot ${e.period??"—"} · Grup ${e.group??"—"}</p></div></div>
- <div class="detail-grid"><article class="detail-card"><span>Atom numarası</span><strong>${e.z}</strong></article><article class="detail-card"><span>Atom kütlesi</span><strong>${relativeMass(e)}</strong></article><article class="detail-card"><span>Mol kütlesi</span><strong>${e.mass?`${e.mass} g/mol${e.mass.startsWith("[")?" (izotop yaklaşık)":""}`:"Veri yok"}</strong></article><article class="detail-card"><span>Grup / Periyot</span><strong>${e.group??"—"} / ${e.period??"—"}</strong></article><article class="detail-card"><span>Blok</span><strong>${blockName}-blok</strong></article><article class="detail-card"><span>Elektron katmanları</span><strong>${shellText}</strong></article></div>
- <section class="detail-section"><div class="detail-section-title"><span>01</span><div><h2>Elektron dizilimi</h2><p>Orbital dolum sırasına göre tam ve kısaltılmış gösterim</p></div></div><div class="config-card"><label>Kısaltılmış elektron dizilimi</label><strong class="config-short">${shorthandConfiguration(e.z)}</strong><label>Tam elektron dizilimi</label><strong class="config-full">${orbitalConfiguration(e.z)}</strong></div></section>
- <section class="detail-section"><div class="detail-section-title"><span>02</span><div><h2>Orbital şeması</h2><p>Her orbital kutusunda elektronlar oklarla gösterilir (↑ / ↓)</p></div></div><div class="orbital-diagram">${orbitalBoxes(e.z)}</div></section>
- <section class="detail-section"><div class="detail-section-title"><span>03</span><div><h2>Atom yapısı</h2><p>Nötr atom için temel parçacık sayıları</p></div></div><div class="detail-grid"><article class="detail-card"><span>Proton</span><strong>${e.z}</strong></article><article class="detail-card"><span>Elektron</span><strong>${e.z}</strong></article><article class="detail-card"><span>Nötron</span><strong>İzotopa bağlı</strong></article></div><p class="detail-note">Standart atom kütlesi, tek bir atomdaki nötron sayısını doğrudan vermez. Nötron sayısı seçilen izotopa göre değişir.</p></section>
- <div class="detail-actions"><button class="btn" id="profileExperiment">Deney alanında kullan</button><button class="btn secondary" id="profileCalculator">Mol kütlesi hesaplayıcısında aç</button></div>
+ const state=[1,2,7,8,9,10,17,18,36,54,86,118].includes(e.z)?"Gaz":[35,80].includes(e.z)?"Sıvı":"Katı";
+ const fullConfig=orbitalConfiguration(e.z), shortConfig=shorthandConfiguration(e.z);
+ content.innerHTML=`<section class="element-detail-page element-profile-redesign">
+  <div class="detail-toolbar detail-toolbar-clean"><button class="detail-back-button" id="backToTable" aria-label="Geri" title="Geri">←</button></div>
+  <section class="element-atom-card ${categoryClass(e.category)}">
+   <div class="atom-card-glow"></div>
+   <div class="atom-visual" aria-hidden="true">
+    <div class="atom-orbit atom-orbit-one"><i></i></div>
+    <div class="atom-orbit atom-orbit-two"><i></i></div>
+    <div class="atom-orbit atom-orbit-three"><i></i></div>
+    <div class="atom-nucleus"><strong>${e.symbol}</strong></div>
+   </div>
+   <div class="atom-card-identity">
+    <span class="atom-card-kicker">ELEMENT ${String(e.z).padStart(3,"0")}</span>
+    <h1>${e.name}</h1>
+    <div class="atom-card-symbol">${e.symbol}</div>
+    <p>${e.category} · ${e.period??"—"}. periyot · ${e.group??"—"}. grup</p>
+   </div>
+   <div class="atom-card-number"><span>ATOM NUMARASI</span><strong>${e.z}</strong></div>
+  </section>
+  <section class="element-general-section">
+   <div class="detail-section-title"><span>01</span><div><h2>Genel özellikler</h2><p>${e.name} elementinin temel atomik ve kimyasal bilgileri</p></div></div>
+   <div class="detail-grid element-general-grid">
+    <article class="detail-card"><span>Atom numarası</span><strong>${e.z}</strong></article>
+    <article class="detail-card"><span>Atom kütlesi</span><strong>${relativeMass(e)}</strong></article>
+    <article class="detail-card"><span>Mol kütlesi</span><strong>${e.mass?`${e.mass} g/mol${e.mass.startsWith("[")?" (yaklaşık)":""}`:"Veri yok"}</strong></article>
+    <article class="detail-card"><span>Grup</span><strong>${e.group??"—"}</strong></article>
+    <article class="detail-card"><span>Periyot</span><strong>${e.period??"—"}</strong></article>
+    <article class="detail-card"><span>Blok</span><strong>${blockName}-blok</strong></article>
+    <article class="detail-card"><span>Fiziksel hâl (oda sıcaklığı)</span><strong>${state}</strong></article>
+    <article class="detail-card"><span>Elektron katmanları</span><strong>${shellText}</strong></article>
+    <article class="detail-card element-config-card"><span>Orbitalde elektron dizilimi</span><strong class="config-short">${shortConfig}</strong><small>Tam gösterim</small><strong class="config-full">${fullConfig}</strong></article>
+   </div>
+  </section>
  </section>`;
  $("#backToTable").onclick=()=>renderPage("table");
- $("#profileExperiment").onclick=()=>{renderPage("experiment");const input=$("#compoundInput");if(input){input.value=e.symbol;updateFormulaPreview();}};
- $("#profileCalculator").onclick=()=>{renderPage("calculator");const input=$("#formulaInput");if(input){input.value=e.symbol;calculateMolarMass();}};
  content.scrollTop=0;
 }
 function filterElements(){
