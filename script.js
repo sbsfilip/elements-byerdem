@@ -1223,7 +1223,7 @@ function showRaceParticipantProfile_2027(player,roomCode){
     '<h2>'+escapeHTML(player.name||"İsimsiz kullanıcı")+'</h2>'+
     '<p class="race-participant-profile-subtitle">Yarışma katılımcısı · '+escapeHTML(player.flag||"🇹🇷")+'</p>'+
     '<div class="race-participant-profile-details"><div><span>ODA KODU</span><strong>'+escapeHTML(roomCode)+'</strong></div><div><span>YARIŞMA PUANI</span><strong>'+Number(player.score||0)+'</strong></div></div>'+
-    '<div class="race-participant-badges"><span class="race-participant-badges-title">KAZANILAN ROZETLER</span>'+(player.badges||[]).length?(player.badges||[]).map(b=>'<span class="race-participant-badge" title="'+escapeHTML(b.name)+'"><strong>'+escapeHTML(b.icon)+'</strong><small>'+escapeHTML(b.name)+'</small></span>').join(""):'<p class="race-participant-no-badges">Henüz kazanılmış rozet yok.</p>'+'</div>'+
+    '<div class="race-participant-badges"><span class="race-participant-badges-title">KAZANILAN ROZETLER</span>'+((player.badges||[]).length?(player.badges||[]).map(b=>'<span class="race-participant-badge" title="'+escapeHTML(b.name)+'"><strong>'+escapeHTML(b.icon)+'</strong><small>'+escapeHTML(b.name)+'</small></span>').join(""):'<p class="race-participant-no-badges">Henüz kazanılmış rozet yok.</p>')+'</div>'+
     '<div class="race-participant-profile-hint">Katılımcının profilinde herkese açık olan bilgiler.</div>'+
     '</section>';
   document.body.appendChild(layer);
