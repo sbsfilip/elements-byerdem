@@ -125,11 +125,7 @@ function renderTable(){
    <button class="btn secondary clear-filters" id="clearElementFilters">Reset</button>
   </div>
   <div class="periodic-axis-shell">
-   <div class="group-axis" aria-label="Group numbers">${Array.from({length:18},(_,i)=>`<span>${i+1}</span>`).join("")}</div>
-   <div class="periodic-body">
-    <div class="period-axis" aria-label="Period numbers">${[1,2,3,4,5,6,7,"",""].map(n=>`<span>${n}</span>`).join("")}</div>
-    <div class="periodic-wrap"><div id="periodicGrid" class="periodic-grid"></div></div>
-   </div>
+   <div class="periodic-wrap"><div id="periodicGrid" class="periodic-grid"></div></div>
   </div>
   <div class="legend compact-legend">${[["Alkali metaller","cat-alkali"],["Toprak alkali metaller","cat-alkaline"],["Geçiş metalleri","cat-transition"],["Geçiş sonrası metaller","cat-post"],["Yarı metaller","cat-metalloid"],["Ametaller","cat-nonmetal"],["Halojenler","cat-halogen"],["Soy gazlar","cat-noble"],["Lantanitler","cat-lanthanide"],["Aktinitler","cat-actinide"]].map(([n,c])=>`<span class="legend-item"><i class="dot ${c}"></i>${n}</span>`).join("")}</div>
  </section>`;
