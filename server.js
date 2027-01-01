@@ -663,7 +663,7 @@ app.post('/api/race/rooms/:code/join', (req, res) => {
 // --------------------------------------------------
 
 app.post('/api/race/rooms/:code/leave', (req, res) => {
-  const code = String(req.params.code || '').replace(/\\D/g, '').slice(0, 6);
+  const code = String(req.params.code || '').replace(/\D/g, '').slice(0, 6);
   const room = liveRooms.get(code);
   if (!room) return res.status(404).json({ error: 'Yarışma odası bulunamadı.' });
   if (room.status !== 'waiting') return res.json({ left: false, reason: 'Yarışma başladı.' });
