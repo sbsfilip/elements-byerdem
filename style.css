@@ -920,3 +920,84 @@ body.race-screen-open{overflow:hidden!important}
   .race-room-main.waiting .race-periodic-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .race-waiting-chat{flex-basis:180px!important}
 }
+
+
+/* Main menu includes the expandable MORE group */
+.more-menu-toggle{display:flex}
+.more-menu-items{display:contents}
+@media(max-width:650px){
+  .sidebar-section:not(.more-section){width:100%}
+  .sidebar-section:not(.more-section)>.menu-caption{display:none!important}
+  .sidebar-section:not(.more-section)>.menu{
+    display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+    overflow-x:auto!important;gap:5px!important;padding:0 0 3px;
+  }
+  .more-menu-toggle{flex:0 0 auto!important}
+  .more-menu-items{display:none}
+  .more-menu-items.is-open{display:contents}
+  .more-menu-items .menu-item{flex:0 0 auto!important}
+  .more-section,.mobile-more-toggle{display:none!important}
+}
+
+/* Table search stays above the periodic table; filters are disclosed on demand. */
+.table-search-row{display:flex;align-items:center;gap:9px;margin:0 0 10px;max-width:760px}
+.table-search-row .field{flex:1;min-width:0}
+.table-search-row #toggleElementFilters{flex:0 0 auto;min-height:42px;white-space:nowrap}
+.table-toolbar.filter-panel{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 13px;padding:11px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.table-toolbar.filter-panel[hidden]{display:none!important}
+.table-toolbar.filter-panel .select{flex:1 1 145px;min-width:0}
+@media(max-width:650px){
+  .table-search-row{width:100%;gap:7px}
+  .table-search-row .field{font-size:12px;padding:10px 9px}
+  .table-search-row #toggleElementFilters{padding:9px 11px;font-size:10px}
+  .table-toolbar.filter-panel{display:grid;grid-template-columns:1fr 1fr;padding:9px}
+  .table-toolbar.filter-panel .select{width:100%;min-width:0;font-size:11px}
+  .table-toolbar.filter-panel .clear-filters{grid-column:1/-1}
+}
+
+/* On phones preserve the real 18-column periodic-table coordinates in the lobby. */
+@media(max-width:650px){
+  .race-room-main.waiting{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,1fr) auto!important;
+    gap:7px!important;padding:7px!important;
+  }
+  .race-waiting-grid-wrap{min-height:0;display:flex;flex-direction:column}
+  .race-room-main.waiting .race-periodic-grid{
+    display:grid!important;
+    grid-template-columns:repeat(18,minmax(0,1fr))!important;
+    grid-template-rows:repeat(10,minmax(0,1fr))!important;
+    grid-auto-rows:unset!important;
+    height:100%!important;min-height:185px;max-height:34dvh;
+    overflow:hidden!important;align-content:stretch;gap:1px!important;
+    padding:0;margin:0;
+  }
+  .race-room-main.waiting .race-periodic-slot.empty{display:flex!important}
+  .race-room-main.waiting .race-periodic-slot.occupied{
+    grid-column:unset!important;grid-row:unset!important;
+    min-height:0!important;height:auto!important;
+    padding:0!important;gap:0!important;border-radius:2px!important;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .race-room-main.waiting .race-tile-avatar{font-size:clamp(8px,2.5vw,14px)!important;line-height:1}
+  .race-room-main.waiting .race-tile-name{
+    display:block!important;font-size:clamp(4px,1.1vw,6px)!important;
+    line-height:1;max-width:100%;padding:0 1px;text-align:center;
+  }
+  .race-room-main.waiting .race-side-panel{
+    max-height:105px!important;overflow:auto!important;padding:7px 9px!important;
+  }
+  .race-room-main.waiting .race-side-panel ul{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:2px 8px!important;margin:3px 0 5px!important;font-size:8px!important;
+  }
+  .race-room-main.waiting .race-side-panel .eyebrow{font-size:8px;margin:0 0 3px}
+  .race-room-main.waiting .race-start-button{min-height:32px!important;padding:6px!important}
+  .race-waiting-chat{flex-basis:150px!important}
+}
+@media(max-width:380px){
+  .race-room-main.waiting .race-periodic-grid{min-height:165px;max-height:31dvh}
+  .race-room-main.waiting .race-tile-name{display:none!important}
+  .race-waiting-chat{flex-basis:140px!important}
+}
