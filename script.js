@@ -940,7 +940,7 @@ function renderRaceRoom(room) {
       <div class="race-chat-messages" id="raceChatMessages">
         ${chat.length ? chat.map(message => `
           <div class="race-chat-message">
-            <span class="race-chat-periodic-tile" style="--player-color:${escapeHTML(message.color || '#7657E8')}">
+            <span class="race-periodic-slot occupied race-chat-periodic-tile" style="--player-color:${escapeHTML(message.color || '#7657E8')}">
               <span class="race-tile-avatar">${escapeHTML(message.avatar || '🧑‍🚀')}</span>
               <span class="race-tile-name">${escapeHTML(message.name || '')}</span>
             </span>
@@ -1266,7 +1266,7 @@ function renderRaceRoom(room){
     results.map((p,i)=>'<div class="race-result-row"><b>'+(i+1)+'</b><span>'+escapeHTML(p.avatar||"👸")+' '+escapeHTML(p.name)+'</span><strong>'+p.score+' puan</strong></div>').join("")+'</section>';
   }
   const chatMarkup=room.status==="waiting"?'<section class="race-chat race-waiting-chat"><div class="race-chat-heading"><h3>CANLI SOHBET</h3><span>'+chat.length+' mesaj</span></div><div class="race-chat-messages" id="raceChatMessages">'+
-    (chat.length?chat.map(m=>'<div class="race-chat-message"><span class="race-chat-periodic-tile" style="--player-color:'+escapeHTML(m.color||"#7657E8")+'"><span class="race-tile-avatar">'+escapeHTML(m.avatar||"👸")+'</span><span class="race-tile-name">'+escapeHTML(m.name||"")+'</span></span><div><p>'+escapeHTML(m.message)+'</p></div></div>').join(""):'<p class="muted small">Henüz mesaj yok. İlk mesajı sen gönder!</p>')+
+    (chat.length?chat.map(m=>'<div class="race-chat-message"><span class="race-periodic-slot occupied race-chat-periodic-tile" style="--player-color:'+escapeHTML(m.color||"#7657E8")+'"><span class="race-tile-avatar">'+escapeHTML(m.avatar||"👸")+'</span><span class="race-tile-name">'+escapeHTML(m.name||"")+'</span></span><div><p>'+escapeHTML(m.message)+'</p></div></div>').join(""):'<p class="muted small">Henüz mesaj yok. İlk mesajı sen gönder!</p>')+
     '</div><form id="raceChatForm" class="race-chat-form"><input id="raceChatInput" class="field" maxlength="240" placeholder="Mesajını yaz..."><button class="btn" type="submit">Gönder</button></form></section>':"";
   node.innerHTML='<section class="race-screen-shell race-room-screen"><header class="race-screen-header"><button class="race-back-button" id="leaveRaceScreen"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span>ODA <strong>'+room.code+'</strong></span><span class="race-status '+room.status+'">'+statusText+'</span></header><main class="race-room-main '+room.status+'">'+stage+'</main>'+chatMarkup+'</section>';
   $("#leaveRaceScreen").onclick=leaveRaceScreen_2027;
