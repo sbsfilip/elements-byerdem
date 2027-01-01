@@ -1367,3 +1367,53 @@ body.race-screen-open{overflow:hidden!important}
   .periodic-axis-shell{padding:6px 3px!important}
   .compact-legend{max-height:66px!important}
 }
+
+
+/* Mobile-only TABLE color correction */
+@media(max-width:650px){
+  .content.is-table-view .table-heading .page-title{color:#e8f4ff!important}
+  .content.is-table-view .table-heading .eyebrow{color:#79c7f0!important}
+  .content.is-table-view .table-count{
+    color:#b9e4fb!important;background:#15334d!important;
+    border-color:#28516e!important;
+  }
+  .content.is-table-view .table-search-row{
+    background:linear-gradient(135deg,#163a57,#102b44)!important;
+    border-color:#28516d!important;
+    box-shadow:0 6px 18px rgba(2,15,29,.2)!important;
+  }
+  .content.is-table-view .table-search-row .field{
+    color:#17334c!important;background:#f1f8fd!important;
+    border-color:#b8d2e4!important;
+  }
+  .content.is-table-view .table-search-row .field::placeholder{color:#71889b!important}
+  .content.is-table-view .periodic-axis-shell{
+    background:
+      radial-gradient(ellipse at 50% 0%,rgba(76,164,211,.18),transparent 62%),
+      linear-gradient(145deg,#173b58 0%,#102d47 100%)!important;
+    border-color:#2b5875!important;
+    box-shadow:0 8px 22px rgba(1,16,30,.22),inset 0 1px 0 rgba(255,255,255,.06)!important;
+  }
+  .content.is-table-view .group-axis,
+  .content.is-table-view .period-axis{
+    color:#b7d8ec!important;
+    text-shadow:0 1px 2px rgba(0,0,0,.25);
+  }
+  .content.is-table-view #periodicGrid .element .num{color:#354b60!important}
+  .content.is-table-view #periodicGrid .element .sym{color:#10283e!important}
+  .content.is-table-view .compact-legend{
+    background:linear-gradient(135deg,#173b58,#102d47)!important;
+    border-color:#2b5875!important;
+    box-shadow:0 5px 15px rgba(1,16,30,.16)!important;
+  }
+  .content.is-table-view .compact-legend .legend-item{color:#e0f0fb!important}
+  .content.is-table-view .table-toolbar.filter-panel{
+    background:#173b58!important;border-color:#2b5875!important;
+  }
+  .content.is-table-view .table-toolbar.filter-panel .select{
+    color:#17334c!important;background:#f1f8fd!important;
+  }
+}
+@media(max-width:380px){
+  .content.is-table-view .table-heading .page-title{color:#e8f4ff!important}
+}
