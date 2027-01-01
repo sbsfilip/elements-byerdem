@@ -130,6 +130,7 @@ function renderTable(){
  const grid=$("#periodicGrid");
  elements.forEach(e=>{const pos=positions[e.z];if(!pos)return;const btn=document.createElement("button");btn.className=`element ${categoryClass(e.category)}`;btn.style.gridColumn=pos[0];btn.style.gridRow=pos[1];btn.dataset.z=e.z;btn.innerHTML=`<span class="num">${e.z}</span><span class="sym">${e.symbol}</span><span class="ename">${e.name}</span>`;btn.title=`${e.name} (${e.symbol})`;btn.setAttribute("aria-label",`${e.name}, ${e.symbol}, atomic number ${e.z}`);btn.addEventListener("click",()=>selectElement(e.z));grid.appendChild(btn);});
  ["elementSearch","categoryFilter","periodFilter","groupFilter"].forEach(id=>$("#"+id).addEventListener(id==="elementSearch"?"input":"change",filterElements));
+ $("#toggleElementFilters").onclick=()=>{const panel=$("#elementFilterPanel");const open=panel.hidden;panel.hidden=!open;$("#toggleElementFilters").setAttribute("aria-expanded",String(open));$("#toggleElementFilters").querySelector("span").textContent=open?"⌃":"⌄";};
  $("#clearElementFilters").onclick=()=>{["elementSearch","categoryFilter","periodFilter","groupFilter"].forEach(id=>$("#"+id).value="");filterElements();};
 }
 function selectElement(z){
