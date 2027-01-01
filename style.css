@@ -1501,3 +1501,7 @@ body.race-screen-open{overflow:hidden!important}
  .daily-chemistry-article p{font-size:14px;line-height:1.8}
  .daily-chemistry-footer{font-size:8px;flex-wrap:wrap}
 }
+
+/* Keep the full TABLE page scrollable so the article never gets clipped. */
+.content.is-table-view{overflow-y:auto!important;overflow-x:hidden!important}
+.content.is-table-view .table-screen{height:auto!important;min-height:100%!important;overflow:visible!important}
