@@ -113,37 +113,34 @@ function renderPage(key){
 }
 
 const dailyChemistryFacts = [
- ["Su neden iyi bir çözücüdür?","Su molekülleri polardır. Kısmi pozitif ve negatif uçları sayesinde birçok iyonik ve polar maddeyi çevreleyip çözebilir."],
- ["Altın neden paslanmaz?","Altın, birçok metale kıyasla kimyasal tepkimelere karşı oldukça dirençlidir. Bu nedenle nemli havada kolayca oksitlenmez."],
- ["Elmas ve grafit neden farklıdır?","İkisi de karbondan oluşur; ancak atomlarının bağlanma ve dizilme biçimleri farklıdır. Bu yapı farkı, elması çok sert; grafiti ise yumuşak ve kaygan yapar."],
- ["Helyum neden uçan balonlarda kullanılır?","Helyum havadan daha düşük yoğunluğa sahip, yanıcı olmayan bir gazdır. Bu yüzden uygun balonların yükselmesini sağlar."],
- ["Demir neden mıknatıs tarafından çekilir?","Demir ferromanyetik bir elementtir. İçindeki manyetik bölgeler uygun koşullarda aynı yönde hizalanabilir."],
- ["Oda sıcaklığında sıvı olan iki element hangileridir?","Cıva ve brom, yaklaşık oda sıcaklığında sıvı hâlde bulunan iki elementtir. Cıva metaldir; brom ise ametaldir."],
- ["Paslanma nasıl gerçekleşir?","Demir, su ve oksijenin bulunduğu ortamda tepkimeye girerek pas olarak bilinen demir oksitleri oluşturur. Tuzlu su bu süreci hızlandırabilir."],
- ["Neon ışıkları nasıl parlar?","Neon gazından elektrik akımı geçtiğinde atomları enerji kazanır. Enerji geri verilirken belirli renklerde ışık yayılır."],
- ["Periyodik tabloda elementler nasıl sıralanır?","Elementler artan atom numarasına, yani çekirdekteki proton sayısına göre sıralanır."],
- ["Sodyum suyla neden şiddetli tepkime verir?","Sodyum bir alkali metaldir. Su ile tepkimesinde sodyum hidroksit ve hidrojen gazı oluşur; tepkime çok ısı açığa çıkarabilir."],
- ["Ozon tabakası hangi elementten oluşur?","Ozon, üç oksijen atomundan oluşan O₃ molekülüdür. Atmosferin üst katmanlarında Güneş'ten gelen zararlı morötesi ışınımın bir kısmını soğurur."],
- ["Bakır elektrik kablolarında neden kullanılır?","Bakırın elektrik iletkenliği yüksektir; ayrıca tel hâline getirilebilir ve dayanıklıdır."],
- ["İzotop ne demektir?","Aynı elementin atomları aynı proton sayısına, farklı nötron sayılarına sahip olabilir. Bu atomlara izotop denir."],
- ["Havadaki en bol gaz hangisidir?","Dünya atmosferinin yaklaşık yüzde 78'i azottan oluşur. Oksijen yaklaşık yüzde 21 ile ikinci sıradadır."],
- ["Katalizör ne işe yarar?","Katalizör, bir tepkimenin daha düşük aktivasyon enerjisiyle gerçekleşmesini sağlar. Tepkime sonunda net olarak tüketilmez."],
- ["pH değeri neyi gösterir?","pH, sulu çözeltilerin asitlik ve bazlık derecesini ifade eder. 25 °C'de pH 7 nötr, 7'nin altı asidik, üstü baziktir."],
- ["Paslanmaz çelik neden kolay paslanmaz?","Paslanmaz çelikteki krom, yüzeyde ince ve koruyucu bir krom oksit tabakası oluşturur. Bu tabaka metalin daha fazla aşınmasını yavaşlatır."],
- ["Karbon neden bu kadar çok bileşik oluşturur?","Karbon dört kovalent bağ kurabilir ve kendi atomlarıyla uzun zincirler ile halkalar oluşturabilir. Bu özellik organik kimyanın temelidir."],
- ["Kuru buz neden duman çıkarıyor gibi görünür?","Kuru buz katı karbondioksittir ve süblimleşerek doğrudan gaza dönüşür. Görülen beyaz sis, soğuyan havadaki küçük su damlacıklarıdır."],
- ["Bir elementin kimliğini ne belirler?","Bir atomun çekirdeğindeki proton sayısı elementin kimliğini belirler. Proton sayısı değişirse başka bir element oluşur."]
+ {title:"Su: Yaşamın olağanüstü çözücüsü",paragraphs:["Su, yalnızca canlıların yaşamını sürdürmesi için gerekli bir sıvı değildir; aynı zamanda doğadaki pek çok kimyasal olayın gerçekleştiği temel bir ortamdır. Su molekülünde oksijen atomu, hidrojen atomlarından elektronları daha güçlü çektiği için molekülün bir ucu kısmen negatif, diğer uçları kısmen pozitif olur. Bu özelliğe polarlık denir.","Su moleküllerinin bu kutuplu yapısı, tuz gibi iyonik maddelerin ve birçok polar bileşiğin çözünmesini sağlar. Su, çözünmüş maddeleri hücreler içinde taşıyabilir ve kimyasal tepkimelerin gerçekleşmesine yardımcı olur. Bu nedenle suya çoğu zaman evrensel çözücü denir; ancak her maddeyi çözmediğini unutmamak gerekir."]},
+ {title:"Elmas ve grafit: Aynı element, farklı özellikler",paragraphs:["Elmas ve grafit, ikisi de yalnızca karbon atomlarından oluşan iki farklı saf madde biçimidir. Kimyasal bileşimleri aynı olmasına rağmen fiziksel özellikleri birbirinden oldukça farklıdır. Bunun nedeni karbon atomlarının katı içindeki dizilişidir.","Elmasta her karbon atomu dört komşusuna güçlü kovalent bağlarla bağlanarak üç boyutlu, dayanıklı bir ağ oluşturur. Grafitte ise karbon atomları altıgen tabakalar hâlinde dizilir; tabakalar arasındaki etkileşimler daha zayıftır. Bu yüzden elmas çok sertken grafit yumuşaktır ve kalem ucunda kullanılabilir."]},
+ {title:"Paslanma: Demir neden zamanla aşınır?",paragraphs:["Demir, nemli hava ile temas ettiğinde oksijen ve suyun katıldığı elektrokimyasal süreçler sonucunda korozyona uğrayabilir. Günlük hayatta pas olarak gördüğümüz kahverengi tabaka, farklı demir oksitleri ve oksit-hidroksitlerinden oluşan bir karışımdır.","Tuzlu su, ortamın elektrik iletkenliğini artırarak korozyon sürecini hızlandırabilir. Demiri korumak için yüzey boyanabilir, başka bir metal ile kaplanabilir veya uygun alaşımlar kullanılabilir. Paslanmaz çelikte bulunan krom, yüzeyde ince ve koruyucu bir oksit tabakası oluşturarak metalin daha fazla aşınmasını zorlaştırır."]},
+ {title:"Atmosferimizin görünmeyen çoğunluğu: Azot",paragraphs:["Soluduğumuz hava büyük ölçüde azot gazından oluşur. Kuru atmosferin yaklaşık yüzde 78'i azot, yüzde 21'i oksijendir; geri kalan küçük bölümde argon, karbondioksit ve başka gazlar bulunur.","Azot gazı, iki azot atomu arasında bulunan güçlü üçlü bağ nedeniyle normal koşullarda oldukça kararlıdır. Canlıların protein ve DNA üretmek için azota ihtiyacı vardır; ancak atmosferdeki azot gazının çoğu canlı tarafından doğrudan kullanılamaz. Azot döngüsünde bazı bakteriler bu gazı canlıların kullanabileceği bileşiklere dönüştürür."]},
+ {title:"Katalizörler: Tepkimeleri kolaylaştıran yardımcılar",paragraphs:["Kimyasal tepkimelerin başlayabilmesi için taneciklerin belirli bir enerji engelini aşması gerekir. Bu enerjiye aktivasyon enerjisi denir. Katalizörler, tepkime için farklı ve daha düşük aktivasyon enerjisine sahip bir yol sağlayarak tepkimenin hızlanmasına yardımcı olur.","Katalizör tepkime sonunda net olarak harcanmaz; bu nedenle az miktarda katalizör çok sayıda tepkime döngüsünde görev alabilir. Otomobillerin egzoz sistemlerinde kullanılan katalitik dönüştürücüler, zararlı gazların daha az zararlı maddelere dönüşmesini kolaylaştırır."]},
+ {title:"İzotoplar: Aynı elementin farklı kütleleri",paragraphs:["Bir elementin kimliğini atom çekirdeğindeki proton sayısı belirler. Örneğin bütün karbon atomlarında altı proton bulunur. Ancak çekirdekteki nötron sayısı değişebilir; aynı elementin farklı nötron sayılarına sahip atomlarına izotop denir.","Karbon-12 ve karbon-14 bunun bilinen örnekleridir. İkisinin proton sayısı aynıdır, nötron sayıları farklıdır. Bazı izotoplar kararlıyken bazıları radyoaktiftir. Karbon-14'ün zamanla bozunması, arkeolojik ve tarihî organik kalıntıların yaşını tahmin etmekte kullanılabilir."]},
+ {title:"Helyum neden balonları yükseltir?",paragraphs:["Helyum, periyodik tablonun 18. grubunda bulunan renksiz ve tepkimeye girme eğilimi çok düşük bir gazdır. Yoğunluğu havanın yoğunluğundan daha düşük olduğu için helyumla doldurulmuş uygun bir balon, çevresindeki havanın kaldırma kuvveti sayesinde yükselir.","Helyumun önemli bir avantajı yanıcı olmamasıdır. Hidrojen de havadan hafiftir; ancak yanıcı olduğu için aynı kullanımda güvenlik açısından farklı riskler taşır. Helyum ayrıca tıp, bilimsel araştırmalar ve çok düşük sıcaklık gerektiren teknolojilerde de kullanılır."]},
+ {title:"Ozon tabakası: Oksijenin farklı bir biçimi",paragraphs:["Soluduğumuz oksijen çoğunlukla iki atomlu O₂ molekülleri hâlindedir. Ozon ise üç oksijen atomundan oluşan O₃ molekülüdür. Aynı elementin atomlarından oluşmalarına rağmen bu iki molekülün özellikleri farklıdır.","Atmosferin stratosfer katmanındaki ozon, Güneş'ten gelen zararlı morötesi ışınımın önemli bir bölümünü soğurur. Yeryüzüne yakın atmosferde oluşan ozon ise hava kirliliğinin bir bileşeni olabilir ve solunum yollarını tahriş edebilir. Yani ozonun etkisi, bulunduğu yere ve miktarına bağlıdır."]},
+ {title:"Bakır: Elektriğin iletiminde neden bu kadar önemli?",paragraphs:["Bakır, elektriği ve ısıyı iyi ileten, kolayca tel hâline getirilebilen bir metaldir. Bu özellikleri sayesinde elektrik kablolarında, motorlarda, jeneratörlerde ve elektronik devrelerde yaygın biçimde kullanılır.","Bakırın iletkenliği yüksek olmasının nedeni, metalik yapısında elektrik yükünü taşıyabilen hareketli elektronların bulunmasıdır. Ayrıca bakırın işlenmesi kolaydır ve uygun koşullarda geri dönüştürülebilir. Bu özelliklerin birleşimi onu modern elektrik altyapısının temel malzemelerinden biri hâline getirir."]},
+ {title:"Periyodik tablo neden atom numarasına göre düzenlenir?",paragraphs:["Modern periyodik tabloda elementler artan atom numarasına göre sıralanır. Atom numarası, çekirdekteki proton sayısıdır ve elementin kimliğini belirleyen temel özelliktir. Bu sıralama, elementlerin özelliklerinde görülen düzenli tekrarları açık biçimde ortaya çıkarır.","Benzer kimyasal özellik gösteren elementlerin aynı gruplarda yer alması tesadüf değildir. Bunun temelinde özellikle en dış elektronların dizilişi bulunur. Aynı gruptaki elementler benzer değerlik elektronu düzenlerine sahip olduklarından çoğu zaman benzer tepkimeler verirler."]}
 ];
 function renderDailyChemistryFact(){
  const now=new Date();
  const dayNumber=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
  const fact=dailyChemistryFacts[((dayNumber%dailyChemistryFacts.length)+dailyChemistryFacts.length)%dailyChemistryFacts.length];
  const dateLabel=new Intl.DateTimeFormat("tr-TR",{day:"numeric",month:"long",year:"numeric"}).format(now);
- return `<article class="daily-chemistry-card" aria-live="polite">
-  <div class="daily-chemistry-top"><span class="daily-chemistry-icon" aria-hidden="true">⚗️</span><div><div class="daily-chemistry-eyebrow">ELEMENTS / HER GÜN YENİ BİR BİLGİ</div><h2>Günlük Kimya Bilgisi</h2></div><span class="daily-chemistry-date">${dateLabel}</span></div>
-  <div class="daily-chemistry-content"><span class="daily-chemistry-label">BUGÜNÜN BİLGİSİ</span><h3>${fact[0]}</h3><p>${fact[1]}</p></div>
-  <div class="daily-chemistry-footer"><span>Merak et, keşfet, öğren.</span><span>Yarın yeni bir bilgi!</span></div>
- </article>`;
+ return \`<article class="daily-chemistry-card">
+  <header class="daily-chemistry-header">
+   <div class="daily-chemistry-kicker">ELEMENTS • BİLİMİN İÇİNDEN</div>
+   <div class="daily-chemistry-heading-row"><h2>Günlük Kimya Makalesi</h2><time class="daily-chemistry-date">\${dateLabel}</time></div>
+   <div class="daily-chemistry-rule"></div>
+  </header>
+  <div class="daily-chemistry-article">
+   <h3>\${fact.title}</h3>
+   \${fact.paragraphs.map(paragraph=>\`<p>\${paragraph}</p>\`).join("")}
+  </div>
+  <footer class="daily-chemistry-footer"><span>ELEMENTS | BY ERDEM</span><span>Her gün yeni bir bilimsel konu</span></footer>
+ </article>\`;
 }
 
 function renderTable(){
