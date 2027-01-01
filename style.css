@@ -539,3 +539,34 @@ html,body{background:#0b1220;color:#e5edf7}
     flex-direction: column;
   }
 }
+
+
+/* Bekleme odasi kurallari */
+.race-rules {
+  margin: 18px 0;
+  padding: 15px 17px;
+  border: 1px solid #344b65;
+  border-radius: 11px;
+  background: #0d1a2b;
+  color: #dce9f7;
+}
+.race-rules h3 {
+  margin: 0 0 10px;
+  color: #a9dcf7;
+  font-size: 11px;
+  letter-spacing: 1.2px;
+}
+.race-rules ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 7px;
+  color: #aebfd2;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.race-rules strong { color: #f3d28b; }
+.race-periodic-grid { grid-template-rows: repeat(10, minmax(46px, 1fr)); }
+@media (max-width: 700px) {
+  .race-periodic-grid { grid-template-rows: repeat(10, minmax(29px, 1fr)); }
+}
