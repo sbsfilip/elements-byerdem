@@ -1246,7 +1246,7 @@ function renderRaceRoom(room){
   const table=slots.map((slot,index)=>{
     const p=tiles.get(index),pos=positions[slot];
     return '<div class="race-periodic-slot '+(p?"occupied":"empty")+'" style="grid-column:'+pos[0]+' !important;grid-row:'+pos[1]+' !important;'+(p?"--player-color:"+(p.color||"#7657E8"):"")+'"'+(p?' title="'+escapeHTML(p.name)+' · Profili görüntüle" role="button" tabindex="0" data-profile-player-id="'+escapeHTML(p.id)+'"':"")+'>'+
-      (p?'<span class="race-element-logo"><small>'+escapeHTML(String(RACE_AVATARS.find(item=>item.value===p.avatar)?.number||""))+'</small><strong>'+escapeHTML(p.avatar||"H")+'</strong></span><span class="race-tile-name">'+escapeHTML(p.name)+'</span><span class="race-tile-flag">'+escapeHTML(p.flag||"🇹🇷")+'</span>':"")+'</div>';
+      (p?'<span class="race-tile-avatar">'+escapeHTML(p.avatar||"H")+'</span><span class="race-tile-name">'+escapeHTML(p.name)+'</span>':"")+'</div>';
   }).join("");
   let stage="";
   if(room.status==="waiting"){
