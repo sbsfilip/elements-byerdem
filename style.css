@@ -2023,3 +2023,5 @@ body.race-screen-open{overflow:hidden!important}
  .race-element-logo strong{font-size:10px}
  .race-element-logo small{font-size:4px}
 }
+
+.race-back-button svg{display:block;width:21px;height:21px;flex:0 0 21px;stroke:#fff!important}
