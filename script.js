@@ -1001,32 +1001,63 @@ function renderRaceRoom(room) {
 // ==================================================
 let raceAdminSecret_2027 = "";
 
+const PROFILE_STATS_KEY = "elementsRaceStats";
+function getProfileStats() {
+  try { return JSON.parse(localStorage.getItem(PROFILE_STATS_KEY) || '{"races":[],"totalPoints":0,"wins":0,"bestScore":0}'); }
+  catch (_) { return {races:[],totalPoints:0,wins:0,bestScore:0}; }
+}
+function recordFinishedRace(room) {
+  if (!room || room.status !== "finished" || !room.code) return;
+  const results = room.results || room.players || [];
+  const me = results.find(player => player.id === activeRacePlayerId);
+  if (!me) return;
+  const stats = getProfileStats();
+  if (stats.races.some(race => race.code === room.code)) return;
+  const score = Number(me.score) || 0;
+  const rank = results.findIndex(player => player.id === activeRacePlayerId) + 1;
+  stats.races.push({code:room.code,score,rank});
+  stats.totalPoints += score;
+  if (rank === 1) stats.wins += 1;
+  stats.bestScore = Math.max(stats.bestScore,score);
+  localStorage.setItem(PROFILE_STATS_KEY,JSON.stringify(stats));
+}
 function renderProfile() {
   const current = getProfileName();
   const avatar = getProfileAvatar();
+  const stats = getProfileStats();
+  const statCards = [["Katıldığı yarışma",stats.races.length],["Birincilik",stats.wins],["Toplam puan",stats.totalPoints],["En yüksek puan",stats.bestScore]];
+  let selectedAvatar = avatar;
   content.innerHTML = pageHeader("profile") +
-    '<section class="panel profile-panel"><div class="eyebrow">CLASSROOM IDENTITY</div><h2>Profilini oluştur</h2>' +
-    '<p class="muted small">İsmin ve seçtiğin avatar yarışma odasında görünecek.</p>' +
-    '<label class="profile-label" for="profileNameInput">Kullanıcı adı</label>' +
-    '<input id="profileNameInput" class="field" maxlength="24" placeholder="İsmini yaz" value="' + escapeHTML(current) + '">' +
-    '<div class="race-avatar-picker"><h3>Avatarını seç</h3><div class="race-avatar-options">' +
-    RACE_AVATARS.map(item => '<button type="button" class="race-avatar-option ' + (item.value===avatar?'selected':'') +
-    '" data-avatar="' + item.value + '" title="' + item.label + '"><span class="avatar-art">' + item.value +
-    '</span><small>' + item.label + '</small></button>').join("") +
-    '</div></div><div class="profile-actions"><button class="btn" id="saveProfile">Profili kaydet</button>' +
-    '<span id="profileSaved" class="muted small">' + (current?'Kayıtlı profil: '+escapeHTML(current):'Henüz profil oluşturulmadı.') +
-    '</span></div></section>';
-  let selectedAvatar=avatar;
+    '<section class="panel profile-panel profile-editor"><div class="eyebrow">ELEMENTS / KİŞİSEL PROFİL</div><h2>Profilini oluştur</h2><p class="muted small">Yarışmalarda seni bu profil temsil edecek.</p>' +
+    '<div class="profile-live-preview"><div class="profile-preview-avatar" id="profilePreviewAvatar">'+escapeHTML(avatar)+'</div><div class="profile-preview-copy"><span>PROFİL ÖNİZLEMESİ</span><strong id="profilePreviewName">'+escapeHTML(current||"Kullanıcı adın")+'</strong><small id="profilePreviewStatus">'+(current?"Profilin hazır":"Henüz kaydedilmedi")+'</small></div></div>' +
+    '<label class="profile-label" for="profileNameInput">Kullanıcı adı</label><input id="profileNameInput" class="field" maxlength="24" placeholder="Kullanıcı adını yaz" value="'+escapeHTML(current)+'">' +
+    '<div class="race-avatar-picker"><div class="profile-picker-heading"><h3>Avatarını seç</h3><span>12 seçenek</span></div><div class="race-avatar-options">' +
+    RACE_AVATARS.map(item=>'<button type="button" class="race-avatar-option '+(item.value===avatar?"selected":"")+'" data-avatar="'+item.value+'" title="'+escapeHTML(item.label)+'"><span class="avatar-art">'+item.value+'</span><small>'+escapeHTML(item.label)+'</small></button>').join("") +
+    '</div></div><div class="profile-actions"><button class="btn" id="saveProfile">PROFİLİ KAYDET</button><button class="profile-reset-button" id="resetProfile">Profili sıfırla</button><span id="profileSaved" class="muted small">'+(current?"Kayıtlı profil: "+escapeHTML(current):"Henüz profil oluşturulmadı.")+'</span></div></section>' +
+    '<section class="panel profile-stats-panel"><div class="eyebrow">YARIŞMA GEÇMİŞİ</div><h2>İstatistiklerin</h2><p class="muted small">Tamamladığın yarışmalardan toplanır. Bu bilgiler bu tarayıcıda saklanır.</p><div class="profile-stats-grid">'+statCards.map(card=>'<div class="profile-stat-card"><span>'+card[0]+'</span><strong>'+card[1]+'</strong></div>').join("")+'</div></section>';
+  const nameInput=$("#profileNameInput");
+  nameInput.addEventListener("input",()=>{
+    $("#profilePreviewName").textContent=nameInput.value.trim()||"Kullanıcı adın";
+    $("#profilePreviewStatus").textContent=nameInput.value.trim()?"Kaydetmeye hazır":"Henüz kaydedilmedi";
+  });
   document.querySelectorAll(".race-avatar-option").forEach(button=>button.onclick=()=>{
     selectedAvatar=button.dataset.avatar;
     document.querySelectorAll(".race-avatar-option").forEach(item=>item.classList.toggle("selected",item.dataset.avatar===selectedAvatar));
+    $("#profilePreviewAvatar").textContent=selectedAvatar;
   });
   $("#saveProfile").onclick=()=>{
-    const name=$("#profileNameInput").value.trim();
+    const name=nameInput.value.trim();
     if(!name)return alert("Lütfen kullanıcı adını gir.");
     localStorage.setItem("elementsProfileName",name);
     localStorage.setItem("elementsProfileAvatar",selectedAvatar);
     $("#profileSaved").textContent="Profil başarıyla kaydedildi.";
+    $("#profilePreviewStatus").textContent="Profilin kaydedildi";
+  };
+  $("#resetProfile").onclick=()=>{
+    if(!confirm("Kullanıcı adını ve avatarını sıfırlamak istiyor musun? Yarışma istatistiklerin korunur."))return;
+    localStorage.removeItem("elementsProfileName");
+    localStorage.removeItem("elementsProfileAvatar");
+    renderProfile();
   };
 }
 function ensureRaceScreen_2027(){
@@ -1161,7 +1192,7 @@ async function submitRaceAnswer(choice){
 }
 async function pollRaceRoom(){
   if(!activeRaceCode)return;
-  try{const room=await raceRequest("/api/race/rooms/"+activeRaceCode+"?playerId="+encodeURIComponent(activeRacePlayerId));renderRaceRoom(room);if(room.status==="finished")stopRacePolling();}
+  try{const room=await raceRequest("/api/race/rooms/"+activeRaceCode+"?playerId="+encodeURIComponent(activeRacePlayerId));if(room.status==="finished")recordFinishedRace(room);renderRaceRoom(room);if(room.status==="finished")stopRacePolling();}
   catch(error){stopRacePolling();const node=$("#raceFullscreen");if(node)node.innerHTML='<section class="race-screen-shell"><p class="race-error">'+escapeHTML(error.message)+'</p></section>';}
 }
 function startRacePolling(){stopRacePolling();pollRaceRoom();racePollTimer=setInterval(pollRaceRoom,1000);}
