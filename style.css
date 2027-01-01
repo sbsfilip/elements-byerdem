@@ -1450,3 +1450,24 @@ body.race-screen-open{overflow:hidden!important}
 /* Poster links are direct items in the main menu; no MORE group. */
 .more-menu-toggle{display:none!important}
 .more-menu-items{display:contents!important}
+
+
+/* TABLE: hide group/period labels and center the periodic table itself. */
+.content.is-table-view .periodic-axis-shell{
+  align-items:center!important;
+}
+.content.is-table-view .group-axis,
+.content.is-table-view .period-axis{display:none!important}
+.content.is-table-view .periodic-body{
+  display:block!important;width:100%!important;min-width:0!important;
+}
+.content.is-table-view .periodic-wrap{
+  width:100%!important;max-width:1320px!important;
+  margin:0 auto!important;padding:0!important;
+}
+.content.is-table-view #periodicGrid{
+  width:100%!important;margin:0 auto!important;
+}
+@media(max-width:650px){
+  .content.is-table-view .periodic-wrap{max-width:none!important}
+}
