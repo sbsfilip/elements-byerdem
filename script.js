@@ -1024,20 +1024,33 @@ function recordFinishedRace(room) {
 function renderProfile(editMode = false) {
   const current = getProfileName();
   const selected = getProfileAvatar();
+  const stats = getProfileStats();
   const profileHeader = '<div class="eyebrow">06 / PROFILE</div><h1 class="page-title">Your Profile</h1>';
   let selectedElement = selected;
   const badgeItems = [
-    ["⚗","İlk Adım","Profilini oluşturdun"],
-    ["🧪","Deneyimli","İlk yarışmana katıldın"],
-    ["🏆","Şampiyon","Bir yarışmayı kazandın"],
-    ["⭐","Mükemmel","100 puan kazandın"],
-    ["🔬","Bilim İnsanı","5 yarışmaya katıldın"],
-    ["💎","Element Ustası","Özel başarı rozeti"]
+    {icon:"⚗",name:"İlk Adım",description:"ELEMENTS profilini oluşturdun.",condition:"Bir kullanıcı adı belirleyip profilini kaydet.",earned:!!current},
+    {icon:"🧪",name:"Deneyimli",description:"İlk yarışmanı tamamladın.",condition:"En az 1 yarışmayı tamamla.",earned:stats.races.length>=1},
+    {icon:"🏆",name:"Şampiyon",description:"Bir yarışmada birincilik kazandın.",condition:"Bir yarışmada ilk sırada yer al.",earned:stats.wins>=1},
+    {icon:"⭐",name:"Mükemmel",description:"Bir yarışmada tam puan aldın.",condition:"Tek bir yarışmada 100 puan kazan.",earned:stats.bestScore>=100},
+    {icon:"🔬",name:"Bilim İnsanı",description:"Beş yarışmayı tamamladın.",condition:"Toplam 5 yarışmayı tamamla.",earned:stats.races.length>=5},
+    {icon:"💎",name:"Element Ustası",description:"Toplam 500 yarışma puanına ulaştın.",condition:"Yarışmalardan toplam 500 puan kazan.",earned:stats.totalPoints>=500}
   ];
-  const profileCard = '<section class="panel profile-element-card"><div class="profile-element-identity"><div class="profile-element-symbol">'+escapeHTML(selected)+'</div><div class="profile-element-user">'+(current?'<strong>'+escapeHTML(current)+'</strong>':'<strong>Kullanıcı adı belirlenmedi</strong>')+'</div></div><button type="button" class="profile-pencil-button" id="editProfile" aria-label="Profili düzenle" title="Profili düzenle">✎</button></section>';
+  const profileCard = '<section class="panel profile-element-card"><div class="profile-element-identity"><div class="profile-element-symbol">'+escapeHTML(selected)+'</div><div class="profile-element-user"><strong>'+escapeHTML(current||"Kullanıcı adı belirlenmedi")+'</strong></div></div><button type="button" class="profile-pencil-button" id="editProfile" aria-label="Profili düzenle" title="Profili düzenle">✎</button></section>';
   const editor = editMode ? '<section class="panel profile-editor profile-element-editor"><label class="profile-label" for="profileNameInput">Kullanıcı adı</label><input id="profileNameInput" class="field" maxlength="24" placeholder="Kullanıcı adını yaz" value="'+escapeHTML(current)+'"><div class="profile-picker-heading"><h3>Elementini seç</h3><span>118 element</span></div><div class="profile-element-picker">'+RACE_AVATARS.map(item=>'<button type="button" class="profile-element-option '+(item.value===selectedElement?'selected':'')+'" data-element="'+item.value+'" title="'+escapeHTML(item.label)+'"><small>'+item.number+'</small><strong>'+item.value+'</strong></button>').join("")+'</div><div class="profile-actions"><button class="btn" id="saveProfile">KAYDET</button><button class="profile-reset-button" id="cancelProfileEdit">İPTAL</button></div></section>' : '';
-  content.innerHTML = profileHeader + profileCard + editor + '<section class="panel profile-badges-panel"><h2>Rozet Koleksiyonu</h2><div class="profile-badges-grid">'+badgeItems.map((item,i)=>'<div class="profile-badge-item '+(i===0?'earned':'locked')+'"><span>'+item[0]+'</span><strong>'+item[1]+'</strong></div>').join("")+'</div></section>';
+  content.innerHTML = profileHeader + profileCard + editor + '<section class="panel profile-badges-panel"><div class="profile-badges-heading"><h2>Rozet Koleksiyonu</h2><span>'+badgeItems.filter(item=>item.earned).length+' / '+badgeItems.length+' KAZANILDI</span></div><div class="profile-badges-grid">'+badgeItems.map((item,i)=>'<button type="button" class="profile-badge-item '+(item.earned?'earned':'locked')+'" data-badge-index="'+i+'"><span class="profile-badge-icon">'+item.icon+'</span><strong>'+item.name+'</strong><small class="profile-badge-status">'+(item.earned?'✓ KAZANILDI':'🔒 KİLİTLİ')+'</small></button>').join("")+'</div></section>';
   $("#editProfile").onclick=()=>renderProfile(true);
+  document.querySelectorAll(".profile-badge-item").forEach(button=>button.onclick=()=>{
+    const item=badgeItems[Number(button.dataset.badgeIndex)];
+    const layer=document.createElement("div");
+    layer.className="profile-badge-modal-layer";
+    layer.innerHTML='<section class="profile-badge-modal" role="dialog" aria-modal="true" aria-label="'+item.name+' rozeti"><button type="button" class="profile-badge-modal-close" aria-label="Kapat">×</button><div class="profile-badge-modal-icon '+(item.earned?'is-earned':'is-locked')+'">'+item.icon+'</div><h3>'+item.name+'</h3><p>'+item.description+'</p><div class="profile-badge-modal-status '+(item.earned?'is-earned':'is-locked')+'">'+(item.earned?'✓ ROZET KAZANILDI':'🔒 HENÜZ KAZANILMADI')+'</div><small>'+(item.earned?'Bu rozet koleksiyonunda!':'Kazanma şartı: '+item.condition)+'</small></section>';
+    document.body.appendChild(layer);
+    const close=()=>layer.remove();
+    layer.querySelector(".profile-badge-modal-close").onclick=close;
+    layer.onclick=event=>{if(event.target===layer)close();};
+    const onKey=event=>{if(event.key==="Escape"){close();document.removeEventListener("keydown",onKey);}};
+    document.addEventListener("keydown",onKey);
+  });
   if (!editMode) return;
   const nameInput=$("#profileNameInput");
   document.querySelectorAll(".profile-element-option").forEach(button=>button.onclick=()=>{
