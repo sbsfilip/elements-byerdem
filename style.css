@@ -1658,3 +1658,57 @@ body.race-screen-open{overflow:hidden!important}
  .profile-badge-item{min-height:105px!important;padding:8px 5px!important}
  .profile-badge-icon{font-size:26px!important}
 }
+
+/* PROFILE FLAG BACKDROP + DECORATIVE BADGE DISPLAY */
+.profile-element-card{overflow:hidden!important;isolation:isolate}
+.profile-flag-backdrop{
+ position:absolute;z-index:-1;right:78px;top:50%;transform:translateY(-50%);
+ font-size:clamp(105px,17vw,170px);line-height:1;opacity:.16;
+ filter:saturate(.85);pointer-events:none;user-select:none;
+ text-shadow:0 5px 25px rgba(0,0,0,.2);
+}
+.profile-element-card:after{
+ content:"";position:absolute;z-index:-1;inset:0;
+ background:linear-gradient(90deg,rgba(13,27,44,.05) 0%,rgba(13,27,44,.3) 52%,rgba(13,27,44,.72) 100%);
+ pointer-events:none;
+}
+.profile-flag-picker{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;padding:10px 2px 5px}
+.profile-flag-option{
+ min-width:0;min-height:54px;border:1px solid #2c455d;border-radius:11px;
+ background:linear-gradient(145deg,#13283c,#0b1928);font-size:27px;cursor:pointer;
+ transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease;
+}
+.profile-flag-option:hover{transform:translateY(-2px);border-color:#6caed2}
+.profile-flag-option.selected{border-color:#8bd5fa;background:linear-gradient(145deg,#245477,#153750);box-shadow:0 0 0 2px rgba(139,213,250,.17),0 5px 12px rgba(0,0,0,.16)}
+.profile-badges-panel{
+ position:relative;isolation:isolate;overflow:hidden!important;
+ border:1px solid transparent!important;
+ background:
+   radial-gradient(ellipse at 8% 0%,rgba(93,183,230,.2),transparent 38%),
+   radial-gradient(ellipse at 96% 100%,rgba(151,112,221,.18),transparent 42%),
+   linear-gradient(135deg,#172f49 0%,#10243a 48%,#171e38 100%)!important;
+ box-shadow:0 18px 42px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+.profile-badges-panel:before{
+ content:"";position:absolute;z-index:-1;inset:0;opacity:.22;pointer-events:none;
+ background-image:radial-gradient(circle at 1px 1px,rgba(190,225,255,.55) 1px,transparent 1.5px);
+ background-size:22px 22px;
+ mask-image:linear-gradient(120deg,black,transparent 72%);
+}
+.profile-badges-panel:after{
+ content:"✦";position:absolute;z-index:-1;right:24px;top:-43px;
+ color:rgba(151,207,244,.11);font-size:190px;line-height:1;pointer-events:none;
+}
+.profile-badges-heading{position:relative;z-index:1}
+.profile-badges-heading h2{color:#f2f8ff!important}
+.profile-badges-heading>span{background:rgba(11,30,49,.72)!important;border-color:#4d7898!important}
+.profile-badges-grid{position:relative;z-index:1}
+.profile-badge-item{backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.profile-badge-item.earned{border-color:#79b8d7!important;background:linear-gradient(145deg,rgba(37,83,111,.96),rgba(17,44,65,.96))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 7px 18px rgba(0,0,0,.18)!important}
+.profile-badge-item.locked{background:linear-gradient(145deg,rgba(12,27,44,.88),rgba(10,21,36,.9))!important}
+@media(max-width:650px){
+ .profile-flag-backdrop{right:48px;font-size:112px}
+ .profile-flag-picker{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+ .profile-flag-option{min-height:49px;font-size:24px}
+ .profile-badges-panel:after{right:5px;top:-22px;font-size:125px}
+}
