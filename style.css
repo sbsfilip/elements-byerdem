@@ -1775,3 +1775,141 @@ body.race-screen-open{overflow:hidden!important}
   .race-participant-profile{padding:26px 19px 20px}
   .race-participant-profile-avatar{width:82px;height:82px;font-size:43px}
 }
+
+
+/* PROFILE VISUAL REFRESH — appearance only */
+.content:not(.is-table-view) .profile-page-heading{
+  max-width:900px;
+  margin:0 auto 25px;
+  padding:4px 2px 15px;
+  border-bottom:1px solid rgba(111,169,207,.2);
+}
+.profile-page-heading .eyebrow{
+  color:#83d4f6;
+  letter-spacing:2px;
+  text-shadow:0 0 18px rgba(83,184,235,.25);
+}
+.profile-page-heading .page-title{
+  font-size:clamp(29px,4vw,39px);
+  letter-spacing:-1.2px;
+  text-shadow:0 5px 24px rgba(75,164,220,.14);
+}
+.profile-page-heading p{font-size:13px!important;color:#afc5d9!important}
+.profile-heading-mark{
+  border-color:rgba(113,190,230,.38)!important;
+  background:linear-gradient(135deg,rgba(35,86,119,.8),rgba(30,44,77,.8))!important;
+  color:#b4e8ff!important;
+  box-shadow:0 7px 22px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.profile-element-card{
+  min-height:174px!important;
+  padding:29px 31px!important;
+  border-color:rgba(102,174,215,.46)!important;
+  background:
+    radial-gradient(ellipse at 4% 10%,rgba(65,177,222,.25),transparent 42%),
+    radial-gradient(ellipse at 92% 95%,rgba(126,105,220,.2),transparent 43%),
+    linear-gradient(120deg,#173953 0%,#11283e 48%,#151d39 100%)!important;
+  box-shadow:0 20px 46px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.11)!important;
+}
+.profile-element-card:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(rgba(187,228,255,.25) .8px,transparent .9px);
+  background-size:19px 19px;opacity:.22;
+  mask-image:linear-gradient(110deg,black,transparent 75%);
+}
+.profile-element-symbol{
+  position:relative;
+  background:linear-gradient(145deg,#327da5 0%,#225579 48%,#283b72 100%)!important;
+  border:1px solid rgba(174,225,255,.72)!important;
+  box-shadow:inset 0 0 0 4px rgba(255,255,255,.07),0 9px 27px rgba(0,0,0,.28),0 0 28px rgba(72,177,226,.2)!important;
+  text-shadow:0 3px 12px rgba(0,0,0,.25);
+}
+.profile-element-user{gap:7px!important}
+.profile-card-kicker{color:#9be1ff!important;letter-spacing:1.8px!important}
+.profile-element-user strong{color:#fff!important;text-shadow:0 3px 16px rgba(0,0,0,.22)}
+.profile-element-user small{color:#c0d9eb!important;font-size:12px!important}
+.profile-card-status{color:#b4d8eb!important}
+.profile-pencil-button{
+  background:linear-gradient(145deg,#2a6387,#1c3e60)!important;
+  border-color:rgba(154,216,247,.55)!important;
+  color:#e0f6ff!important;
+  box-shadow:0 6px 17px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.13);
+  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+}
+.profile-pencil-button:hover{transform:translateY(-2px) rotate(-5deg);filter:brightness(1.18);box-shadow:0 9px 22px rgba(0,0,0,.27)!important}
+.profile-element-editor{
+  border-color:rgba(102,174,215,.35)!important;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(102,112,205,.13),transparent 36%),
+    linear-gradient(145deg,#142d43,#0c192a 72%)!important;
+  box-shadow:0 16px 38px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+.profile-editor-step{color:#91d8f7!important}
+.profile-editor-intro h2{font-size:23px!important;letter-spacing:-.45px}
+.profile-element-editor .field{
+  min-height:46px;padding:12px 14px!important;
+  border-color:#426681!important;background:rgba(5,19,32,.8)!important;
+  box-shadow:inset 0 2px 7px rgba(0,0,0,.18);
+}
+.profile-element-editor .field:focus{
+  border-color:#83d5fa!important;
+  box-shadow:0 0 0 3px rgba(105,197,239,.13)!important;
+}
+.profile-picker-heading{
+  border-bottom-color:rgba(111,169,207,.24)!important;
+}
+.profile-picker-heading h3{font-size:14px!important}
+.profile-flag-option,.profile-element-option{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 4px 10px rgba(0,0,0,.12);
+}
+.profile-flag-option:hover,.profile-element-option:hover{
+  transform:translateY(-2px) scale(1.025);
+  filter:brightness(1.12);
+}
+.profile-flag-option.selected,.profile-element-option.selected{
+  box-shadow:0 0 0 2px rgba(133,216,255,.2),0 7px 17px rgba(0,0,0,.22)!important;
+}
+.profile-element-editor .profile-actions .btn{
+  box-shadow:0 7px 18px rgba(27,111,158,.2),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.profile-reset-button{transition:background .18s ease,border-color .18s ease,color .18s ease}
+.profile-reset-button:hover{background:rgba(128,169,199,.1);border-color:#7ca9c7!important;color:#e8f6ff!important}
+.profile-badges-panel{
+  border-color:rgba(112,163,207,.3)!important;
+  box-shadow:0 18px 42px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+.profile-badges-heading h2{font-size:20px!important;letter-spacing:-.45px}
+.profile-badge-item{
+  min-height:128px!important;
+  border-radius:15px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 8px 18px rgba(0,0,0,.16);
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,filter .2s ease!important;
+}
+.profile-badge-item:hover{
+  transform:translateY(-4px)!important;
+  filter:brightness(1.12);
+  box-shadow:0 13px 25px rgba(0,0,0,.24)!important;
+}
+.profile-badge-item.earned{
+  border-color:rgba(128,206,232,.72)!important;
+  background:linear-gradient(145deg,rgba(38,91,117,.97),rgba(18,48,70,.98))!important;
+}
+.profile-badge-item.earned .profile-badge-icon{
+  filter:drop-shadow(0 4px 9px rgba(107,209,255,.28))!important;
+  transform:translateY(-1px);
+}
+.profile-badge-item.locked{opacity:.68}
+.profile-badge-item strong{font-size:11px!important;letter-spacing:.1px}
+.profile-badge-status{font-size:8px!important;letter-spacing:.65px}
+@media(max-width:650px){
+  .content:not(.is-table-view) .profile-page-heading{padding-bottom:12px}
+  .profile-page-heading .page-title{font-size:29px}
+  .profile-element-card{min-height:125px!important;padding:17px!important}
+  .profile-element-symbol{box-shadow:inset 0 0 0 3px rgba(255,255,255,.07),0 7px 18px rgba(0,0,0,.24),0 0 18px rgba(72,177,226,.17)!important}
+  .profile-element-editor{padding:18px!important}
+  .profile-badges-panel{padding:17px!important}
+  .profile-badge-item{min-height:108px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .profile-pencil-button,.profile-flag-option,.profile-element-option,.profile-badge-item{transition:none!important}
+}
