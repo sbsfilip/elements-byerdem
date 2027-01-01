@@ -1009,3 +1009,69 @@ body.race-screen-open{overflow:hidden!important}
 @media(max-width:650px){
   .more-menu-toggle span{display:inline!important;font-size:14px!important;opacity:1!important}
 }
+
+
+/* FINAL WAITING ROOM FIX: preserve all 18x10 periodic-table coordinates on phones. */
+@media (max-width:650px) {
+  .race-room-screen { min-height:0!important; }
+  .race-room-main.waiting {
+    flex:1 1 0!important; min-height:0!important; display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important; grid-template-rows:minmax(0,1fr) auto!important;
+    gap:6px!important; padding:7px 7px 5px!important; overflow:hidden!important;
+  }
+  .race-waiting-grid-wrap {
+    min-width:0!important; min-height:0!important; width:100%!important;
+    display:flex!important; flex-direction:column!important; overflow:hidden!important;
+  }
+  .race-room-main.waiting .race-periodic-grid {
+    width:100%!important; height:clamp(150px,31dvh,245px)!important;
+    min-height:0!important; max-height:none!important; flex:0 0 auto!important;
+    display:grid!important; grid-template-columns:repeat(18,minmax(0,1fr))!important;
+    grid-template-rows:repeat(10,minmax(0,1fr))!important; grid-auto-flow:row!important;
+    gap:1px!important; align-content:stretch!important; overflow:hidden!important;
+    padding:0!important; margin:0!important;
+  }
+  .race-room-main.waiting .race-periodic-slot,
+  .race-room-main.waiting .race-periodic-slot.empty,
+  .race-room-main.waiting .race-periodic-slot.occupied {
+    display:flex!important; min-width:0!important; min-height:0!important;
+    width:auto!important; height:auto!important; padding:0!important;
+    border-radius:2px!important; overflow:hidden!important;
+  }
+  .race-room-main.waiting .race-periodic-slot.occupied {justify-content:center!important;gap:0!important}
+  .race-room-main.waiting .race-tile-avatar {font-size:clamp(7px,2.4vw,13px)!important;line-height:1!important}
+  .race-room-main.waiting .race-tile-name {
+    display:block!important;width:100%!important;max-width:100%!important;padding:0!important;
+    font-size:clamp(3px,.95vw,6px)!important;line-height:1!important;text-align:center!important;
+    overflow:hidden!important;text-overflow:clip!important;
+  }
+  .race-room-main.waiting .race-side-panel {max-height:88px!important;min-height:0!important;overflow:auto!important;padding:6px 8px!important}
+  .race-room-main.waiting .race-side-panel ul {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:2px 8px!important;margin:3px 0!important;font-size:8px!important}
+  .race-room-main.waiting .race-side-panel .eyebrow {font-size:8px!important;margin:0 0 2px!important}
+  .race-room-main.waiting .race-side-players {display:none!important}
+  .race-room-main.waiting .race-start-button {min-height:30px!important;padding:5px 8px!important}
+  .race-waiting-chat {
+    flex:0 0 142px!important;height:142px!important;min-height:142px!important;max-height:142px!important;
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:18px minmax(0,1fr) 36px!important;gap:5px!important;
+    overflow:hidden!important;padding:6px 9px!important;
+  }
+  .race-waiting-chat .race-chat-heading {min-height:0!important;margin:0!important}
+  .race-waiting-chat .race-chat-messages {
+    height:100%!important;min-height:0!important;max-height:100%!important;
+    overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;
+    padding:5px 8px!important;gap:5px!important;
+  }
+  .race-waiting-chat .race-chat-message {min-width:0!important;max-width:100%!important;gap:6px!important}
+  .race-waiting-chat .race-chat-message>div {min-width:0!important;flex:1 1 auto!important}
+  .race-waiting-chat .race-chat-message p {
+    margin:2px 0 0!important;font-size:10px!important;line-height:1.25!important;
+    overflow-wrap:anywhere!important;word-break:break-word!important;
+  }
+  .race-waiting-chat .race-chat-form {min-height:0!important;margin:0!important;display:flex!important;flex-direction:row!important;gap:6px!important}
+}
+@media(max-width:380px) {
+  .race-room-main.waiting .race-periodic-grid {height:clamp(140px,29dvh,205px)!important}
+  .race-room-main.waiting .race-tile-name {display:none!important}
+  .race-waiting-chat {flex-basis:138px!important;height:138px!important;min-height:138px!important;max-height:138px!important}
+}
