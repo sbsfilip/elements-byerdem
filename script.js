@@ -1150,7 +1150,7 @@ function closeRaceScreen_2027(){
 function renderRaceLobby(){
   stopRacePolling();activeRaceCode="";raceAdminSecret_2027="";
   const node=ensureRaceScreen_2027();
-  node.innerHTML='<section class="race-screen-shell"><header class="race-screen-header"><button class="race-back-button" id="raceExit">←</button><span>ELEMENTS <small>/ YARIŞLAR</small></span></header>' +
+  node.innerHTML='<section class="race-screen-shell"><header class="race-screen-header"><button class="race-back-button" id="raceExit"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span>ELEMENTS <small>/ YARIŞLAR</small></span></header>' +
   '<div class="race-screen-center"><div class="eyebrow">LIVE CLASSROOM COMPETITION</div><h1>Yarışma Odası</h1><p>Yeni bir yarışma oluştur veya oda kodunla katıl.</p>' +
   '<div class="race-choice-grid"><button class="race-choice-card" id="createRace"><span>＋</span><strong>Yeni yarışma oluştur</strong><small>Yönetici olarak yeni bir oda aç.</small></button>' +
   '<button class="race-choice-card" id="showJoinRace"><span>⌁</span><strong>Kod ile odaya katıl</strong><small>Altı haneli oda kodunu gir.</small></button></div>' +
@@ -1163,7 +1163,7 @@ function renderRaceLobby(){
 }
 function renderRaceJoinScreen_2027(){
   const node=ensureRaceScreen_2027();
-  node.innerHTML='<section class="race-screen-shell"><header class="race-screen-header"><button class="race-back-button" id="raceBackLobby">←</button><span>ODAYA KATIL</span></header>' +
+  node.innerHTML='<section class="race-screen-shell"><header class="race-screen-header"><button class="race-back-button" id="raceBackLobby"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span>ODAYA KATIL</span></header>' +
   '<div class="race-screen-center race-code-entry"><div class="eyebrow">JOIN A ROOM</div><h1>Oda kodunu gir</h1><p>Yöneticinin paylaştığı 6 haneli kodu yaz.</p>' +
   '<input id="raceCodeInput" class="race-code-input" inputmode="numeric" maxlength="6" placeholder="000000">' +
   '<button class="btn race-primary-button" id="joinRace">Odaya katıl</button><div id="raceJoinError" class="race-error"></div></div></section>';
@@ -1186,7 +1186,7 @@ async function createRaceRoom(){
 }
 function renderRaceCodeScreen_2027(room){
   const node=ensureRaceScreen_2027();
-  node.innerHTML='<section class="race-screen-shell"><header class="race-screen-header"><button class="race-back-button" id="raceCodeBack">←</button><span>YENİ YARIŞMA OLUŞTURULDU</span></header>' +
+  node.innerHTML='<section class="race-screen-shell"><header class="race-screen-header"><button class="race-back-button" id="raceCodeBack"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span>YENİ YARIŞMA OLUŞTURULDU</span></header>' +
   '<div class="race-screen-center"><div class="eyebrow">ODA KODUN</div><div class="race-created-code">'+room.code+'</div><p>Bu kodu katılımcılarla paylaş.</p>' +
   '<button class="btn race-primary-button" id="copyRaceCode">Kodu kopyala</button><button class="race-continue-button" id="enterRaceRoom">Bekleme odasına geç →</button></div></section>';
   $("#raceCodeBack").onclick=renderRaceLobby;
@@ -1265,7 +1265,7 @@ function renderRaceRoom(room){
   const chatMarkup=room.status==="waiting"?'<section class="race-chat race-waiting-chat"><div class="race-chat-heading"><h3>CANLI SOHBET</h3><span>'+chat.length+' mesaj</span></div><div class="race-chat-messages" id="raceChatMessages">'+
     (chat.length?chat.map(m=>'<div class="race-chat-message"><span class="race-chat-avatar">'+escapeHTML(m.avatar||"👸")+'</span><div><strong>'+escapeHTML(m.name)+'</strong><p>'+escapeHTML(m.message)+'</p></div></div>').join(""):'<p class="muted small">Henüz mesaj yok. İlk mesajı sen gönder!</p>')+
     '</div><form id="raceChatForm" class="race-chat-form"><input id="raceChatInput" class="field" maxlength="240" placeholder="Mesajını yaz..."><button class="btn" type="submit">Gönder</button></form></section>':"";
-  node.innerHTML='<section class="race-screen-shell race-room-screen"><header class="race-screen-header"><button class="race-back-button" id="leaveRaceScreen">×</button><span>ODA <strong>'+room.code+'</strong></span><span class="race-status '+room.status+'">'+statusText+'</span></header><main class="race-room-main '+room.status+'">'+stage+'</main>'+chatMarkup+'</section>';
+  node.innerHTML='<section class="race-screen-shell race-room-screen"><header class="race-screen-header"><button class="race-back-button" id="leaveRaceScreen"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span>ODA <strong>'+room.code+'</strong></span><span class="race-status '+room.status+'">'+statusText+'</span></header><main class="race-room-main '+room.status+'">'+stage+'</main>'+chatMarkup+'</section>';
   $("#leaveRaceScreen").onclick=leaveRaceScreen_2027;
   if(room.status==="waiting"){
     node.querySelectorAll("[data-profile-player-id]").forEach(tile=>{
