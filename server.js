@@ -260,7 +260,7 @@ const ROOM_QUESTION_SECONDS = 10;
 const POINTS_PER_CORRECT_ANSWER = 4;
 const MAX_ROOM_PLAYERS = 118;
 
-const AVATARS = ['🧑‍🚀', '🤖', '👾', '🦊', '🧙'];
+const AVATARS = ['👸', '🧑🏿', '🧔🏻', '👑', '🐈'];
 
 const PLAYER_COLORS = [
   '#7657E8',
@@ -812,9 +812,9 @@ app.post('/api/race/rooms/:code/chat', (req, res) => {
     });
   }
 
-  if (room.status === 'finished') {
+  if (room.status !== 'waiting') {
     return res.status(409).json({
-      error: 'Yarışma tamamlandığı için sohbet kapatıldı.'
+      error: 'Canlı sohbet yalnızca bekleme odasında kullanılabilir.'
     });
   }
 
