@@ -1075,3 +1075,72 @@ body.race-screen-open{overflow:hidden!important}
   .race-room-main.waiting .race-tile-name {display:none!important}
   .race-waiting-chat {flex-basis:138px!important;height:138px!important;min-height:138px!important;max-height:138px!important}
 }
+
+
+/* Waiting-room controls sit directly below the table without their own scroll. */
+@media(max-width:650px) {
+  .race-room-main.waiting {
+    grid-template-rows:minmax(0,1fr) auto!important;
+    overflow:hidden!important;
+  }
+  .race-room-main.waiting .race-side-panel {
+    max-height:none!important;
+    height:auto!important;
+    min-height:0!important;
+    overflow:hidden!important;
+    align-self:start!important;
+    padding:6px 9px!important;
+    margin:0!important;
+  }
+  .race-room-main.waiting .race-side-panel ul {
+    display:flex!important;
+    flex-wrap:wrap!important;
+    align-items:center!important;
+    gap:3px 12px!important;
+    padding-left:14px!important;
+    margin:3px 0 5px!important;
+    font-size:8px!important;
+    line-height:1.2!important;
+  }
+  .race-room-main.waiting .race-side-panel li {margin:0!important}
+  .race-room-main.waiting .race-side-panel .race-side-players {display:none!important}
+  .race-room-main.waiting .race-side-panel .race-start-button {
+    display:block!important;
+    width:100%!important;
+    min-height:34px!important;
+    margin:4px 0 0!important;
+    padding:6px 9px!important;
+  }
+  .race-room-main.waiting .race-side-panel .waiting-note {
+    margin:4px 0 0!important;
+    padding:5px 8px!important;
+    font-size:9px!important;
+  }
+
+  /* Give the chat history more height so at least three messages are visible. */
+  .race-waiting-chat {
+    flex:0 0 184px!important;
+    height:184px!important;
+    min-height:184px!important;
+    max-height:184px!important;
+    grid-template-rows:18px minmax(0,1fr) 36px!important;
+    padding:7px 9px!important;
+  }
+  .race-waiting-chat .race-chat-messages {
+    min-height:0!important;
+    height:100%!important;
+    max-height:100%!important;
+    overflow-y:auto!important;
+    padding:6px 8px!important;
+    gap:5px!important;
+  }
+  .race-waiting-chat .race-chat-message {padding:1px 0!important}
+}
+@media(max-width:380px) {
+  .race-waiting-chat {
+    flex-basis:180px!important;
+    height:180px!important;
+    min-height:180px!important;
+    max-height:180px!important;
+  }
+}
