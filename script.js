@@ -310,51 +310,134 @@ function findReaction(reactants){
  return reactionRules.find(rule=>rule.reactants.slice().sort().join("|")===key)||null;
 }
 const experimentMissions=[
-{id:"titration",title:"Asit–Baz Titrasyonu",icon:"⚗️",description:"Bir baz çözeltisini indikatör ve büret kullanarak asitle titre et.",steps:["Beheri çalışma alanına yerleştir.","Behere baz çözeltisi ekle.","İndikatör ekle.","Bürete asit çözeltisi doldur.","Asidi damla damla ekleyip renk değişimini gözlemle."],tools:[["beaker","🥛","Beher al"],["base","🧪","Baz çözeltisi"],["indicator","💧","İndikatör"],["burette","⚗️","Büret al"],["acid","🧴","Asit çözeltisi"],["drop","＋","Asit damlat"]]},
-{id:"diffusion",title:"Gaz Difüzyonu",icon:"💨",description:"İki zararsız izleyici gazın kapalı bir kapta yayılıp karışmasını gözlemle.",steps:["Gözlem kabını yerleştir.","Sol tarafa A gazı kaynağını koy.","Sağ tarafa B gazı kaynağını koy.","İki gazın kapaklarını aç.","Difüzyonu başlat ve karışımı gözlemle."],tools:[["chamber","▣","Gözlem kabı"],["gasA","🔵","A gazı kaynağı"],["gasB","🟣","B gazı kaynağı"],["open","↗","Kapakları aç"],["diffuse","〰","Difüzyonu başlat"]]}
+{id:"titration",title:"Asit–Baz Titrasyonu",icon:"⚗️",description:"İndikatör ve büret kullanarak asit–baz titrasyonunu gerçekleştir.",steps:["Beheri çalışma tezgâhına yerleştir.","Behere baz çözeltisi ekle.","İndikatör ekle.","Büreti asit çözeltisiyle doldur.","Asidi kontrollü biçimde damlat ve renk değişimini gözlemle."],tools:[["beaker","Beher"],["base","Baz çözeltisi"],["indicator","İndikatör"],["burette","Büret"],["acid","Asit çözeltisi"],["drop","Asit damlat"]]},
+{id:"diffusion",title:"Gaz Difüzyonu",icon:"💨",description:"İki izleyici gazın kapalı bir kapta yayılıp karışmasını gözlemle.",steps:["Gözlem kabını tezgâha yerleştir.","A gazı kaynağını sol bölmeye koy.","B gazı kaynağını sağ bölmeye koy.","Gaz kaynaklarının kapaklarını aç.","Difüzyonu başlat ve gazların karışmasını gözlemle."],tools:[["chamber","Gözlem kabı"],["gasA","A gazı kaynağı"],["gasB","B gazı kaynağı"],["open","Kapakları aç"],["diffuse","Difüzyonu başlat"]]}
 ];
-let activeExperimentTimer=null,activeExperimentState=null;
+let activeExperimentTimer=null,activeExperimentState=null,labPollTimer=null,labThreeRenderer=null,labThreeScene=null,labThreeCamera=null,labThreeCleanup=null;
 function renderExperiment(){
  const cards=experimentMissions.map(m=>'<article class="experiment-mission-card"><div class="mission-card-top"><span>'+(m.id==="titration"?"ASİT – BAZ":"GAZLAR")+'</span><span>⏱ 05:00</span></div><div class="mission-card-icon">'+m.icon+'</div><div class="eyebrow">BAŞLANGIÇ SEVİYESİ</div><h3>'+m.title+'</h3><p>'+m.description+'</p><button class="btn mission-start" data-mission="'+m.id+'">Bu Deneyi Yap →</button></article>').join("");
- content.innerHTML='<div class="table-heading"><div><div class="eyebrow">ELEMENTS / 02</div><h1 class="page-title">Experiment Missions</h1><p class="page-description">Deney görevini seç, laboratuvarı kur ve beş dakika içinde tamamla. Başarılarına göre puan ve rozet kazan.</p></div><span class="ai-status"><i></i> MISSION MODE</span></div><section class="experiment-mission-intro"><div><div class="eyebrow">LABORATUVAR GÖREVLERİ</div><h2>Bugünkü deneyini seç</h2><p>Yönergeleri takip et, gerekli malzemeleri dolaptan al ve işlemleri doğru sırayla tamamla.</p></div><div class="experiment-reward-summary">🏅 <span>Başarıların rozetlere dönüşür</span></div></section><div class="experiment-mission-grid">'+cards+'</div><section class="experiment-achievements"><div class="eyebrow">YOUR LAB RECORD</div><h2>Kazanılan rozetler</h2><div class="experiment-badge-list" id="experimentBadgeList"></div></section><div id="experimentSimulationHost"></div>';
- content.querySelectorAll("[data-mission]").forEach(b=>b.onclick=()=>openExperimentMission(b.dataset.mission));renderExperimentBadges();
+ content.innerHTML='<div class="experiment-mission-grid">'+cards+'</div><div id="experimentSimulationHost"></div>';
+ content.querySelectorAll("[data-mission]").forEach(b=>b.onclick=()=>chooseExperimentMode(b.dataset.mission));
 }
-function renderExperimentBadges(){
- const host=$("#experimentBadgeList");if(!host)return;const earned=JSON.parse(localStorage.getItem("elementsExperimentBadges")||"[]");
- host.innerHTML=experimentMissions.map(m=>'<div class="experiment-badge '+(earned.includes(m.id)?"earned":"locked")+'"><span>'+m.icon+'</span><div><strong>'+(m.id==="titration"?"Titrasyon Ustası":"Difüzyon Kaşifi")+'</strong><small>'+(earned.includes(m.id)?"Kazanıldı":"Henüz kazanılmadı")+'</small></div><b>'+(earned.includes(m.id)?"✓":"🔒")+'</b></div>').join("");
+function chooseExperimentMode(id){
+ const m=experimentMissions.find(x=>x.id===id);if(!m)return;
+ const host=$("#experimentSimulationHost");
+ host.innerHTML='<div class="experiment-simulation-backdrop"><section class="experiment-mode-dialog"><button class="experiment-close" id="closeModeChoice">×</button><div class="eyebrow">LABORATUVAR MODU</div><div class="mission-card-icon">'+m.icon+'</div><h2>'+m.title+'</h2><p>Bu deneyi nasıl yapmak istersin?</p><div class="experiment-mode-options"><button class="experiment-mode-card" id="soloLab"><span>🧑‍🔬</span><strong>Kendin Yap</strong><small>Kendi karakterinle laboratuvara gir.</small></button><button class="experiment-mode-card" id="groupLab"><span>👩‍🔬👨‍🔬</span><strong>Beraber Yap</strong><small>Arkadaşlarını davet edip aynı laboratuvarda deney yap.</small></button></div><div id="experimentInviteFriends"></div></section></div>';
+ $("#closeModeChoice").onclick=()=>host.innerHTML="";
+ $("#soloLab").onclick=()=>startLabRoom(id,false);
+ $("#groupLab").onclick=async()=>{try{await refreshLabFriends();const d=await labRequest("/api/lab/friends/"+encodeURIComponent(activeRacePlayerId));const box=$("#experimentInviteFriends");box.innerHTML='<div class="lab-invite-picker"><h3>Arkadaşlarını davet et</h3>'+(d.friends.length?d.friends.map(f=>'<label><input type="checkbox" value="'+f.id+'" '+(!f.online?"disabled":"")+'><span>'+escapeHTML(f.name)+'</span><small>'+(f.online?"Çevrimiçi":"Çevrimdışı")+'</small></label>').join(""):'<p>Henüz arkadaşın yok. Profil bölümünden arkadaş ekleyebilirsin.</p>')+'<button class="btn" id="createGroupLab">Odayı Oluştur ve Davet Et</button></div>';$("#createGroupLab")?.addEventListener("click",()=>startLabRoom(id,true,[...box.querySelectorAll("input:checked")].map(x=>x.value)));}catch(e){alert(e.message);}};
 }
-function openExperimentMission(id){
- const mission=experimentMissions.find(m=>m.id===id);if(!mission)return;clearInterval(activeExperimentTimer);activeExperimentState={mission,step:0,seconds:300,started:false,finished:false};
+async function startLabRoom(id,group,friendIds=[]){
+ try{
+  const d=await labRequest("/api/lab/rooms",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,missionId:id})});
+  if(group){for(const friendId of friendIds)await labRequest("/api/lab/rooms/"+d.room.code+"/invite",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,friendId})});}
+  openExperimentRoom(d.room,false);
+ }catch(e){alert(e.message);}
+}
+function openExperimentRoom(room,joined){
+ const mission=experimentMissions.find(m=>m.id===room.missionId);if(!mission)return;
+ clearInterval(activeExperimentTimer);clearInterval(labPollTimer);
+ activeExperimentState={mission,step:room.step||0,seconds:300,started:true,finished:false,roomCode:room.code,group:room.participants.length>1||joined,lastApplied:0};
  const host=$("#experimentSimulationHost");if(!host)return;
  const notes=mission.steps.map(x=>"<li>"+x+"</li>").join("");
- const tools=mission.tools.map(t=>'<button class="experiment-tool" data-tool="'+t[0]+'" disabled><span>'+t[1]+'</span><small>'+t[2]+'</small></button>').join("");
+ const tools=mission.tools.map(t=>'<button class="experiment-tool" data-tool="'+t[0]+'"><span>⚗️</span><small>'+t[1]+'</small></button>').join("");
  const steps=mission.steps.map((x,i)=>'<div class="experiment-step '+(i===0?"current":"")+'" data-step="'+i+'"><span>'+(i+1)+'</span>'+x+'</div>').join("");
- host.innerHTML='<div class="experiment-simulation-backdrop"><section class="experiment-simulation-window" role="dialog" aria-modal="true"><header class="experiment-simulation-header"><div><span class="eyebrow">ELEMENTS VIRTUAL LAB</span><h2>'+mission.title+'</h2></div><button class="experiment-close" id="closeExperiment">×</button></header><div class="experiment-simulation-body"><aside class="experiment-note" id="experimentNote"><div class="experiment-note-icon">📋</div><div class="eyebrow">DENEY NOTU / GÖREV TALİMATI</div><h3>'+mission.title+'</h3><p>'+mission.description+'</p><strong>Yapman gerekenler</strong><ol>'+notes+'</ol><div class="experiment-note-warning">Bu alan eğitim amaçlı sanal bir simülasyondur; gerçek kimyasal veya laboratuvar işlemi içermez.</div><button class="btn" id="beginExperiment">Deneye Başla · 5:00</button></aside><div class="experiment-workbench"><div class="experiment-workbench-top"><span>ÇALIŞMA MASASI</span><span class="experiment-clock" id="experimentClock">05:00</span></div><div class="experiment-scene"><div class="experiment-scene-grid"></div><div class="experiment-apparatus" id="experimentApparatus"><div class="apparatus-empty">Malzemelerini dolaptan seçerek masaya yerleştir.</div></div><div class="experiment-scene-caption" id="experimentSceneCaption">Laboratuvar hazır</div></div><div class="experiment-lower-panels"><section class="experiment-inventory"><div class="eyebrow">MALZEME DOLABI</div><div class="experiment-tool-grid">'+tools+'</div></section><section class="experiment-progress"><div class="eyebrow">GÖREV ADIMLARI</div><div id="experimentStepList">'+steps+'</div><div class="experiment-action-feedback" id="experimentFeedback">Önce görev notunu oku.</div></section></div></div></div><div class="experiment-result-layer" id="experimentResult" hidden></div></section></div>';
- $("#closeExperiment").onclick=closeExperimentMission;$("#beginExperiment").onclick=beginExperimentMission;
+ host.innerHTML='<div class="experiment-simulation-backdrop"><section class="experiment-simulation-window experiment-game-window" role="dialog" aria-modal="true"><header class="experiment-simulation-header"><div><span class="eyebrow">ELEMENTS · VIRTUAL CHEMISTRY LAB</span><h2>'+mission.title+'</h2></div><div class="lab-game-header-right"><span id="labRoomCode">ODA '+room.code+'</span><span class="experiment-clock" id="experimentClock">05:00</span><button class="experiment-close" id="closeExperiment">×</button></div></header><div class="experiment-game-layout"><div class="experiment-game-viewport"><div id="lab3dLoading" class="lab3d-loading">3D laboratuvar hazırlanıyor…</div><div id="lab3dCanvas" class="lab3d-canvas"></div><div class="lab3d-crosshair">＋</div><div class="lab3d-hud"><span>W A S D · YÜRÜ</span><span>FARE · ETRAFINA BAK</span><span>E · ETKİLEŞİM</span></div><div class="lab3d-objective" id="lab3dObjective">Görev: '+mission.steps[0]+'</div><button class="lab3d-enter" id="lab3dEnter">LABORATUVARA GİR / FAREYİ KİLİTLE</button></div><aside class="experiment-game-sidebar"><section class="experiment-note-game"><div class="eyebrow">DENEY NOTU</div><h3>'+mission.title+'</h3><p>'+mission.description+'</p><ol>'+notes+'</ol></section><section class="experiment-inventory"><div class="eyebrow">MALZEME DOLABI</div><div class="experiment-tool-grid">'+tools+'</div></section><section class="experiment-progress"><div class="eyebrow">GÖREV ADIMLARI</div><div id="experimentStepList">'+steps+'</div><div class="experiment-action-feedback" id="experimentFeedback">İlk adım için gerekli malzemeyi seç.</div><div class="lab-players" id="labPlayers"></div></section></aside></div><div class="experiment-result-layer" id="experimentResult" hidden></div></section></div>';
+ $("#closeExperiment").onclick=closeExperimentMission;
+ document.querySelectorAll(".experiment-tool").forEach(b=>b.onclick=()=>useExperimentTool(b.dataset.tool));
+ ensureThreeLab(mission).catch(e=>{const l=$("#lab3dLoading");if(l)l.textContent="3D laboratuvar yüklenemedi. Sayfayı yenileyip tekrar dene.";});
+ activeExperimentTimer=setInterval(()=>{if(!activeExperimentState)return;const s=activeExperimentState;s.seconds=Math.max(0,s.seconds-1);const c=$("#experimentClock");if(c)c.textContent=String(Math.floor(s.seconds/60)).padStart(2,"0")+":"+String(s.seconds%60).padStart(2,"0");if(s.seconds<=0)finishExperimentMission(false);},1000);
+ labPollTimer=setInterval(syncLabRoom,1600);syncLabRoom();
 }
-function closeExperimentMission(){clearInterval(activeExperimentTimer);activeExperimentTimer=null;activeExperimentState=null;const h=$("#experimentSimulationHost");if(h)h.innerHTML="";}
-function beginExperimentMission(){
- const s=activeExperimentState;if(!s||s.started)return;s.started=true;$("#experimentNote").classList.add("dismissed");
- document.querySelectorAll(".experiment-tool").forEach(b=>{b.disabled=false;b.onclick=()=>useExperimentTool(b.dataset.tool);});$("#experimentFeedback").textContent="İlk malzemeyi seç.";
- activeExperimentTimer=setInterval(()=>{if(!activeExperimentState)return;s.seconds--;$("#experimentClock").textContent=String(Math.floor(s.seconds/60)).padStart(2,"0")+":"+String(s.seconds%60).padStart(2,"0");if(s.seconds<=0)finishExperimentMission(false);},1000);
+function closeExperimentMission(){clearInterval(activeExperimentTimer);clearInterval(labPollTimer);activeExperimentTimer=null;labPollTimer=null;if(labThreeCleanup)labThreeCleanup();labThreeCleanup=null;labThreeRenderer=null;labThreeScene=null;activeExperimentState=null;const h=$("#experimentSimulationHost");if(h)h.innerHTML="";}
+function ensureThreeLab(mission){
+ return new Promise((resolve,reject)=>{
+  const boot=()=>{try{buildThreeLab(mission);resolve();}catch(e){reject(e);}};
+  if(window.THREE){boot();return;}
+  const existing=document.querySelector('script[data-three-lab]');
+  if(existing){existing.addEventListener("load",boot,{once:true});existing.addEventListener("error",reject,{once:true});return;}
+  const script=document.createElement("script");script.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";script.dataset.threeLab="1";script.onload=boot;script.onerror=reject;document.head.appendChild(script);
+ });
 }
-function useExperimentTool(tool){
- const s=activeExperimentState;if(!s||!s.started||s.finished)return;
- const expected=s.mission.id==="titration"?["beaker","base","indicator","burette","acid","drop"]:["chamber","gasA","gasB","open","diffuse"];
- if(tool!==expected[s.step]){$("#experimentFeedback").textContent="Bu adım için doğru malzeme değil. Not ekranındaki sırayı takip et." ;$("#experimentFeedback").classList.add("mistake");return;}
- $("#experimentFeedback").classList.remove("mistake");
- const messages={beaker:"Beher masaya yerleştirildi.",base:"Baz çözeltisi behere eklendi.",indicator:"İndikatör eklendi.",burette:"Büret düzeneğe yerleştirildi.",acid:"Büret asitle dolduruldu.",drop:"Asit damlatıldı; dönüm noktasındaki renk değişimi gözlemlendi.",chamber:"Gözlem kabı yerleştirildi.",gasA:"A gazı kaynağı yerleştirildi.",gasB:"B gazı kaynağı yerleştirildi.",open:"Gaz kaynaklarının kapakları açıldı.",diffuse:"Gazlar yayıldı ve zamanla karıştı."};
- $("#experimentFeedback").textContent=messages[tool];$("#experimentSceneCaption").textContent=messages[tool];
- const item=document.createElement("div");item.className="apparatus-item";item.textContent=messages[tool];$("#experimentApparatus").appendChild(item);
- const done=document.querySelector('[data-step="'+s.step+'"]');done.classList.remove("current");done.classList.add("done");s.step++;const next=document.querySelector('[data-step="'+s.step+'"]');if(next)next.classList.add("current");if(s.step===expected.length)finishExperimentMission(true);
+function buildThreeLab(mission){
+ const THREE=window.THREE,container=$("#lab3dCanvas");if(!container)throw new Error("3D alan bulunamadı");
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x9eb7c4);scene.fog=new THREE.Fog(0x9eb7c4,18,42);
+ const camera=new THREE.PerspectiveCamera(72,container.clientWidth/container.clientHeight,.1,100);camera.position.set(0,1.7,7);
+ const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(container.clientWidth,container.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;container.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xe5f4ff,0x40515a,1.4));const light=new THREE.DirectionalLight(0xfff1d8,2.2);light.position.set(-5,10,7);light.castShadow=true;scene.add(light);
+ const mat=(color,rough=.75,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+ const floor= new THREE.Mesh(new THREE.PlaneGeometry(24,24),mat(0x68777a));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+ const grid=new THREE.GridHelper(24,24,0x9eafb0,0x829394);grid.position.y=.012;scene.add(grid);
+ function box(x,y,z,w,h,d,color){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
+ // Laboratory room
+ box(0,5.2,-8,24,10,.35,0xe1e6e3);box(-12,5.2,0,.35,10,16,0xd5dfdf);box(12,5.2,0,.35,10,16,0xd5dfdf);box(0,10.3,0,24,.25,16,0xe8ece8);
+ for(let x=-9;x<=9;x+=6){box(x,4.4,-7.78,3.7,3.4,.08,0x8ab4c5);box(x,4.4,-7.7,3.82,.08,.12,0xffffff);}
+ // benches, drawers, shelves and sinks
+ for(const z of [-4,1]){
+  box(-3.6,.95,z,5.5,.18,1.7,0x344a52);box(-3.6,.47,z-.55,.16,.9,.16,0x9aa8a6);box(-3.6,.47,z+.55,.16,.9,.16,0x9aa8a6);box(-3.6,.4,z,5.2,.12,1.55,0x9aa8a6);
+  box(3.8,.95,z,5.2,.18,1.7,0x344a52);box(3.8,.47,z-.55,.16,.9,.16,0x9aa8a6);box(3.8,.47,z+.55,.16,.9,.16,0x9aa8a6);
+ }
+ for(let y=1.5;y<4.4;y+=1.2){box(10,y,-3,1.5,.08,5,0x52666b);for(let z=-4.8;z<-.5;z+=.85){const jar=new THREE.Mesh(new THREE.CylinderGeometry(.18,.2,.55,16),mat(0x8cb8c2,.2));jar.position.set(9.7,y+.3,z);scene.add(jar);}}
+ // Lab apparatus placed on central bench
+ const glass=new THREE.MeshPhysicalMaterial({color:0xa8e4ee,transparent:true,opacity:.35,roughness:.08,metalness:0,side:THREE.DoubleSide});
+ const beaker=new THREE.Mesh(new THREE.CylinderGeometry(.42,.34,.9,32,1,true),glass);beaker.position.set(-2.4,1.55,-2);scene.add(beaker);
+ const flask=new THREE.Mesh(new THREE.SphereGeometry(.43,24,16),glass);flask.scale.y=1.1;flask.position.set(-.9,1.45,-2);scene.add(flask);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.55,20),glass);neck.position.set(-.9,2,-2);scene.add(neck);
+ const burette=box(.5,2.05,-2,.12,1.7,.12,0x9ed5e3);const buretteTap=box(.5,1.2,-2,.4,.08,.08,0xd2b26e);
+ const bottle=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.65,20),mat(0x5b9aab,.25));bottle.position.set(2,1.45,-2);scene.add(bottle);
+ const chamber=box(3.8,1.55,-2,1.4,1.1,1.2,0x9ec6d0);
+ const gasDots=[];
+ for(let n=0;n<35;n++){const dot=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),mat(n%2?0x3f8ee8:0xc45ed5));dot.position.set(3.35+Math.random()*.9,1.2+Math.random()*.7,-2.45+Math.random()*.9);scene.add(dot);gasDots.push(dot);}
+ // Door, safety shower and wall clock
+ box(-8,1.6,7.8,2.2,3.2,.2,0x49616b);box(-8,1.6,7.65,1.8,2.9,.08,0x9cb6b6);
+ box(8,2.1,7.5,.6,4,.5,0x6c9a91);const clock=new THREE.Mesh(new THREE.CircleGeometry(.55,32),mat(0xf5f1df));clock.position.set(0,5.4,-7.78);scene.add(clock);
+ const targetObjects=[beaker,flask,neck,burette,buretteTap,bottle,chamber];
+ const raycaster=new THREE.Raycaster();const keys={};let yaw=0,pitch=0,locked=false,frame=0;
+ const onKey=e=>{keys[e.code]=true;if(["KeyW","KeyA","KeyS","KeyD","Space"].includes(e.code))e.preventDefault();if(e.code==="KeyE")useNextLabStep();};
+ const offKey=e=>{keys[e.code]=false;};
+ const onMouse=e=>{if(!locked)return;yaw-=e.movementX*.0022;pitch-=e.movementY*.0022;pitch=Math.max(-1.25,Math.min(1.25,pitch));};
+ const onLock=()=>{locked=document.pointerLockElement===renderer.domElement;const b=$("#lab3dEnter");if(b)b.style.display=locked?"none":"block";};
+ const onClick=()=>{renderer.domElement.requestPointerLock?.();};
+ renderer.domElement.addEventListener("click",onClick);document.addEventListener("pointerlockchange",onLock);document.addEventListener("mousemove",onMouse);document.addEventListener("keydown",onKey);document.addEventListener("keyup",offKey);
+ $("#lab3dEnter").onclick=()=>renderer.domElement.requestPointerLock?.();
+ function useNextLabStep(){const s=activeExperimentState;if(!s||s.finished)return;const mission=s.mission,expected=mission.id==="titration"?["beaker","base","indicator","burette","acid","drop"]:["chamber","gasA","gasB","open","diffuse"];if(s.step<expected.length)useExperimentTool(expected[s.step]);}
+ function animate(){if(!activeExperimentState||!renderer.domElement.isConnected)return;frame=requestAnimationFrame(animate);camera.rotation.order="YXZ";camera.rotation.y=yaw;camera.rotation.x=pitch;const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const speed=.085;if(keys.KeyW)camera.position.addScaledVector(forward,speed);if(keys.KeyS)camera.position.addScaledVector(forward,-speed);if(keys.KeyA)camera.position.addScaledVector(right,-speed);if(keys.KeyD)camera.position.addScaledVector(right,speed);camera.position.x=Math.max(-10,Math.min(10,camera.position.x));camera.position.z=Math.max(-6.5,Math.min(7,camera.position.z));camera.position.y=1.7;gasDots.forEach((d,i)=>{if(activeExperimentState?.mission.id==="diffusion"&&activeExperimentState.step>=4){d.position.x=3.2+Math.sin(frame*.025+i)*.7;d.position.y=1.25+Math.cos(frame*.031+i*2)*.35;d.position.z=-2+Math.sin(frame*.02+i*3)*.55;}});renderer.render(scene,camera);}
+ animate();
+ const resize=()=>{if(!container.isConnected)return;camera.aspect=container.clientWidth/container.clientHeight;camera.updateProjectionMatrix();renderer.setSize(container.clientWidth,container.clientHeight);};
+ window.addEventListener("resize",resize);
+ labThreeRenderer=renderer;labThreeScene=scene;labThreeCamera=camera;
+ const loading=$("#lab3dLoading");if(loading)loading.remove();
+ const dispose=()=>{cancelAnimationFrame(frame);document.exitPointerLock?.();renderer.domElement.removeEventListener("click",onClick);document.removeEventListener("pointerlockchange",onLock);document.removeEventListener("mousemove",onMouse);document.removeEventListener("keydown",onKey);document.removeEventListener("keyup",offKey);window.removeEventListener("resize",resize);renderer.dispose();scene.traverse(o=>{o.geometry?.dispose?.();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});};
+ labThreeCleanup=dispose;
+}
+async function useExperimentTool(tool){
+ const s=activeExperimentState;if(!s||s.finished)return;
+ try{
+  const d=await labRequest("/api/lab/rooms/"+s.roomCode+"/action",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,action:tool})});
+  applyLabRoom(d.room,d.remaining);
+ }catch(e){const f=$("#experimentFeedback");if(f){f.textContent=e.message;f.classList.add("mistake");}}
+}
+function applyLabRoom(room,remaining){
+ const s=activeExperimentState;if(!s||!room)return;s.seconds=remaining??s.seconds;
+ const steps=$("#experimentStepList");if(steps){steps.querySelectorAll(".experiment-step").forEach((el,i)=>{el.classList.toggle("done",i<room.step);el.classList.toggle("current",i===room.step);});}
+ s.step=room.step;
+ const objective=$("#lab3dObjective");if(objective)objective.textContent=room.step<s.mission.steps.length?"Görev: "+s.mission.steps[room.step]:"Deney tamamlandı!";
+ const players=$("#labPlayers");if(players)players.innerHTML="<strong>Laboratuvardakiler:</strong> "+room.participants.map(p=>escapeHTML(p.name)).join(", ");
+ const feedback=$("#experimentFeedback");if(feedback&&room.actions.length){const last=room.actions[room.actions.length-1];feedback.textContent=(room.participants.find(p=>p.id===last.by)?.name||"Bir oyuncu")+" işlemi tamamladı.";}
+ if(room.step===s.mission.steps.length&&!s.finished)finishExperimentMission(true);
+}
+async function syncLabRoom(){
+ const s=activeExperimentState;if(!s||!s.roomCode||s.finished)return;
+ try{const d=await labRequest("/api/lab/rooms/"+s.roomCode);applyLabRoom(d.room,d.remaining);const c=$("#experimentClock");if(c)c.textContent=String(Math.floor(d.remaining/60)).padStart(2,"0")+":"+String(d.remaining%60).padStart(2,"0");if(d.remaining<=0&&!s.finished)finishExperimentMission(false);}catch(e){}
 }
 function finishExperimentMission(success){
- const s=activeExperimentState;if(!s||s.finished)return;s.finished=true;clearInterval(activeExperimentTimer);activeExperimentTimer=null;const total=s.mission.steps.length,score=success?Math.max(70,Math.round(70+30*s.seconds/300)):Math.round(40*s.step/total);
+ const s=activeExperimentState;if(!s||s.finished)return;s.finished=true;clearInterval(activeExperimentTimer);clearInterval(labPollTimer);activeExperimentTimer=null;labPollTimer=null;
+ const score=success?Math.max(70,Math.round(70+30*s.seconds/300)):Math.round(40*s.step/s.mission.steps.length);
  if(success){const earned=JSON.parse(localStorage.getItem("elementsExperimentBadges")||"[]");if(!earned.includes(s.mission.id)){earned.push(s.mission.id);localStorage.setItem("elementsExperimentBadges",JSON.stringify(earned));}}
- document.querySelectorAll(".experiment-tool").forEach(b=>b.disabled=true);const result=$("#experimentResult");result.hidden=false;
- result.innerHTML='<div class="experiment-result-card"><div class="experiment-result-icon">'+(success?"🏆":"⏱️")+'</div><div class="eyebrow">'+(success?"GÖREV TAMAMLANDI":"SÜRE DOLDU")+'</div><h2>'+(success?"Harika iş çıkardın!":"Bu kez olmadı.")+'</h2><p>'+(success?"Deneyi doğru sırayla tamamladın.":s.step+" / "+total+" adımı tamamladın.")+'</p><div class="experiment-score">'+score+'<small> / 100 PUAN</small></div>'+(success?'<div class="experiment-earned-badge">🏅 '+(s.mission.id==="titration"?"Titrasyon Ustası":"Difüzyon Kaşifi")+' rozeti kazandın!</div>':"")+'<button class="btn" id="retryExperiment">Tekrar Dene</button><button class="btn secondary" id="finishExperiment">Görev listesine dön</button></div>';
- $("#retryExperiment").onclick=()=>openExperimentMission(s.mission.id);$("#finishExperiment").onclick=closeExperimentMission;if(success)renderExperimentBadges();
+ const result=$("#experimentResult");result.hidden=false;result.innerHTML='<div class="experiment-result-card"><div class="experiment-result-icon">'+(success?"🏆":"⏱️")+'</div><div class="eyebrow">'+(success?"DENEY TAMAMLANDI":"SÜRE DOLDU")+'</div><h2>'+(success?"Harika iş çıkardın!":"Bu kez olmadı.")+'</h2><p>'+(success?"Deneyi doğru sırayla tamamladın.":"Tamamlanan adım: "+s.step+"/"+s.mission.steps.length)+'</p><div class="experiment-score">'+score+'<small> / 100 PUAN</small></div>'+(success?'<div class="experiment-earned-badge">🏅 '+(s.mission.id==="titration"?"Titrasyon Ustası":"Difüzyon Kaşifi")+' rozeti profilinde açıldı.</div>':"")+'<button class="btn" id="retryExperiment">Tekrar Dene</button><button class="btn secondary" id="finishExperiment">Deney listesine dön</button></div>';
+ $("#retryExperiment").onclick=()=>chooseExperimentMode(s.mission.id);$("#finishExperiment").onclick=closeExperimentMission;
 }
+
 
 function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 function updateFormulaPreview(){const input=$("#compoundInput"),preview=$("#formulaPreview");if(!input||!preview)return;const raw=input.value.trim();if(!raw){preview.textContent="Formula preview";return;}try{parseFormula(raw);preview.innerHTML=raw.replace(/([A-Z][a-z]?)(\d+)/g,"$1<sub>$2</sub>").replace(/\)(\d+)/g,")<sub>$1</sub>");}catch(e){preview.textContent="Check formula syntax · "+e.message;}}
@@ -398,11 +481,37 @@ const posterQuestions=[
  {q:"What is one important use of neodymium?",a:["Permanent magnets","Table salt","Glass of water","Paper production"],c:0,why:"Neodymium is used in powerful permanent magnets."},
  {q:"What is an important environmental concern in rare-earth extraction?",a:["Mining waste and pollution","No energy use","No land disturbance","It creates oxygen"],c:0,why:"Mining and processing can create waste and pollution if not managed well."}
 ];
+function labRequest(path,options={}){
+ return fetch(API_BASE+path,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}}).then(async r=>{const d=await r.json().catch(()=>({error:"Sunucu yanıt vermedi."}));if(!r.ok)throw new Error(d.error||"İşlem tamamlanamadı.");return d;});
+}
+async function registerLabProfile(){
+ const name=getProfileName();if(!name)return null;
+ return labRequest("/api/lab/profile",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,name})});
+}
 function renderProfile(){
  const current=getProfileName();
- content.innerHTML=pageHeader("profile")+`<section class="panel profile-panel"><div class="eyebrow">CLASSROOM IDENTITY</div><h2>How should we call you?</h2><p class="muted small">This name will appear in the live race room and leaderboard.</p><label class="profile-label" for="profileNameInput">Display name</label><input id="profileNameInput" class="field" maxlength="24" placeholder="Enter your name" value="${escapeHTML(current)}"><div class="profile-actions"><button class="btn" id="saveProfile">Save profile</button><span id="profileSaved" class="muted small">${current?`Current name: ${escapeHTML(current)}`:"No name saved yet."}</span></div></section>`;
- $("#saveProfile").onclick=()=>{const name=$("#profileNameInput").value.trim();if(!name){alert("Please enter your name.");return;}localStorage.setItem("elementsProfileName",name);$("#profileSaved").textContent=`Saved as: ${name}`;};
+ const badges=[{id:"titration",name:"Titrasyon Ustası",icon:"⚗️"},{id:"diffusion",name:"Difüzyon Kaşifi",icon:"💨"}];
+ const earned=JSON.parse(localStorage.getItem("elementsExperimentBadges")||"[]");
+ content.innerHTML=pageHeader("profile")+'<section class="panel profile-panel"><div class="eyebrow">CLASSROOM IDENTITY</div><h2>How should we call you?</h2><p class="muted small">This name will appear in the live race room and laboratory.</p><label class="profile-label" for="profileNameInput">Display name</label><input id="profileNameInput" class="field" maxlength="24" placeholder="Enter your name" value="'+escapeHTML(current)+'"><div class="profile-actions"><button class="btn" id="saveProfile">Save profile</button><span id="profileSaved" class="muted small">'+(current?"Current name: "+escapeHTML(current):"No name saved yet.")+'</span></div></section><section class="panel lab-profile-panel"><div class="eyebrow">LABORATORY ACHIEVEMENTS</div><h2>Deney Rozetlerim</h2><p class="muted small">Tamamladığın deneylerden kazandığın rozetler burada görünür.</p><div class="profile-lab-badges">'+badges.map(b=>'<div class="profile-lab-badge '+(earned.includes(b.id)?"unlocked":"")+'"><span>'+b.icon+'</span><div><strong>'+b.name+'</strong><small>'+(earned.includes(b.id)?"Kazanıldı":"Kilitli")+'</small></div><b>'+(earned.includes(b.id)?"✓":"🔒")+'</b></div>').join("")+'</div></section><section class="panel lab-friends-panel"><div class="eyebrow">LAB PARTNERS</div><h2>Arkadaşlarım</h2><p class="muted small">Arkadaşının altı haneli laboratuvar kodunu ekle. Sonra deney odana davet edebilirsin.</p><div class="lab-friend-code"><span>Senin arkadaş kodun</span><strong id="myLabFriendCode">Yükleniyor…</strong><button class="btn secondary" id="copyLabFriendCode">Kodu Kopyala</button></div><div class="lab-add-friend"><input id="labFriendCodeInput" class="field" inputmode="numeric" maxlength="6" placeholder="Arkadaş kodu (6 hane)"><button class="btn" id="addLabFriend">Arkadaş Ekle</button></div><div id="labFriendMessage" class="muted small"></div><div id="labFriendList" class="lab-friend-list">Arkadaşlar yükleniyor…</div><div id="labPendingInvites" class="lab-pending-invites"></div></section>';
+ $("#saveProfile").onclick=async()=>{const name=$("#profileNameInput").value.trim();if(!name){alert("Please enter your name.");return;}localStorage.setItem("elementsProfileName",name);$("#profileSaved").textContent="Saved as: "+name;await refreshLabFriends();};
+ $("#addLabFriend").onclick=async()=>{const code=$("#labFriendCodeInput").value.replace(/\D/g,"").slice(0,6);try{await registerLabProfile();const d=await labRequest("/api/lab/friends",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,friendCode:code})});$("#labFriendMessage").textContent=d.friend.name+" arkadaş listene eklendi.";$("#labFriendCodeInput").value="";refreshLabFriends();}catch(e){$("#labFriendMessage").textContent=e.message;}};
+ $("#copyLabFriendCode").onclick=()=>{const code=$("#myLabFriendCode").textContent;if(code&&code!=="Yükleniyor…")navigator.clipboard?.writeText(code);};
+ if(current)refreshLabFriends();else{$("#labFriendList").textContent="Önce profil adını kaydet.";}
 }
+async function refreshLabFriends(){
+ try{
+  const me=await registerLabProfile();if(!me)return;
+  const data=await labRequest("/api/lab/friends/"+encodeURIComponent(activeRacePlayerId));
+  const code=$("#myLabFriendCode");if(code)code.textContent=data.code;
+  const list=$("#labFriendList");if(list)list.innerHTML=data.friends.length?data.friends.map(f=>'<div class="lab-friend-row"><div><strong>'+escapeHTML(f.name)+'</strong><small>'+(f.online?"● Çevrimiçi":"○ Çevrimdışı")+'</small></div><span class="lab-friend-code-mini">'+f.code+'</span></div>').join(""):'<p class="muted small">Henüz arkadaş eklemedin.</p>';
+  const pending=$("#labPendingInvites");if(pending)pending.innerHTML=data.invites.length?'<h3>Deney davetleri</h3>'+data.invites.map(i=>'<div class="lab-invite-row"><span>'+escapeHTML(i.host)+' seni '+(i.missionId==="titration"?"Asit–Baz Titrasyonu":"Gaz Difüzyonu")+' deneyine çağırıyor.</span><button class="btn" data-accept-lab="'+i.code+'">Daveti Kabul Et</button></div>').join(""):"";
+  pending?.querySelectorAll("[data-accept-lab]").forEach(b=>b.onclick=()=>acceptLabInvite(b.dataset.acceptLab));
+ }catch(e){const m=$("#labFriendMessage");if(m)m.textContent=e.message;}
+}
+async function acceptLabInvite(code){
+ try{const d=await labRequest("/api/lab/invites/"+code+"/accept",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId})});openExperimentRoom(d.room,true);}catch(e){alert(e.message);}
+}
+
 function renderQuizHome(isPoster){
  const key=isPoster?"poster-quiz":"quiz";
  content.innerHTML=pageHeader(key)+`<div class="quiz-hub-grid">
