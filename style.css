@@ -3000,3 +3000,17 @@ body.race-screen-open{overflow:hidden!important}
 .experiment-game-window .experiment-step.current>span{border-color:#6de0c5;background:linear-gradient(145deg,#258f85,#216d91);box-shadow:0 0 12px #51d5bd55}
 .experiment-game-window .experiment-step.done>span{background:#246b50;color:#c6ffe0}
 .experiment-game-window .experiment-clock{box-shadow:0 0 14px #45d69a20}
+
+
+/* Interactive science adventure controls */
+.lab-game-controls-hint{position:absolute;z-index:5;left:14px;bottom:14px;display:flex;flex-wrap:wrap;gap:7px;max-width:calc(100% - 28px);pointer-events:none}
+.lab-game-controls-hint span{display:flex;align-items:center;gap:5px;padding:6px 8px;border:1px solid #b5e8e533;border-radius:7px;background:#071b2bd9;color:#d5e8ef;font-size:9px;font-weight:800;backdrop-filter:blur(8px)}
+.lab-game-controls-hint kbd{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 4px;border:1px solid #75c9bd77;border-radius:4px;background:#1d5360;color:#fff;font:900 9px inherit}
+.lab-game-objective{position:absolute;z-index:5;top:14px;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 30px));padding:10px 14px;border:1px solid #68d7c477;border-radius:9px;background:linear-gradient(100deg,#0c2639ef,#164b52ef);color:#e7fffa;text-align:center;font-size:10px;font-weight:950;letter-spacing:.7px;box-shadow:0 8px 28px #06152255;pointer-events:none}
+.experiment-tool{position:relative;transition:transform .18s,border-color .18s,background .18s}
+.experiment-tool:hover{transform:translateY(-2px);border-color:#68d8c5!important;background:#1d5961!important}
+.experiment-tool:after{content:"E";position:absolute;top:4px;right:5px;color:#9debdc;font-size:8px;font-weight:950;opacity:.65}
+.lab-mobile-held{gap:7px;align-items:center}
+.lab-mobile-held .lab-mobile-use{border:1px solid #62d6c0;border-radius:8px;background:#1d8a79;color:white;padding:9px 12px;font-weight:900}
+.lab-mobile-held .lab-mobile-drop{border:1px solid #ffffff35;border-radius:8px;background:#263b4b;color:#dcecf1;padding:9px 12px;font-weight:800}
+@media(max-width:900px){.lab-game-controls-hint{left:9px;bottom:9px;gap:4px}.lab-game-controls-hint span{font-size:7px;padding:4px 5px}.lab-game-controls-hint kbd{min-width:16px;height:16px;font-size:7px}.lab-game-objective{top:9px;font-size:8px;padding:8px 10px}.lab-mobile-held .lab-mobile-use,.lab-mobile-held .lab-mobile-drop{padding:8px 10px;font-size:10px}}
