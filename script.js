@@ -533,7 +533,7 @@ function applyLabRoom(room,remaining){
  const feedback=$("#experimentFeedback");if(feedback&&room.actions.length){const last=room.actions[room.actions.length-1];feedback.textContent=(room.participants.find(p=>p.id===last.by)?.name||"Bir oyuncu")+" işlemi tamamladı.";}
  if(room.step===s.mission.steps.length&&!s.finished)finishExperimentMission(true);
 }
-async async function syncLabRoom(){
+async function syncLabRoom(){
  const st=activeExperimentState;if(!st||!st.roomCode||st.finished)return;
  try{
   const d=await labRequest("/api/lab/rooms/"+encodeURIComponent(st.roomCode));const room=d.room;
