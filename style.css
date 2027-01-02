@@ -2645,6 +2645,14 @@ body.race-screen-open{overflow:hidden!important}
 .lab-waiting-friends-layer{position:fixed;inset:0;z-index:11060;display:grid;place-items:center;padding:18px;background:rgba(3,10,18,.78)}
 .lab-waiting-friends-card{width:min(440px,100%);max-height:min(620px,85vh);overflow:auto;padding:22px;border:1px solid #35586c;border-radius:16px;background:#0d2030;color:#eaf5fc;box-shadow:0 20px 65px #0009}
 .lab-waiting-friends-card h3{margin:0 0 7px}.lab-waiting-friends-card p{margin:0 0 16px;color:#a9c2d4;font-size:12px;line-height:1.5}
+.lab-waiting-friends-card{position:relative}
+.lab-waiting-friends-card .race-invite-picker-close{position:absolute;top:10px;right:10px;z-index:2;display:grid;place-items:center;width:34px;height:34px;border:1px solid #52798b;border-radius:9px;background:#18384b;color:#fff;font-size:24px;line-height:1;cursor:pointer}
+@media(max-width:900px) and (orientation:portrait){
+ .lab-waiting-friends-layer{inset:auto!important;left:100vw!important;top:0!important;width:100dvh!important;height:100vw!important;padding:12px!important;transform:rotate(90deg);transform-origin:top left;overflow:hidden!important}
+ .lab-waiting-friends-card{width:min(560px,94%)!important;max-height:92%!important;min-height:0!important;padding:18px!important;overflow:auto!important}
+ .lab-waiting-friends-card h3{padding-right:42px}
+}
+
 .lab-home-invite-toast{border-color:#3e7182}
 .lab-start-experiment:disabled{opacity:.6;cursor:wait}
 @media(max-width:850px){.lab-waiting-layout{grid-template-columns:1fr;grid-template-rows:minmax(260px,55vh) minmax(0,1fr)}.lab-waiting-sidebar{display:grid;grid-template-columns:1fr 1fr;align-content:start;overflow:auto;border-left:0;border-top:1px solid #29465c;padding:10px}.lab-waiting-sidebar>.eyebrow,.lab-waiting-sidebar h3,.lab-waiting-sidebar p,.lab-waiting-participants,.lab-waiting-sidebar>small{grid-column:1/-1}.lab-waiting-spacer{display:none}.lab-start-experiment,.lab-open-friends{align-self:end}}
