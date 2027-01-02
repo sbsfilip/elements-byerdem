@@ -3014,3 +3014,13 @@ body.race-screen-open{overflow:hidden!important}
 .lab-mobile-held .lab-mobile-use{border:1px solid #62d6c0;border-radius:8px;background:#1d8a79;color:white;padding:9px 12px;font-weight:900}
 .lab-mobile-held .lab-mobile-drop{border:1px solid #ffffff35;border-radius:8px;background:#263b4b;color:#dcecf1;padding:9px 12px;font-weight:800}
 @media(max-width:900px){.lab-game-controls-hint{left:9px;bottom:9px;gap:4px}.lab-game-controls-hint span{font-size:7px;padding:4px 5px}.lab-game-controls-hint kbd{min-width:16px;height:16px;font-size:7px}.lab-game-objective{top:9px;font-size:8px;padding:8px 10px}.lab-mobile-held .lab-mobile-use,.lab-mobile-held .lab-mobile-drop{padding:8px 10px;font-size:10px}}
+
+
+/* Gameplay usability pass */
+.lab-interaction-prompt,.lab-held-prompt{position:absolute;z-index:12;left:50%;bottom:68px;transform:translateX(-50%);padding:10px 15px;border:1px solid #73ddc5aa;border-radius:10px;background:linear-gradient(100deg,#082334ed,#15505bed);color:#effffb;font-size:11px;font-weight:950;letter-spacing:.5px;box-shadow:0 8px 24px #06152288;pointer-events:none;white-space:nowrap}
+.lab-held-prompt{bottom:24px;border-color:#9fc9ef88;background:#102b46ed;color:#e7f2ff}
+.lab-interaction-prompt[hidden],.lab-held-prompt[hidden]{display:none!important}
+.lab-game-objective{max-width:min(620px,calc(100% - 24px));line-height:1.45}
+.experiment-game-window .experiment-game-viewport{isolation:isolate}
+.experiment-game-window .experiment-game-viewport canvas{display:block;outline:0}
+@media(max-width:900px){.lab-interaction-prompt,.lab-held-prompt{bottom:142px;max-width:calc(100% - 24px);white-space:normal;text-align:center;font-size:10px}.lab-held-prompt{bottom:105px}}
