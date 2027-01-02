@@ -794,7 +794,7 @@ async function useExperimentTool(tool,consumedItem=null){
  try{
   const d=await labRequest("/api/lab/rooms/"+encodeURIComponent(s.roomCode)+"/action",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,action:tool})});
   applyLabRoom(d.room,d.remaining);
-  if(consumedItem&&heldMobileItem===consumedItem){consumedItem.objects.forEach(o=>o.visible=false);consumedItem.collected=true;clearHeldDisplay();heldMobileItem=null;mobileControls?.setHeld(null);}
+  if(consumedItem&&heldMobileItem===consumedItem){consumedItem.objects.forEach(o=>o.visible=false);if(labThreeScene?.userData?.labProps){const props=labThreeScene.userData.labProps;if(tool==="beaker")props.beaker.visible=true;if(tool==="burette"){props.burette.visible=true;props.buretteTap.visible=true;}if(tool==="chamber")props.chamber.visible=true;}consumedItem.collected=true;clearHeldDisplay();heldMobileItem=null;mobileControls?.setHeld(null);}
  }catch(e){const f=$("#experimentFeedback");if(f){f.textContent=e.message;f.classList.add("mistake");}}
  finally{if(activeExperimentState===s)s.actionInFlight=false;}
 }
