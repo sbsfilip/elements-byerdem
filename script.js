@@ -1219,7 +1219,7 @@ function renderProfile(editMode = false) {
   ];
   const profileCard = '<section class="panel profile-element-card '+(editMode?'is-editing':'')+'" id="profileFlagCard"><div class="profile-flag-backdrop" id="profileFlagBackdrop">'+selectedFlag+'</div><div class="profile-element-identity"><div class="profile-element-symbol" id="profileDefaultSymbol">'+escapeHTML(selected)+'</div><div class="profile-element-user"><span class="profile-card-kicker">ELEMENTS MEMBER</span><strong>'+escapeHTML(current||"Kullanıcı adı belirlenmedi")+'</strong><small id="profileDefaultElement">'+escapeHTML(elements.find(e=>e.symbol===selected)?.name||"Elementini keşfet")+'</small></div></div><div class="profile-card-side"><span class="profile-card-status">'+(editMode?'CANLI ÖNİZLEME':'PROFİLİN')+'</span><button type="button" class="profile-pencil-button" id="editProfile" aria-label="Profili düzenle" title="Profili düzenle">✎</button></div></section>';
   const editor = editMode ? '<section class="panel profile-editor profile-element-editor"><div class="profile-editor-intro"><span class="profile-editor-step">01 / PERSONALIZE</span><h2>Profilini düzenle</h2><p>Seçimlerin yukarıdaki profil kartına anında yansır. Kaydetmediğin değişiklikler korunmaz.</p></div><label class="profile-label" for="profileNameInput">Kullanıcı adı</label><input id="profileNameInput" class="field" maxlength="24" placeholder="Kullanıcı adını yaz" value="'+escapeHTML(current)+'"><div class="profile-picker-heading"><h3>Profil flaman</h3><span>12 SEÇENEK</span></div><div class="profile-flag-picker">'+flags.map(flag=>'<button type="button" class="profile-flag-option '+(flag===selectedFlag?'selected':'')+'" data-flag="'+flag+'" aria-label="'+flag+' flamasını seç">'+flag+'</button>').join('')+'</div><div class="profile-picker-heading"><h3>Profil elementin</h3><span>118 ELEMENT</span></div><div class="profile-element-picker">'+RACE_AVATARS.map(item=>'<button type="button" class="profile-element-option '+(item.value===selectedElement?'selected':'')+'" data-element="'+item.value+'" title="'+escapeHTML(item.label)+'"><small>'+item.number+'</small><strong>'+item.value+'</strong></button>').join('')+'</div><div class="profile-actions"><button class="btn" id="saveProfile">DEĞİŞİKLİKLERİ KAYDET</button><button class="profile-reset-button" id="cancelProfileEdit">İPTAL ET</button></div></section>' : '';
-  content.innerHTML = profileHeader + profileCard + editor + '<section class="panel profile-badges-panel"><div class="profile-badges-heading"><h2>Rozet Koleksiyonu</h2><span>'+badgeItems.filter(item=>item.earned).length+' / '+badgeItems.length+' KAZANILDI</span></div><div class="profile-badges-grid">'+badgeItems.map((item,i)=>'<button type="button" class="profile-badge-item '+(item.earned?'earned':'locked')+'" data-badge-index="'+i+'"><span class="profile-badge-icon">'+item.icon+'</span><strong>'+item.name+'</strong><small class="profile-badge-status">'+(item.earned?'✓ KAZANILDI':'🔒 KİLİTLİ')+'</small></button>').join('')+'</div></section>';
+  content.innerHTML = profileHeader + profileCard + editor + '<section class="panel profile-badges-panel"><div class="profile-badges-heading"><h2>Rozet Koleksiyonu</h2><span>'+badgeItems.filter(item=>item.earned).length+' / '+badgeItems.length+' KAZANILDI</span></div><div class="profile-badges-grid">'+badgeItems.map((item,i)=>'<button type="button" class="profile-badge-item '+(item.earned?'earned':'locked')+'" data-badge-index="'+i+'"><span class="profile-badge-icon">'+item.icon+'</span><strong>'+item.name+'</strong><small class="profile-badge-status">'+(item.earned?'✓ KAZANILDI':'🔒 KİLİTLİ')+'</small></button>').join('')+'</div></section>' + '<section class="panel lab-friends-panel"><div class="eyebrow">ARKADAŞLAR</div><h2>Arkadaşlarım</h2><p class="muted small">Arkadaşının 6 haneli arkadaş kodunu girerek onu listene ekleyebilirsin.</p><div class="lab-friend-code"><span>Senin arkadaş kodun</span><strong id="myLabFriendCode">Yükleniyor…</strong><button type="button" class="btn secondary" id="copyLabFriendCode">Kodu Kopyala</button></div><div class="lab-add-friend"><input id="labFriendCodeInput" class="field" inputmode="numeric" maxlength="6" placeholder="Arkadaş kodu (6 hane)"><button type="button" class="btn" id="addLabFriend">Arkadaş Ekle</button></div><div id="labFriendMessage" class="muted small"></div><div id="labFriendList" class="lab-friend-list">Arkadaşlar yükleniyor…</div><div id="labPendingInvites" class="lab-pending-invites"></div></section>';
   $("#editProfile").onclick=()=>renderProfile(true);
   document.querySelectorAll(".profile-badge-item").forEach(button=>button.onclick=()=>{
     const item=badgeItems[Number(button.dataset.badgeIndex)];
@@ -1232,6 +1232,26 @@ function renderProfile(editMode = false) {
     layer.querySelector(".profile-badge-modal-close").onclick=close;
     layer.onclick=event=>{if(event.target===layer)close();};
     document.addEventListener("keydown",onKey);
+  });
+  const friendList=$("#labFriendList");
+  if(getProfileName()) refreshLabFriends();
+  else if(friendList) friendList.textContent="Önce kullanıcı adını kaydet.";
+  $("#addLabFriend")?.addEventListener("click",async()=>{
+    const code=($("#labFriendCodeInput")?.value||"").replace(/\\D/g,"").slice(0,6);
+    const message=$("#labFriendMessage");
+    if(code.length!==6){if(message)message.textContent="Lütfen 6 haneli arkadaş kodunu gir.";return;}
+    try{
+      await registerLabProfile();
+      const result=await labRequest("/api/lab/friends",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,friendCode:code})});
+      if(message)message.textContent=result.friend.name+" arkadaş listene eklendi.";
+      $("#labFriendCodeInput").value="";
+      await refreshLabFriends();
+    }catch(error){if(message)message.textContent=error.message;}
+  });
+  $("#labFriendCodeInput")?.addEventListener("input",event=>{event.target.value=event.target.value.replace(/\\D/g,"").slice(0,6);});
+  $("#copyLabFriendCode")?.addEventListener("click",()=>{
+    const code=$("#myLabFriendCode")?.textContent||"";
+    if(code&&code!=="Yükleniyor…")GenUI.copy(code);
   });
   if (!editMode) return;
   const nameInput=$("#profileNameInput");
