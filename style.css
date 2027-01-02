@@ -2773,3 +2773,20 @@ body.race-screen-open{overflow:hidden!important}
  .experiment-game-backdrop .lab-mobile-joystick{width:108px;height:108px}
  .experiment-game-backdrop .lab-mobile-joystick-ring{width:96px;height:96px}
 }
+/* Mobile-only lab interaction: contextual pickup and one carried material. */
+@media (max-width:900px), (pointer:coarse){
+ .experiment-game-backdrop .lab-player-inventory{display:none!important}
+ .experiment-game-backdrop .lab-mobile-controls{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none;padding:0 14px 14px;z-index:30}
+ .experiment-game-backdrop .lab-mobile-look-pad{position:absolute;left:50%;right:0;top:0;bottom:0;width:auto;z-index:0;pointer-events:auto;touch-action:none}
+ .experiment-game-backdrop .lab-mobile-joystick{position:relative;z-index:2;width:116px;height:116px;margin:0 0 2px;pointer-events:auto;touch-action:none}
+ .experiment-game-backdrop .lab-mobile-joystick-ring{width:104px;height:104px}
+ .experiment-game-backdrop .lab-mobile-joystick-knob{width:42px;height:42px}
+ .experiment-game-backdrop .lab-mobile-interact{position:absolute;right:20px;bottom:86px;z-index:4;width:58px;height:58px;border:1px solid rgba(255,255,255,.55);border-radius:50%;background:linear-gradient(145deg,#36a77f,#16765c);color:#fff;font-size:27px;box-shadow:0 5px 18px #0005;pointer-events:auto;touch-action:none}
+ .experiment-game-backdrop .lab-mobile-interact[hidden]{display:none!important}
+ .experiment-game-backdrop .lab-mobile-held{position:absolute;right:18px;bottom:18px;z-index:5;display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #ffffff38;border-radius:14px;background:rgba(17,35,44,.9);color:#fff;box-shadow:0 5px 18px #0004;pointer-events:auto}
+ .experiment-game-backdrop .lab-mobile-held[hidden]{display:none!important}
+ .experiment-game-backdrop .lab-mobile-held-icon{font-size:24px}
+ .experiment-game-backdrop .lab-mobile-held-name{font-size:12px;font-weight:700;white-space:nowrap}
+ .experiment-game-backdrop .lab-mobile-drop{border:0;border-radius:9px;padding:7px 9px;background:#ffffff20;color:#fff;font-size:11px;font-weight:700}
+}
+@media(max-width:900px) and (orientation:portrait){.experiment-game-backdrop .lab-mobile-joystick{width:108px;height:108px}.experiment-game-backdrop .lab-mobile-joystick-ring{width:96px;height:96px}}
