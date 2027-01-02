@@ -2593,8 +2593,34 @@ body.race-screen-open{overflow:hidden!important}
 .race-notification-accept,.race-notification-decline{width:29px;height:29px;font-size:17px}
 
 /* Friend list profile and remove actions */
-.race-participant-profile-details{flex-direction:column;align-items:flex-start;gap:10px}
-.race-profile-score{display:flex;flex-direction:column;gap:4px}
+.race-participant-profile-details{width:100%;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.race-profile-score{display:flex;flex-direction:column;align-items:center;gap:4px}
+.race-profile-add-friend{align-self:center}
+.race-home-invite-toast{position:fixed;z-index:11050;right:22px;bottom:22px;width:min(350px,calc(100vw - 28px));padding:15px;border:1px solid #3e7182;border-radius:16px;background:linear-gradient(145deg,#102c3d,#0b1d2b);color:#eefaff;box-shadow:0 18px 55px rgba(0,0,0,.48);animation:raceInviteToastIn .24s ease-out}
+@keyframes raceInviteToastIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.race-home-invite-top{display:flex;align-items:center;gap:11px}
+.race-home-invite-symbol{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:12px;background:#193e50;color:#a7efd0;font-size:22px}
+.race-home-invite-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
+.race-home-invite-copy strong{font-size:13px;color:#fff}
+.race-home-invite-copy span,.race-home-invite-copy small{font-size:10px;color:#b5cad5}
+.race-invite-countdown{position:relative;display:grid;place-items:center;flex:0 0 42px;height:42px}
+.race-invite-countdown svg{position:absolute;inset:0;width:42px;height:42px;transform:rotate(-90deg);overflow:visible}
+.race-invite-countdown circle{fill:none;stroke-width:3}
+.race-invite-countdown-track{stroke:#294757}
+.race-invite-countdown-snake{stroke:#63e6a5;stroke-linecap:round;stroke-dasharray:100.53;stroke-dashoffset:0;transition:stroke-dashoffset .1s linear}
+.race-invite-countdown strong{font-size:13px;font-variant-numeric:tabular-nums;color:#fff}
+.race-home-invite-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.race-home-invite-actions button{display:grid;place-items:center;width:39px;height:34px;border:0;border-radius:8px;color:#fff;font-size:21px;font-weight:900;cursor:pointer}
+.race-home-invite-accept{background:#218e59}.race-home-invite-decline{background:#a63b48}
+.race-home-invite-actions button:disabled{opacity:.55;cursor:wait}
+.friend-profile-id{display:flex;align-items:center;justify-content:center;gap:9px;margin:12px 0;padding:9px 14px;border:1px solid #35586c;border-radius:9px;background:#102c3e;color:#d9edf8}
+.friend-profile-id span{font-size:10px;letter-spacing:1px;color:#9fb9c9}
+.friend-profile-id strong{font-size:14px;letter-spacing:2px;color:#a9edca}
+.friend-profile-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.friend-profile-badges .race-participant-badges-title{width:100%;text-align:center}
+.friend-profile-detail .race-participant-profile-avatar{position:relative}
+.friend-profile-detail .race-participant-profile-avatar span{font-size:22px}
+
 .lab-friend-row{gap:10px}
 .lab-friend-actions{display:flex;align-items:center;gap:7px}
 .lab-friend-actions button{display:grid;place-items:center;min-width:34px;height:32px;padding:0 9px;border-radius:7px;font-size:11px;font-weight:800;cursor:pointer}
