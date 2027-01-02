@@ -2564,3 +2564,8 @@ body.race-screen-open{overflow:hidden!important}
 .profile-friend-code-copy:hover{color:#fff}
 .friend-request-row>div{display:flex;gap:6px;flex-wrap:wrap}
 .friend-request-row .btn{padding:6px 10px;font-size:10px}
+/* Compact profile ID and copy control */
+.profile-friend-code-line{display:flex;align-items:center;gap:7px;margin-top:5px;color:#9de7c2;font-size:11px;letter-spacing:1px}
+.profile-friend-code-line>strong{font:inherit;font-weight:700;letter-spacing:2px}
+.profile-friend-code-copy{display:inline-flex;align-items:center;justify-content:center;width:25px;height:23px;margin:0 0 0 2px;padding:0;border:1px solid #496b80;border-radius:6px;background:#17364b;color:#d8edf8;font-size:14px;line-height:1;cursor:pointer}
+.profile-friend-code-copy:hover{border-color:#9de7c2;color:#9de7c2}
