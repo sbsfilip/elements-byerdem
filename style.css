@@ -2738,3 +2738,16 @@ body.race-screen-open{overflow:hidden!important}
  .experiment-game-backdrop .lab-mobile-joystick-knob{width:39px;height:39px}
  .experiment-game-backdrop .lab-mobile-interact{width:48px;height:48px}
 }
+
+/* Reliable mobile look zone: drag on the right side to rotate the camera. */
+.lab-mobile-controls{z-index:9;isolation:isolate}
+.lab-mobile-look-pad{position:absolute;z-index:0;top:0;right:0;bottom:0;width:62%;pointer-events:auto;touch-action:none;background:transparent}
+.lab-mobile-joystick{position:relative;z-index:2}
+.lab-mobile-interact{position:relative;z-index:3}
+.lab-mobile-joystick-ring{touch-action:none}
+@media(max-width:900px){
+ .lab-mobile-controls{inset:0;bottom:0;padding:0 12px 10px;align-items:flex-end}
+ .lab-mobile-look-pad{width:64%;bottom:0}
+ .lab-mobile-joystick{margin-bottom:4px}
+ .lab-mobile-interact{margin:0 2px 35px 0}
+}
