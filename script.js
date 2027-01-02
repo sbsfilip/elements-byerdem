@@ -520,7 +520,7 @@ async function refreshLabFriends(){
   const me=await registerLabProfile();if(!me)return;
   const data=await labRequest("/api/lab/friends/"+encodeURIComponent(activeRacePlayerId));
   const code=$("#myLabFriendCode");if(code)code.textContent=data.code;
-  const list=$("#labFriendList");if(list)list.innerHTML=data.friends.length?data.friends.map(f=>'<div class="lab-friend-row"><div><strong>'+escapeHTML(f.name)+'</strong><small>'+(f.online?"● Çevrimiçi":"○ Çevrimdışı")+'</small></div><span class="lab-friend-code-mini">'+f.code+'</span></div>').join(""):'<p class="muted small">Henüz arkadaş eklemedin.</p>';
+  const list=$("#labFriendList");if(list)list.innerHTML=data.friends.length?data.friends.map(f=>'<div class="lab-friend-row"><div><strong>'+escapeHTML(f.name)+'</strong><small>'+(f.online?"● Çevrimiçi":"○ Çevrimdışı")+'</small></div><span class="lab-friend-code-mini">'+f.code+'</span></div>').join(""):'<p class="muted small">Henüz bir arkadaşın yok.</p>';
   const pending=$("#labPendingInvites");if(pending)pending.innerHTML=data.invites.length?'<h3>Deney davetleri</h3>'+data.invites.map(i=>'<div class="lab-invite-row"><span>'+escapeHTML(i.host)+' seni '+(i.missionId==="titration"?"Asit–Baz Titrasyonu":"Gaz Difüzyonu")+' deneyine çağırıyor.</span><button class="btn" data-accept-lab="'+i.code+'">Daveti Kabul Et</button></div>').join(""):"";
   pending?.querySelectorAll("[data-accept-lab]").forEach(b=>b.onclick=()=>acceptLabInvite(b.dataset.acceptLab));
  }catch(e){const m=$("#labFriendMessage");if(m)m.textContent=e.message;}
