@@ -1374,7 +1374,7 @@ function showRaceParticipantProfile_2027(player,roomCode){
     '<div class="race-participant-profile-kicker">✦ ELEMENTS MEMBER</div>'+
     '<div class="race-participant-profile-avatar" style="--player-color:'+escapeHTML(player.color||"#7657E8")+'"><strong>'+escapeHTML(player.avatar||"H")+'</strong><span>'+escapeHTML(player.flag||"🇹🇷")+'</span></div>'+
     '<h2>'+escapeHTML(player.name||"İsimsiz kullanıcı")+'</h2>'+
-    '<div class="race-participant-profile-details"><div><span>YARIŞMA PUANI</span><strong>'+Number(player.score||0)+'</strong></div></div>'+
+    '<div class="race-participant-profile-details"><div><span>YARIŞMA PUANI</span><strong>'+Number(player.score||0)+'</strong></div><button type="button" class="race-profile-add-friend" id="raceProfileAddFriend">Arkadaş Ekle</button></div>'+
     '<div class="race-participant-badges"><span class="race-participant-badges-title">KAZANILAN ROZETLER</span>'+((player.badges||[]).length?(player.badges||[]).map(b=>'<span class="race-participant-badge" title="'+escapeHTML(b.name)+'"><strong>'+escapeHTML(b.icon)+'</strong><small>'+escapeHTML(b.name)+'</small></span>').join(""):'<p class="race-participant-no-badges">Henüz kazanılmış rozet yok.</p>')+'</div>'+
     '<div class="race-participant-profile-hint">Katılımcının profilinde herkese açık olan bilgiler.</div>'+
     '</section>';
@@ -1382,8 +1382,59 @@ function showRaceParticipantProfile_2027(player,roomCode){
   const close=()=>{layer.remove();document.removeEventListener("keydown",onKey);};
   const onKey=event=>{if(event.key==="Escape")close();};
   layer.querySelector(".race-participant-profile-close").onclick=close;
+  const addFriendButton=layer.querySelector("#raceProfileAddFriend");
+  if(String(player.id)===String(activeRacePlayerId)){addFriendButton.disabled=true;addFriendButton.textContent="Bu sensin";}
+  addFriendButton.addEventListener("click",async()=>{
+    addFriendButton.disabled=true;
+    try{
+      await registerLabProfile();
+      await labRequest("/api/lab/friends/by-id",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,friendId:player.id})});
+      addFriendButton.textContent="İstek gönderildi";
+    }catch(error){addFriendButton.disabled=false;addFriendButton.textContent=error.message;}
+  });
   layer.addEventListener("click",event=>{if(event.target===layer)close();});
   document.addEventListener("keydown",onKey);
+}
+function showRaceInvitePicker_2027(roomCode){
+  document.querySelector(".race-invite-picker-layer")?.remove();
+  const layer=document.createElement("div");
+  layer.className="race-invite-picker-layer";
+  layer.innerHTML='<section class="race-invite-picker-card" role="dialog" aria-modal="true"><button class="race-invite-picker-close" type="button" aria-label="Kapat">×</button><h3>Arkadaşlarını davet et</h3><p>Bekleme odasına katılmaları için bir arkadaş seç.</p><div id="raceInviteFriendRows">Arkadaşlar yükleniyor…</div></section>';
+  document.body.appendChild(layer);
+  const close=()=>layer.remove();
+  layer.querySelector(".race-invite-picker-close").onclick=close;
+  layer.addEventListener("click",event=>{if(event.target===layer)close();});
+  (async()=>{
+    try{
+      await registerLabProfile();
+      const data=await labRequest("/api/lab/friends/"+encodeURIComponent(activeRacePlayerId));
+      const rows=layer.querySelector("#raceInviteFriendRows");
+      rows.innerHTML=data.friends.length?data.friends.map(friend=>'<div class="race-invite-friend-row"><span><strong>'+escapeHTML(friend.name)+'</strong><small>'+(friend.online?"Çevrimiçi":"Çevrimdışı")+'</small></span><button type="button" class="race-invite-plus" data-invite-friend="'+escapeHTML(friend.id)+'" aria-label="Davet et">＋</button></div>').join(""):'<p>Henüz arkadaşın yok. Önce arkadaş ekleyebilirsin.</p>';
+      rows.querySelectorAll("[data-invite-friend]").forEach(button=>button.addEventListener("click",async()=>{
+        button.disabled=true;
+        try{await raceRequest("/api/race/rooms/"+encodeURIComponent(roomCode)+"/invite",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,friendId:button.dataset.inviteFriend})});button.textContent="✓";button.classList.add("sent");}
+        catch(error){button.disabled=false;alert(error.message);}
+      }));
+    }catch(error){const rows=layer.querySelector("#raceInviteFriendRows");if(rows)rows.textContent=error.message;}
+  })();
+}
+async function syncRaceInviteNotifications_2027(){
+  const box=$("#raceInviteNotifications");
+  if(!box)return;
+  try{
+    const data=await raceRequest("/api/race/notifications/"+encodeURIComponent(activeRacePlayerId));
+    box.innerHTML='<h3>BİLDİRİMLER '+(data.invites.length?'<span>'+data.invites.length+'</span>':'')+'</h3>'+(data.invites.length?data.invites.map(invite=>'<div class="race-invite-notification"><span><strong>'+escapeHTML(invite.fromName)+'</strong> seni '+escapeHTML(invite.roomCode)+' kodlu yarışma odasına davet ediyor.</span><div><button type="button" class="race-notification-accept" data-race-invite-accept="'+escapeHTML(invite.id)+'" aria-label="Kabul et">✓</button><button type="button" class="race-notification-decline" data-race-invite-decline="'+escapeHTML(invite.id)+'" aria-label="Reddet">×</button></div></div>').join(""):'<p>Yeni davetin yok.</p>');
+    box.querySelectorAll("[data-race-invite-accept]").forEach(button=>button.addEventListener("click",async()=>{
+      button.disabled=true;
+      try{const result=await raceRequest("/api/race/invites/"+encodeURIComponent(button.dataset.raceInviteAccept)+"/accept",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId})});activeRaceCode=result.room.code;renderRaceRoom(result.room);startRacePolling();}
+      catch(error){button.disabled=false;alert(error.message);}
+    }));
+    box.querySelectorAll("[data-race-invite-decline]").forEach(button=>button.addEventListener("click",async()=>{
+      button.disabled=true;
+      try{await raceRequest("/api/race/invites/"+encodeURIComponent(button.dataset.raceInviteDecline)+"/decline",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId})});await syncRaceInviteNotifications_2027();}
+      catch(error){button.disabled=false;alert(error.message);}
+    }));
+  }catch(error){box.innerHTML='<h3>BİLDİRİMLER</h3><p>'+escapeHTML(error.message)+'</p>';}
 }
 function renderRaceRoom(room){
   activeRaceQuestionIndex=room.questionIndex||0;
@@ -1401,13 +1452,13 @@ function renderRaceRoom(room){
   const tiles=new Map(players.map(p=>[Number(p.tileIndex),p]));
   const table=slots.map((slot,index)=>{
     const p=tiles.get(index),pos=positions[slot];
-    return '<div class="race-periodic-slot '+(p?"occupied":"empty")+'" style="grid-column:'+pos[0]+' !important;grid-row:'+pos[1]+' !important;'+(p?"--player-color:"+(p.color||"#7657E8"):"")+'"'+(p?' title="'+escapeHTML(p.name)+' · Profili görüntüle" role="button" tabindex="0" data-profile-player-id="'+escapeHTML(p.id)+'"':"")+'>'+
+    return '<div class="race-periodic-slot '+(p?"occupied":"empty")+'" style="grid-column:'+pos[0]+' !important;grid-row:'+pos[1]+' !important;'+(p?"--player-color:"+(p.color||"#7657E8"):"")+'"'+(p?' title="'+escapeHTML(p.name)+' · Profili görüntüle" role="button" tabindex="0" data-profile-player-id="'+escapeHTML(p.id)+'"':' title="Arkadaşlarını davet et" role="button" tabindex="0" data-empty-race-slot="'+index+'"')+'>'+
       (p?'<span class="race-tile-avatar">'+escapeHTML(p.avatar||"H")+'</span><span class="race-tile-name">'+escapeHTML(p.name)+'</span>':"")+'</div>';
   }).join("");
   let stage="";
   if(room.status==="waiting"){
     stage='<div class="race-waiting-grid-wrap"><div class="race-table-heading"><span>CANLI KATILIMCILAR</span><strong>'+players.length+' / 118</strong></div><div class="race-periodic-grid">'+table+'</div></div>' +
-    '<aside class="race-side-panel"><div class="eyebrow">YARIŞMA KURALLARI</div><ul><li>Toplam <strong>25 soru</strong></li><li>Her soru için <strong>10 saniye</strong></li><li>Doğru cevap <strong>4 puan</strong></li><li>En yüksek puan <strong>100</strong></li><li>Her soruda tek cevap hakkı</li></ul><div class="race-side-players">'+players.length+' oyuncu odada</div>'+
+    '<aside class="race-side-panel"><div class="eyebrow">YARIŞMA KURALLARI</div><ul><li>Toplam <strong>25 soru</strong></li><li>Her soru için <strong>10 saniye</strong></li><li>Doğru cevap <strong>4 puan</strong></li><li>En yüksek puan <strong>100</strong></li><li>Her soruda tek cevap hakkı</li></ul><div class="race-side-players">'+players.length+' oyuncu odada</div><section class="race-invite-notifications" id="raceInviteNotifications"><h3>BİLDİRİMLER</h3><p>Bildirimler kontrol ediliyor…</p></section>'+
     (isAdmin?'<button class="btn race-start-button" id="startRaceNow">YARIŞMAYI BAŞLAT</button>':'<div class="waiting-note">Yönetici yarışmayı başlatana kadar bekle.</div>')+'</aside>';
   }else if(room.status==="running"){
     stage='<section class="race-question-stage"><div class="race-timer">'+String(room.remainingSeconds).padStart(2,"0")+'<small> SANİYE</small></div><div class="quiz-top"><span>SORU '+(room.questionIndex+1)+' / '+room.questionCount+'</span><span>+4 PUAN</span></div><h2 class="race-question">'+escapeHTML(room.question.q)+'</h2>'+
@@ -1424,6 +1475,10 @@ function renderRaceRoom(room){
   node.innerHTML='<section class="race-screen-shell race-room-screen"><header class="race-screen-header"><button class="race-back-button" id="leaveRaceScreen"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span>ODA <strong>'+room.code+'</strong></span><span class="race-status '+room.status+'">'+statusText+'</span></header><main class="race-room-main '+room.status+'">'+stage+'</main>'+chatMarkup+'</section>';
   $("#leaveRaceScreen").onclick=leaveRaceScreen_2027;
   if(room.status==="waiting"){
+    node.querySelectorAll("[data-empty-race-slot]").forEach(tile=>{
+      tile.addEventListener("click",()=>showRaceInvitePicker_2027(room.code));
+      tile.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();showRaceInvitePicker_2027(room.code);}});
+    });
     node.querySelectorAll("[data-profile-player-id]").forEach(tile=>{
       const player=players.find(item=>String(item.id)===tile.dataset.profilePlayerId);
       if(!player)return;
@@ -1464,7 +1519,7 @@ async function submitRaceAnswer(choice){
 }
 async function pollRaceRoom(){
   if(!activeRaceCode)return;
-  try{const room=await raceRequest("/api/race/rooms/"+activeRaceCode+"?playerId="+encodeURIComponent(activeRacePlayerId));if(room.status==="finished")recordFinishedRace(room);renderRaceRoom(room);if(room.status==="finished")stopRacePolling();}
+  try{const room=await raceRequest("/api/race/rooms/"+activeRaceCode+"?playerId="+encodeURIComponent(activeRacePlayerId));if(room.status==="finished")recordFinishedRace(room);renderRaceRoom(room);if(room.status==="waiting")syncRaceInviteNotifications_2027();if(room.status==="finished")stopRacePolling();}
   catch(error){stopRacePolling();const node=$("#raceFullscreen");if(node)node.innerHTML='<section class="race-screen-shell"><p class="race-error">'+escapeHTML(error.message)+'</p></section>';}
 }
 function startRacePolling(){stopRacePolling();pollRaceRoom();racePollTimer=setInterval(pollRaceRoom,1000);}
