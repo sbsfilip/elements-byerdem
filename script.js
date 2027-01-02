@@ -776,9 +776,9 @@ function buildThreeLab(mission){
   if(Math.hypot(player.position.x,player.position.z-.25)>4.25){const f=$("#experimentFeedback");if(f){f.textContent="Malzemeyi yapım tezgâhına getir ve tezgâhın önünde işlemi gerçekleştir.";f.classList.add("mistake");}return;}
   const required=(s.mission.id==="titration"?["beaker","base","indicator","burette","acid"]:["chamber","gasA","gasB",null,null])[s.step];
   if(required&&(!heldMobileItem||heldMobileItem.id!==required)){const f=$("#experimentFeedback");if(f){f.textContent="Bu adım için önce "+(s.mission.tools.find(t=>t[0]===required)?.[1]||required)+" alıp yapım tezgâhına getir.";f.classList.add("mistake");}return;}
-  if(required&&heldMobileItem){heldMobileItem.objects.forEach(o=>o.visible=false);heldMobileItem.collected=true;clearHeldDisplay();heldMobileItem=null;mobileControls?.setHeld(null);}
+  const consumedItem=required?heldMobileItem:null;
   const action=(s.mission.id==="titration"?["beaker","base","indicator","burette","drop"]:["chamber","gasA","gasB","open","diffuse"])[s.step];
-  if(action)useExperimentTool(action);
+  if(action)useExperimentTool(action,consumedItem);
  }
  window.elementsUseNextLabStep=useNextLabStep;
  function animate(){if(!activeExperimentState||!renderer.domElement.isConnected)return;frame=requestAnimationFrame(animate);const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const axisX=keys._mobileX??((keys.KeyD?1:0)-(keys.KeyA?1:0)),axisY=keys._mobileY??((keys.KeyS?1:0)-(keys.KeyW?1:0));let moveX=axisX,moveY=-axisY;const moveLength=Math.hypot(moveX,moveY);if(moveLength>1){moveX/=moveLength;moveY/=moveLength;}const moving=moveLength>.08,speed=.075;if(moving){const dx=(right.x*moveX+forward.x*moveY)*speed,dz=(right.z*moveX+forward.z*moveY)*speed;moveLabPlayer(dx,dz);}const nearbyItem=heldMobileItem?null:findNearbyLabMaterial();if(isMobileLab)mobileControls?.setNearby(nearbyItem);const prompt=$("#labInteractionPrompt");if(prompt){prompt.hidden=!!heldMobileItem||!nearbyItem;prompt.textContent=nearbyItem?"F · "+nearbyItem.name+" AL":"";}const heldPrompt=$("#labHeldPrompt");if(heldPrompt){heldPrompt.hidden=!heldMobileItem;heldPrompt.textContent=heldMobileItem?heldMobileItem.icon+" "+heldMobileItem.name+" · E: KULLAN / G: BIRAK":"";}player.position.x=Math.max(-11.44,Math.min(11.44,player.position.x));player.position.z=Math.max(-7.44,Math.min(7.44,player.position.z));player.rotation.y=yaw;syncLabAvatarModels_2027(THREE,scene,activeExperimentState?.participants||[]);sendLabPosition_2027(player,yaw);const walk=Math.sin(frame*.22)*.35;if(moving){legL.rotation.x=walk;legR.rotation.x=-walk;armL.rotation.x=-walk;armR.rotation.x=walk;}else{legL.rotation.x=legR.rotation.x=armL.rotation.x=armR.rotation.x=0;}camera.position.set(player.position.x,player.position.y+1.68,player.position.z);const lookDirection=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));camera.lookAt(camera.position.clone().add(lookDirection));gasDots.forEach((d,i)=>{if(activeExperimentState?.mission.id==="diffusion"&&activeExperimentState.step>=4){d.position.x=3.2+Math.sin(frame*.025+i)*.7;d.position.y=1.25+Math.cos(frame*.031+i*2)*.35;d.position.z=-2+Math.sin(frame*.02+i*3)*.55;}});renderer.render(scene,camera);}
@@ -789,11 +789,12 @@ function buildThreeLab(mission){
  const dispose=()=>{window.elementsUseNextLabStep=null;clearHeldDisplay();cancelAnimationFrame(frame);document.exitPointerLock?.();renderer.domElement.removeEventListener("click",onClick);mobileControls.remove();document.removeEventListener("pointerlockchange",onLock);document.removeEventListener("mousemove",onMouse);document.removeEventListener("keydown",onKey);document.removeEventListener("keyup",offKey);window.removeEventListener("resize",resize);renderer.dispose();scene.traverse(o=>{o.geometry?.dispose?.();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});};
  labThreeCleanup=dispose;
 }
-async function useExperimentTool(tool){
+async function useExperimentTool(tool,consumedItem=null){
  const s=activeExperimentState;if(!s||s.finished||s.actionInFlight)return;s.actionInFlight=true;
  try{
   const d=await labRequest("/api/lab/rooms/"+encodeURIComponent(s.roomCode)+"/action",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,action:tool})});
   applyLabRoom(d.room,d.remaining);
+  if(consumedItem&&heldMobileItem===consumedItem){consumedItem.objects.forEach(o=>o.visible=false);consumedItem.collected=true;clearHeldDisplay();heldMobileItem=null;mobileControls?.setHeld(null);}
  }catch(e){const f=$("#experimentFeedback");if(f){f.textContent=e.message;f.classList.add("mistake");}}
  finally{if(activeExperimentState===s)s.actionInFlight=false;}
 }
