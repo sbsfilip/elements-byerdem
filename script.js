@@ -522,6 +522,10 @@ function buildThreeWaitingRoom_2027(){
  const torso=new THREE.Mesh(new THREE.BoxGeometry(.55,.82,.32),coat);torso.position.y=1.15;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.23,18,14),skin);head.position.y=1.78;player.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.235,18,10,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.y=1.88;player.add(hair);
  const arms=[];for(const x of [-.39,.39]){const a=new THREE.Mesh(new THREE.BoxGeometry(.16,.68,.17),coat);a.position.set(x,1.18,0);player.add(a);arms.push(a);}const legs=[];for(const x of [-.15,.15]){const l=new THREE.Mesh(new THREE.BoxGeometry(.2,.72,.22),dark);l.position.set(x,.39,0);player.add(l);legs.push(l);}
  player.position.set(0,0,5);player.visible=false;scene.add(player);
+ // Solid obstacles: counters and cabinets block movement, but wall clearance stays generous.
+ const blockers=[[-6.45,-.75,-4.95,-3.05],[-6.45,-.75,.05,1.95],[1.15,6.45,-4.95,-3.05],[1.2,6.4,.05,1.95],[-2.95,2.95,-.92,1.42],[-11.25,-10.05,-5.35,-2.65],[-11.25,-10.05,-1.25,1.25],[-11.25,-10.05,2.75,5.25],[10.05,11.25,-5.35,-2.65],[10.05,11.25,-1.25,1.25],[10.05,11.25,2.75,5.25],[-10.45,-6.55,-2.48,.08]];
+ function blockedAt(x,z){const radius=.34;if(x-radius< -11.78||x+radius>11.78||z-radius< -7.78||z+radius>7.78)return true;return blockers.some(([minX,maxX,minZ,maxZ])=>x+radius>minX&&x-radius<maxX&&z+radius>minZ&&z-radius<maxZ);}
+ function moveWithCollision(dx,dz){const nx=player.position.x+dx,nz=player.position.z+dz;if(!blockedAt(nx,player.position.z))player.position.x=nx;if(!blockedAt(player.position.x,nz))player.position.z=nz;}
  const keys={};let yaw=0,pitch=0,locked=false,frame=0;const mobileControls=addLabMobileControls_2027(container,keys,null,(dx,dy)=>{yaw-=dx*.007;pitch=Math.max(-1.1,Math.min(1.1,pitch-dy*.007));});
  const onKey=e=>{keys[e.code]=true;if(["KeyW","KeyA","KeyS","KeyD","Space"].includes(e.code))e.preventDefault();},offKey=e=>{keys[e.code]=false;},onMouse=e=>{if(!locked)return;yaw-=e.movementX*.0022;pitch=Math.max(-1.1,Math.min(1.1,pitch-e.movementY*.0022));},onLock=()=>{locked=document.pointerLockElement===renderer.domElement;},onClick=()=>renderer.domElement.requestPointerLock?.();
  renderer.domElement.addEventListener("click",onClick);document.addEventListener("pointerlockchange",onLock);document.addEventListener("mousemove",onMouse);document.addEventListener("keydown",onKey);document.addEventListener("keyup",offKey);
@@ -556,21 +560,21 @@ function ensureThreeLab(mission){
 }
 function buildThreeLab(mission){
  const THREE=window.THREE,container=$("#lab3dCanvas");if(!container)throw new Error("3D alan bulunamadı");
- const scene=new THREE.Scene();scene.background=new THREE.Color(0x9eb7c4);scene.fog=new THREE.Fog(0x9eb7c4,18,42);
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0xe8eef0);scene.fog=new THREE.Fog(0xe8eef0,26,58);
  const camera=new THREE.PerspectiveCamera(72,container.clientWidth/container.clientHeight,.1,100);camera.position.set(0,3,10);
  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(container.clientWidth,container.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;container.appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0xe5f4ff,0x40515a,1.4));const light=new THREE.DirectionalLight(0xfff1d8,2.2);light.position.set(-5,10,7);light.castShadow=true;scene.add(light);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x8b9695,1.75));const light=new THREE.DirectionalLight(0xffffff,2.6);light.position.set(-5,10,7);light.castShadow=true;scene.add(light);
  const mat=(color,rough=.75,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
- const floor= new THREE.Mesh(new THREE.PlaneGeometry(24,24),mat(0x68777a));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+ const floor= new THREE.Mesh(new THREE.PlaneGeometry(24,24),mat(0xe5e5dc,.88));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
  const grid=new THREE.GridHelper(24,24,0x9eafb0,0x829394);grid.position.y=.012;scene.add(grid);
  function box(x,y,z,w,h,d,color){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
  // Laboratory room
- box(0,5.2,-8,24,10,.35,0xe1e6e3);box(-12,5.2,0,.35,10,16,0xd5dfdf);box(12,5.2,0,.35,10,16,0xd5dfdf);box(0,10.3,0,24,.25,16,0xe8ece8);
+ box(0,5.2,-8,24,10,.35,0xf3f5f4);box(-12,5.2,0,.35,10,16,0xf3f5f4);box(12,5.2,0,.35,10,16,0xf3f5f4);box(0,10.3,0,24,.25,16,0xf8f9f7);
  for(let x=-9;x<=9;x+=6){box(x,4.4,-7.78,3.7,3.4,.08,0x8ab4c5);box(x,4.4,-7.7,3.82,.08,.12,0xffffff);}
  // benches, drawers, shelves and sinks
  for(const z of [-4,1]){
-  box(-3.6,.95,z,5.5,.18,1.7,0x344a52);box(-3.6,.47,z-.55,.16,.9,.16,0x9aa8a6);box(-3.6,.47,z+.55,.16,.9,.16,0x9aa8a6);box(-3.6,.4,z,5.2,.12,1.55,0x9aa8a6);
-  box(3.8,.95,z,5.2,.18,1.7,0x344a52);box(3.8,.47,z-.55,.16,.9,.16,0x9aa8a6);box(3.8,.47,z+.55,.16,.9,.16,0x9aa8a6);
+  box(-3.6,.95,z,5.5,.18,1.7,0xdce3e2);box(-3.6,.47,z-.55,.16,.9,.16,0x9aa8a6);box(-3.6,.47,z+.55,.16,.9,.16,0x9aa8a6);box(-3.6,.4,z,5.2,.12,1.55,0x9aa8a6);
+  box(3.8,.95,z,5.2,.18,1.7,0xdce3e2);box(3.8,.47,z-.55,.16,.9,.16,0x9aa8a6);box(3.8,.47,z+.55,.16,.9,.16,0x9aa8a6);
  }
  for(let y=1.5;y<4.4;y+=1.2){box(10,y,-3,1.5,.08,5,0x52666b);for(let z=-4.8;z<-.5;z+=.85){const jar=new THREE.Mesh(new THREE.CylinderGeometry(.18,.2,.55,16),mat(0x8cb8c2,.2));jar.position.set(9.7,y+.3,z);scene.add(jar);}}
  // Lab apparatus placed on central bench
@@ -585,8 +589,8 @@ function buildThreeLab(mission){
  const gasDots=[];
  for(let n=0;n<35;n++){const dot=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),mat(n%2?0x3f8ee8:0xc45ed5));dot.position.set(3.35+Math.random()*.9,1.2+Math.random()*.7,-2.45+Math.random()*.9);scene.add(dot);gasDots.push(dot);}
  // Richer laboratory architecture, stainless work areas and realistic equipment
- for(const side of [-1,1])for(const z of [-4,0,4]){const x=side*10.65;box(x,.62,z,1.05,1.15,2.5,0x344a50);box(x-side*.54,.62,z,.055,1.05,2.3,0xaab9b9);for(let n=0;n<3;n++)box(x-side*.55,.28+n*.34,z,.045,.025,1.7,0x91a6a8,.35,.5);}
- for(const x of [-6,0,6]){box(x,3.35,-3,2.4,.16,1.25,0x566e75,.4,.45);box(x,3.22,-3,1.8,.08,.9,0x9bd0d4,.25,.4);const glow=new THREE.PointLight(0xc9f2ff,.65,7);glow.position.set(x,3,-3);scene.add(glow);box(x,9.85,0,3.2,.12,2.2,0xdde9e7,.28,.25);}
+ for(const side of [-1,1])for(const z of [-4,0,4]){const x=side*10.65;box(x,.62,z,1.05,1.15,2.5,0xe1e6e4);box(x-side*.54,.62,z,.055,1.05,2.3,0xaab9b9);for(let n=0;n<3;n++)box(x-side*.55,.28+n*.34,z,.045,.025,1.7,0x91a6a8,.35,.5);}
+ for(const x of [-6,0,6]){box(x,3.35,-3,2.4,.16,1.25,0xe4e9e7,.4,.45);box(x,3.22,-3,1.8,.08,.9,0x9bd0d4,.25,.4);const glow=new THREE.PointLight(0xc9f2ff,.65,7);glow.position.set(x,3,-3);scene.add(glow);box(x,9.85,0,3.2,.12,2.2,0xdde9e7,.28,.25);}
  for(const x of [-5.5,5.5]){box(x,.99,1.8,1.3,.08,.9,0x879da0,.28,.7);box(x,.92,1.8,.88,.035,.55,0x253d45,.28,.5);const tap= new THREE.Mesh(new THREE.TorusGeometry(.18,.035,8,20,Math.PI),mat(0xb4c6c5,.25,.8));tap.position.set(x,.99,1.42);tap.rotation.z=Math.PI;scene.add(tap);box(x,1.45,1.35,.08,.85,.08,0xb4c6c5,.28,.7);}
  for(let y=2.4;y<5.8;y+=1.45){box(10.55,y,-2,1.05,.1,4.8,0x6b8589,.38,.35);for(let z=-3.8;z<=-.5;z+=.82){const jar=new THREE.Mesh(new THREE.CylinderGeometry(.15,.17,.48,18),new THREE.MeshPhysicalMaterial({color:0x9edce4,transparent:true,opacity:.45,roughness:.08}));jar.position.set(10.1,y+.32,z);scene.add(jar);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.08,16),mat(0xe3b85d,.35,.2));cap.position.set(10.1,y+.6,z);scene.add(cap);}}
  for(const z of [-5.5,5.5]){box(0,9.35,z,20,.22,.34,0x71878a,.38,.55);for(let x=-9;x<=9;x+=3)box(x,9.15,z,.12,.35,.12,0x9baeb0,.3,.65);}
@@ -594,7 +598,7 @@ function buildThreeLab(mission){
  for(let i=0;i<8;i++){const x=-5.2+i*.42,tube=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.62,14),new THREE.MeshPhysicalMaterial({color:[0x7bc8db,0xd98ab0,0x8ed2a9,0xe6c36b][i%4],transparent:true,opacity:.68,roughness:.12}));tube.position.set(x,1.48,-3.45);scene.add(tube);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.09,12),mat(0xe8edf0,.35));cap.position.set(x,1.84,-3.45);scene.add(cap);}
 
  // Central preparation / experiment workbench
- box(0,.82,.25,5.8,.22,2.15,0x243e4b);box(0,.96,.25,5.65,.12,2.02,0xd4e0df);
+ box(0,.82,.25,5.8,.22,2.15,0xe0e5e3);box(0,.96,.25,5.65,.12,2.02,0xf5f7f4);
  for(const x of [-2.45,2.45])for(const z of [-.55,1.05])box(x,.42,z,.16,.82,.16,0x82999b);
  box(0,.72,1.34,5.45,.08,.08,0x35c8bb);
  // Wall-mounted safety rules board
@@ -676,7 +680,7 @@ function buildThreeLab(mission){
   const action=(s.mission.id==="titration"?["beaker","base","indicator","burette","acid","drop"]:["chamber","gasA","gasB","open","diffuse"])[s.step];
   if(action)useExperimentTool(action);
  }
- function animate(){if(!activeExperimentState||!renderer.domElement.isConnected)return;frame=requestAnimationFrame(animate);const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const axisX=keys._mobileX??((keys.KeyD?1:0)-(keys.KeyA?1:0)),axisY=keys._mobileY??((keys.KeyS?1:0)-(keys.KeyW?1:0));let moveX=axisX,moveY=-axisY;const moveLength=Math.hypot(moveX,moveY);if(moveLength>1){moveX/=moveLength;moveY/=moveLength;}const moving=moveLength>.08,speed=.075;if(moving){player.position.addScaledVector(right,moveX*speed);player.position.addScaledVector(forward,moveY*speed);}if(isMobileLab)mobileControls?.setNearby(heldMobileItem?null:findNearbyLabMaterial());player.position.x=Math.max(-10,Math.min(10,player.position.x));player.position.z=Math.max(-6.5,Math.min(7,player.position.z));player.rotation.y=yaw;syncLabAvatarModels_2027(THREE,scene,activeExperimentState?.participants||[]);sendLabPosition_2027(player,yaw);const walk=Math.sin(frame*.22)*.35;if(moving){legL.rotation.x=walk;legR.rotation.x=-walk;armL.rotation.x=-walk;armR.rotation.x=walk;}else{legL.rotation.x=legR.rotation.x=armL.rotation.x=armR.rotation.x=0;}camera.position.set(player.position.x,player.position.y+1.62,player.position.z);const lookDirection=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));camera.lookAt(camera.position.clone().add(lookDirection));gasDots.forEach((d,i)=>{if(activeExperimentState?.mission.id==="diffusion"&&activeExperimentState.step>=4){d.position.x=3.2+Math.sin(frame*.025+i)*.7;d.position.y=1.25+Math.cos(frame*.031+i*2)*.35;d.position.z=-2+Math.sin(frame*.02+i*3)*.55;}});renderer.render(scene,camera);}
+ function animate(){if(!activeExperimentState||!renderer.domElement.isConnected)return;frame=requestAnimationFrame(animate);const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const axisX=keys._mobileX??((keys.KeyD?1:0)-(keys.KeyA?1:0)),axisY=keys._mobileY??((keys.KeyS?1:0)-(keys.KeyW?1:0));let moveX=axisX,moveY=-axisY;const moveLength=Math.hypot(moveX,moveY);if(moveLength>1){moveX/=moveLength;moveY/=moveLength;}const moving=moveLength>.08,speed=.075;if(moving){const dx=(right.x*moveX+forward.x*moveY)*speed,dz=(right.z*moveX+forward.z*moveY)*speed;moveWithCollision(dx,dz);}if(isMobileLab)mobileControls?.setNearby(heldMobileItem?null:findNearbyLabMaterial());player.position.x=Math.max(-11.44,Math.min(11.44,player.position.x));player.position.z=Math.max(-7.44,Math.min(7.44,player.position.z));player.rotation.y=yaw;syncLabAvatarModels_2027(THREE,scene,activeExperimentState?.participants||[]);sendLabPosition_2027(player,yaw);const walk=Math.sin(frame*.22)*.35;if(moving){legL.rotation.x=walk;legR.rotation.x=-walk;armL.rotation.x=-walk;armR.rotation.x=walk;}else{legL.rotation.x=legR.rotation.x=armL.rotation.x=armR.rotation.x=0;}camera.position.set(player.position.x,player.position.y+1.62,player.position.z);const lookDirection=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));camera.lookAt(camera.position.clone().add(lookDirection));gasDots.forEach((d,i)=>{if(activeExperimentState?.mission.id==="diffusion"&&activeExperimentState.step>=4){d.position.x=3.2+Math.sin(frame*.025+i)*.7;d.position.y=1.25+Math.cos(frame*.031+i*2)*.35;d.position.z=-2+Math.sin(frame*.02+i*3)*.55;}});renderer.render(scene,camera);}
  animate();
  const resize=()=>{if(!container.isConnected)return;camera.aspect=container.clientWidth/container.clientHeight;camera.updateProjectionMatrix();renderer.setSize(container.clientWidth,container.clientHeight);};
  window.addEventListener("resize",resize);
