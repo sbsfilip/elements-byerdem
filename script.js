@@ -551,15 +551,23 @@ function openExperimentRoom(room,joined){
 function closeExperimentMission(){leaveLabRoom_2027();clearInterval(activeExperimentTimer);clearInterval(labPollTimer);activeExperimentTimer=null;labPollTimer=null;if(labThreeCleanup)labThreeCleanup();labThreeCleanup=null;labThreeRenderer=null;labThreeScene=null;activeExperimentState=null;const h=$("#experimentSimulationHost");if(h)h.innerHTML="";}
 function ensureThreeLab(mission){
  return new Promise((resolve,reject)=>{
-  const load=(src,selector,done)=>{
-   const found=document.querySelector(selector);
-   if(found){if(found.dataset.loaded==="1"){done();return;}found.addEventListener("load",done,{once:true});found.addEventListener("error",reject,{once:true});return;}
-   const el=document.createElement("script");el.src=src;el.onload=()=>{el.dataset.loaded="1";done();};el.onerror=reject;document.head.appendChild(el);
+  const addScript=(src,marker,ready,done)=>{
+   if(ready()){done();return;}
+   let el=document.querySelector('script['+marker+']');
+   if(el){
+    el.addEventListener("load",()=>{if(ready())done();else reject(new Error("3D bileşeni yüklendi ancak başlatılamadı: "+src));},{once:true});
+    el.addEventListener("error",()=>reject(new Error("3D bileşeni indirilemedi: "+src)),{once:true});
+    return;
+   }
+   el=document.createElement("script");el.src=src;el.setAttribute(marker,"1");
+   el.onload=()=>{if(ready())done();else reject(new Error("3D bileşeni beklenen özelliği sağlamadı: "+src));};
+   el.onerror=()=>reject(new Error("3D bileşeni indirilemedi: "+src));
+   document.head.appendChild(el);
   };
   const boot=()=>{try{buildThreeLab(mission);resolve();}catch(e){reject(e);}};
-  const loader=()=>{if(window.THREE?.GLTFLoader){boot();return;}load("https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js",'script[data-lab-gltf]',boot);};
-  if(window.THREE){loader();return;}
-  load("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",'script[data-three-lab]',loader);
+  addScript("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js","data-three-lab",()=>!!window.THREE,()=>{
+   addScript("https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js","data-lab-gltf",()=>!!window.THREE?.GLTFLoader,boot);
+  });
  });
 }
 function buildThreeLab(mission){
@@ -681,7 +689,8 @@ function buildThreeLab(mission){
  ];
  // Load a complete CC0 research-laboratory scene instead of the procedural room shell.
  const labAssetUrl="https://cdn.3dassets.dev/assets/37185/v1/model.glb";
- new THREE.GLTFLoader().load(labAssetUrl,gltf=>{
+ const assetLoader=new THREE.GLTFLoader();
+ assetLoader.load(labAssetUrl,gltf=>{
   const model=gltf.scene;model.updateMatrixWorld(true);
   const initial=new THREE.Box3().setFromObject(model),size=initial.getSize(new THREE.Vector3());
   const scale=Math.min(22.2/Math.max(size.x,.01),15/Math.max(size.z,.01));
@@ -701,7 +710,7 @@ function buildThreeLab(mission){
    if(d.x>.28&&d.z>.28&&d.y>.48&&d.x<8.5&&d.z<8.5&&b.min.y<1.9&&b.max.y>.5)labObstacles.push([b.min.x,b.max.x,b.min.z,b.max.z]);
    node.castShadow=true;node.receiveShadow=true;
   });
- },undefined,error=>console.warn("Hazır laboratuvar modeli yüklenemedi; yedek laboratuvar kullanılacak.",error));
+ },progress=>{if(progress.total)console.info("Laboratuvar modeli yükleniyor: "+Math.round(progress.loaded/progress.total*100)+"%");},error=>{console.error("Hazır laboratuvar modeli yüklenemedi; yedek laboratuvar kullanılacak.",error);const notice=document.createElement("div");notice.className="lab-model-load-error";notice.textContent="3D laboratuvar modeli yüklenemedi. Bağlantıyı kontrol edip yeniden deneyin.";container.appendChild(notice);});
  const objectItems=new Map();pickupGroups.forEach(item=>item.objects.forEach(object=>objectItems.set(object,item)));
  function findNearbyLabMaterial(){raycaster.setFromCamera(new THREE.Vector2(0,0),camera);const hits=raycaster.intersectObjects(targetObjects.filter(object=>object.visible),false);const hit=hits.find(result=>result.distance<=4.2&&objectItems.has(result.object));return hit?objectItems.get(hit.object):null;}
  function dropHeldLabMaterial(){if(!heldMobileItem)return;const item=heldMobileItem;item.collected=false;item.objects.forEach(object=>{object.visible=true;});heldMobileItem=null;mobileControls?.setHeld(null);}
