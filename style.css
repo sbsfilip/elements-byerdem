@@ -2584,10 +2584,21 @@ body.race-screen-open{overflow:hidden!important}
 .race-invite-friend-row>span{display:flex;flex:1;flex-direction:column;gap:3px}.race-invite-friend-row small{color:#91aabd;font-size:10px}
 .race-invite-plus,.race-notification-accept,.race-notification-decline{width:34px;height:34px;border:0;border-radius:7px;background:#23945c;color:#fff;font-size:22px;font-weight:900;cursor:pointer}
 .race-invite-plus.sent,.race-notification-accept{background:#208553}.race-notification-decline{background:#a83d49}
-.race-invite-notifications{margin-top:14px;padding:12px;border:1px solid #355a70;border-radius:10px;background:#102638}
-.race-invite-notifications h3{display:flex;justify-content:space-between;margin:0 0 8px;color:#d8edf8;font-size:11px;letter-spacing:.7px}
-.race-invite-notifications h3 span{display:grid;place-items:center;min-width:20px;height:20px;border-radius:50%;background:#1c7650;color:#fff}
-.race-invite-notifications>p{margin:0;color:#9eb7c8;font-size:10px}
-.race-invite-notification{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #29465c;color:#dcebf4;font-size:10px}
-.race-invite-notification>span{flex:1}.race-invite-notification>div{display:flex;gap:6px}
+
+
+
+
+
+.race-invite-notification>div{display:flex;gap:6px}
 .race-notification-accept,.race-notification-decline{width:29px;height:29px;font-size:17px}
+
+/* Friend list profile and remove actions */
+.race-participant-profile-details{flex-direction:column;align-items:flex-start;gap:10px}
+.race-profile-score{display:flex;flex-direction:column;gap:4px}
+.lab-friend-row{gap:10px}
+.lab-friend-actions{display:flex;align-items:center;gap:7px}
+.lab-friend-actions button{display:grid;place-items:center;min-width:34px;height:32px;padding:0 9px;border-radius:7px;font-size:11px;font-weight:800;cursor:pointer}
+.lab-friend-profile-button{border:1px solid #426c83;background:#193d53;color:#e5f4ff}
+.lab-friend-profile-button:hover{background:#24516b}
+.lab-friend-remove-button{border:1px solid #a94450;background:#8f2938;color:#fff;font-size:16px!important}
+.lab-friend-remove-button:hover{background:#b73548}
