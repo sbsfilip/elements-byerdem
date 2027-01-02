@@ -189,7 +189,7 @@ const labRooms = new Map();
 const labInvites = new Map();
 const labCode = () => String(Math.floor(100000 + Math.random() * 900000));
 const labExpected = id => id === 'titration'
-  ? ['beaker','base','indicator','burette','acid','drop']
+  ? ['beaker','base','indicator','burette','drop']
   : ['chamber','gasA','gasB','open','diffuse'];
 function labRoomView(room) {
   const now=Date.now();
