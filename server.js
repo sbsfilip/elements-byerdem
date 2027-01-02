@@ -168,25 +168,56 @@ app.post('/api/lab/profile', (req,res) => {
   let profile=labProfiles.get(id);
   if(!profile) {
     let code=labCode(); while([...labProfiles.values()].some(p=>p.code===code))code=labCode();
-    profile={id,name,code,friends:[],invites:[]};
+    profile={id,name,code,friends:[],friendRequests:[],sentRequests:[],invites:[]};
   }
-  profile.name=name;profile.lastSeen=Date.now();labProfiles.set(id,profile);
+  profile.friends ||= [];profile.friendRequests ||= [];profile.sentRequests ||= [];profile.invites ||= [];profile.name=name;profile.lastSeen=Date.now();labProfiles.set(id,profile);
   res.json({code:profile.code,name:profile.name});
 });
 app.get('/api/lab/friends/:id',(req,res)=>{
   const p=labProfiles.get(String(req.params.id));if(!p)return res.status(404).json({error:'Profil bulunamadı.'});
+  p.friends ||= [];p.friendRequests ||= [];p.sentRequests ||= [];p.invites ||= [];
   const friends=p.friends.map(id=>{const f=labProfiles.get(id);return f?{id:f.id,name:f.name,code:f.code,online:Date.now()-(f.lastSeen||0)<45000}:null;}).filter(Boolean);
+  const requests=p.friendRequests.map(r=>{const f=labProfiles.get(r.fromId);return f?{id:f.id,name:f.name,code:f.code,online:Date.now()-(f.lastSeen||0)<45000}:null;}).filter(Boolean);
+  const sentRequests=p.sentRequests.map(id=>{const f=labProfiles.get(id);return f?{id:f.id,name:f.name}:null;}).filter(Boolean);
   const invites=p.invites.map(code=>{const r=labRooms.get(code);return r?{code,missionId:r.missionId,host:r.participants[r.hostId]?.name||'Arkadaşın'}:null;}).filter(Boolean);
-  res.json({friends,invites,code:p.code});
+  res.json({friends,requests,sentRequests,invites,code:p.code});
 });
 app.post('/api/lab/friends',(req,res)=>{
   const id=String(req.body?.playerId||''),code=String(req.body?.friendCode||'').replace(/\D/g,'').slice(0,6);
   const p=labProfiles.get(id),f=[...labProfiles.values()].find(x=>x.code===code);
   if(!p||!f)return res.status(404).json({error:'Bu arkadaş koduyla kayıtlı bir profil bulunamadı. Arkadaşının siteye en az bir kez girmiş olması gerekiyor.'});
   if(f.id===id)return res.status(400).json({error:'Kendini arkadaş olarak ekleyemezsin.'});
-  if(!p.friends.includes(f.id))p.friends.push(f.id);
-  if(!f.friends.includes(p.id))f.friends.push(p.id);
-  res.json({ok:true,friend:{id:f.id,name:f.name,online:Date.now()-(f.lastSeen||0)<45000}});
+  p.friends ||= [];p.friendRequests ||= [];p.sentRequests ||= [];
+  f.friends ||= [];f.friendRequests ||= [];f.sentRequests ||= [];
+  if(p.friends.includes(f.id))return res.status(409).json({error:'Bu kişi zaten arkadaş listende.'});
+  if(p.friendRequests.some(r=>r.fromId===f.id))return res.status(409).json({error:'Bu kişi sana zaten arkadaşlık isteği göndermiş. Gelen isteklerden kabul edebilirsin.'});
+  if(f.friendRequests.some(r=>r.fromId===id)||p.sentRequests.includes(f.id))return res.status(409).json({error:'Bu kişiye zaten arkadaşlık isteği gönderdin.'});
+  f.friendRequests.push({fromId:id,createdAt:Date.now()});
+  if(!p.sentRequests.includes(f.id))p.sentRequests.push(f.id);
+  res.status(201).json({ok:true,requestSent:true,friend:{id:f.id,name:f.name}});
+});
+app.post('/api/lab/friend-requests/:fromId/accept',(req,res)=>{
+  const id=String(req.body?.playerId||''),fromId=String(req.params.fromId||'');
+  const p=labProfiles.get(id),f=labProfiles.get(fromId);
+  if(!p||!f)return res.status(404).json({error:'Kullanıcı bulunamadı.'});
+  p.friends ||= [];p.friendRequests ||= [];p.sentRequests ||= [];
+  f.friends ||= [];f.friendRequests ||= [];f.sentRequests ||= [];
+  if(!p.friendRequests.some(r=>r.fromId===fromId))return res.status(404).json({error:'Arkadaşlık isteği bulunamadı veya daha önce yanıtlandı.'});
+  if(!p.friends.includes(fromId))p.friends.push(fromId);
+  if(!f.friends.includes(id))f.friends.push(id);
+  p.friendRequests=p.friendRequests.filter(r=>r.fromId!==fromId);
+  f.sentRequests=f.sentRequests.filter(friendId=>friendId!==id);
+  res.json({ok:true,friend:{id:f.id,name:f.name}});
+});
+app.post('/api/lab/friend-requests/:fromId/decline',(req,res)=>{
+  const id=String(req.body?.playerId||''),fromId=String(req.params.fromId||'');
+  const p=labProfiles.get(id),f=labProfiles.get(fromId);
+  if(!p||!f)return res.status(404).json({error:'Kullanıcı bulunamadı.'});
+  p.friendRequests ||= [];f.sentRequests ||= [];
+  if(!p.friendRequests.some(r=>r.fromId===fromId))return res.status(404).json({error:'Arkadaşlık isteği bulunamadı veya daha önce yanıtlandı.'});
+  p.friendRequests=p.friendRequests.filter(r=>r.fromId!==fromId);
+  f.sentRequests=f.sentRequests.filter(friendId=>friendId!==id);
+  res.json({ok:true,declined:true});
 });
 app.post('/api/lab/rooms',(req,res)=>{
   const id=String(req.body?.playerId||''),missionId=String(req.body?.missionId||'');
