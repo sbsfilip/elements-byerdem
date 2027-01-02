@@ -658,10 +658,10 @@ function buildThreeLab(mission){
   if(modelLoadFinished)return;
   modelLoadFinished=true;
   const loading=$("#lab3dLoading");
-  if(loading)loading.textContent="Laboratuvar modeli 30 saniyede yüklenemedi. Model sunucusu veya ağ bağlantısı yanıt vermiyor.";
+  if(loading)loading.textContent="Laboratuvar modeli 60 saniyede yüklenemedi. Sunucu veya ağ bağlantısı yanıt vermiyor.";
   console.error("Laboratuvar GLB yükleme zaman aşımı:", "https://cdn.3dassets.dev/assets/37185/v1/model.glb");
- },30000);
- labAssetLoader.load("https://cdn.3dassets.dev/assets/37185/v1/model.glb",gltf=>{
+ },60000);
+ labAssetLoader.load((API_BASE||"").replace(/\/$/,"")+"/api/lab/model.glb",gltf=>{
   if(modelLoadFinished)return;
   modelLoadFinished=true;clearTimeout(modelLoadTimeout);
   const model=gltf.scene;
@@ -687,7 +687,7 @@ function buildThreeLab(mission){
   modelLoadFinished=true;clearTimeout(modelLoadTimeout);
   console.error("Gerçekçi laboratuvar GLB yüklenemedi:",error);
   const loading=$("#lab3dLoading");
-  if(loading)loading.textContent="3D model yüklenemedi: "+(error?.message||"Dosya sunucusuna erişilemiyor.")+" (GLB adresi: cdn.3dassets.dev)";
+  if(loading)loading.textContent="3D model yüklenemedi: "+(error?.message||"Dosya sunucusuna erişilemiyor.")+" (Model aktarımı: elements-byerdem.onrender.com)";
  });
  const objectItems=new Map();pickupGroups.forEach(item=>item.objects.forEach(object=>objectItems.set(object,item)));
  function findNearbyLabMaterial(){raycaster.setFromCamera(new THREE.Vector2(0,0),camera);const hits=raycaster.intersectObjects(targetObjects.filter(object=>object.visible),false);const hit=hits.find(result=>result.distance<=4.2&&objectItems.has(result.object));return hit?objectItems.get(hit.object):null;}
