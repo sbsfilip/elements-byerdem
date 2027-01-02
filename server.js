@@ -170,7 +170,14 @@ app.post('/api/lab/profile', (req,res) => {
     let code=labCode(); while([...labProfiles.values()].some(p=>p.code===code))code=labCode();
     profile={id,name,code,friends:[],friendRequests:[],sentRequests:[],invites:[]};
   }
-  profile.friends ||= [];profile.friendRequests ||= [];profile.sentRequests ||= [];profile.invites ||= [];profile.name=name;profile.lastSeen=Date.now();labProfiles.set(id,profile);
+  profile.friends ||= [];profile.friendRequests ||= [];profile.sentRequests ||= [];profile.invites ||= [];profile.raceInvites ||= [];profile.name=name;
+  const allowedAvatars=new Set(['H','He','Li','Be','B','C','N','O','F','Ne','Na','Mg','Al','Si','P','S','Cl','Ar','K','Ca','Sc','Ti','V','Cr','Mn','Fe','Co','Ni','Cu','Zn','Ga','Ge','As','Se','Br','Kr','Rb','Sr','Y','Zr','Nb','Mo','Tc','Ru','Rh','Pd','Ag','Cd','In','Sn','Sb','Te','I','Xe','Cs','Ba','La','Ce','Pr','Nd','Pm','Sm','Eu','Gd','Tb','Dy','Ho','Er','Tm','Yb','Lu','Hf','Ta','W','Re','Os','Ir','Pt','Au','Hg','Tl','Pb','Bi','Po','At','Rn','Fr','Ra','Ac','Th','Pa','U','Np','Pu','Am','Cm','Bk','Cf','Es','Fm','Md','No','Lr','Rf','Db','Sg','Bh','Hs','Mt','Ds','Rg','Cn','Nh','Fl','Mc','Lv','Ts','Og']);
+  const allowedFlags=new Set(['🇹🇷','🇬🇧','🇺🇸','🇩🇪','🇫🇷','🇮🇹','🇯🇵','🇰🇷','🇧🇷','🇨🇦','🇪🇸','🇳🇱']);
+  const allowedBadgeNames=new Set(['İlk Adım','Deneyimli','Şampiyon','Mükemmel','Bilim İnsanı','Element Ustası']);
+  if(allowedAvatars.has(String(req.body?.avatar||'')))profile.avatar=String(req.body.avatar);
+  if(allowedFlags.has(String(req.body?.flag||'')))profile.flag=String(req.body.flag);
+  if(Array.isArray(req.body?.badges))profile.badges=req.body.badges.filter(b=>b&&allowedBadgeNames.has(String(b.name))).slice(0,6).map(b=>({name:String(b.name),icon:String(b.icon||'✦').slice(0,8)}));
+  profile.lastSeen=Date.now();labProfiles.set(id,profile);
   res.json({code:profile.code,name:profile.name});
 });
 app.get('/api/lab/friends/:id',(req,res)=>{
@@ -286,6 +293,7 @@ app.post('/api/race/rooms/:code/invite',(req,res)=>{
   if(!room||room.status!=='waiting')return res.status(404).json({error:'Bekleme odası bulunamadı veya yarışma başladı.'});
   if(!room.players[fromId]||!sender||!recipient||!sender.friends?.includes(friendId))return res.status(403).json({error:'Yalnızca arkadaşlarını bu odaya davet edebilirsin.'});
   recipient.raceInvites ||= [];
+  recipient.raceInvites=recipient.raceInvites.filter(invite=>Date.now()-Number(invite.createdAt||0)<10000);
   if(recipient.raceInvites.some(invite=>invite.roomCode===code&&invite.fromId===fromId))return res.status(409).json({error:'Bu davet zaten gönderilmiş.'});
   recipient.raceInvites.push({id:crypto.randomUUID(),roomCode:code,fromId,fromName:sender.name,createdAt:Date.now()});
   res.status(201).json({ok:true});
@@ -294,7 +302,7 @@ app.get('/api/race/notifications/:playerId',(req,res)=>{
   const profile=labProfiles.get(String(req.params.playerId||''));
   if(!profile)return res.json({invites:[]});
   profile.raceInvites ||= [];
-  profile.raceInvites=profile.raceInvites.filter(invite=>liveRooms.get(invite.roomCode)?.status==='waiting');
+  profile.raceInvites=profile.raceInvites.filter(invite=>Date.now()-Number(invite.createdAt||0)<10000&&liveRooms.get(invite.roomCode)?.status==='waiting');
   res.json({invites:profile.raceInvites});
 });
 app.post('/api/race/invites/:inviteId/:decision',(req,res)=>{
@@ -302,7 +310,7 @@ app.post('/api/race/invites/:inviteId/:decision',(req,res)=>{
   const profile=labProfiles.get(playerId);
   if(!profile)return res.status(404).json({error:'Profil bulunamadı.'});
   profile.raceInvites ||= [];
-  const index=profile.raceInvites.findIndex(invite=>invite.id===String(req.params.inviteId||''));
+  const index=profile.raceInvites.findIndex(invite=>invite.id===String(req.params.inviteId||'')&&Date.now()-Number(invite.createdAt||0)<10000);
   if(index<0)return res.status(404).json({error:'Davet artık geçerli değil.'});
   const invite=profile.raceInvites[index],room=liveRooms.get(invite.roomCode);
   if(decision==='decline'){profile.raceInvites.splice(index,1);return res.json({ok:true,declined:true});}
