@@ -2499,3 +2499,62 @@ body.race-screen-open{overflow:hidden!important}
 @media(max-width:700px){
 .experiment-mission-intro{align-items:flex-start;flex-direction:column;padding:15px}.experiment-reward-summary{white-space:normal}.experiment-mission-grid{grid-template-columns:1fr}.experiment-mission-card{min-height:240px;padding:16px}.experiment-badge{min-width:100%;}.experiment-simulation-backdrop{padding:0}.experiment-simulation-window{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.experiment-simulation-header{height:60px;padding:8px 13px}.experiment-simulation-header h2{font-size:16px}.experiment-simulation-body{height:calc(100% - 60px);padding:10px}.experiment-scene{min-height:180px;flex:0 0 190px}.experiment-lower-panels{grid-template-columns:1fr}.experiment-tool-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.experiment-note{top:10px;left:10px;width:calc(100% - 20px);max-height:calc(100% - 20px);padding:16px}.experiment-note ol{line-height:1.55}.experiment-result-card{padding:18px}
 }
+
+
+/* 3D chemistry game and profile lab social features */
+.experiment-mission-grid{margin-top:4px}
+.experiment-simulation-backdrop{z-index:10020}
+.experiment-mode-dialog{position:relative;width:min(620px,94vw);padding:30px;border:1px solid #42637b;border-radius:18px;background:linear-gradient(145deg,#183b52,#0d1e2e);color:#eaf5fc;box-shadow:0 28px 90px rgba(0,0,0,.6);text-align:center}
+.experiment-mode-dialog>.experiment-close{position:absolute;top:13px;right:13px}
+.experiment-mode-dialog h2{margin:8px 0;color:#f2f8fc}.experiment-mode-dialog>p{color:#a9c2d4;font-size:13px}
+.experiment-mode-options{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:22px}
+.experiment-mode-card{display:flex;flex-direction:column;align-items:center;gap:9px;min-height:160px;padding:20px 12px;border:1px solid #3c6078;border-radius:14px;background:#15354b;color:#e9f6ff;cursor:pointer;transition:.2s}
+.experiment-mode-card:hover{transform:translateY(-3px);border-color:#72c9ef;background:#1b4964}
+.experiment-mode-card>span{font-size:35px}.experiment-mode-card strong{font-size:16px}.experiment-mode-card small{max-width:200px;color:#a8c0d0;font-size:11px;line-height:1.5}
+.lab-invite-picker{margin-top:18px;padding:14px;border:1px solid #31536b;border-radius:12px;background:#10283b;text-align:left}
+.lab-invite-picker h3{margin:0 0 10px;font-size:13px}.lab-invite-picker label{display:flex;align-items:center;gap:9px;padding:8px 4px;border-bottom:1px solid #29465c;font-size:12px}.lab-invite-picker label span{flex:1}.lab-invite-picker label small{color:#86c8a8}.lab-invite-picker p{font-size:11px;color:#a9c2d4}.lab-invite-picker>.btn{margin-top:12px}
+.lab-profile-panel,.lab-friends-panel{margin-top:16px}
+.profile-lab-badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.profile-lab-badge{display:flex;align-items:center;gap:10px;min-width:210px;padding:12px;border:1px solid #304b61;border-radius:10px;background:#152f43;color:#dcebf4}
+.profile-lab-badge>span{font-size:25px}.profile-lab-badge>div{display:flex;flex:1;flex-direction:column;gap:4px}.profile-lab-badge strong{font-size:11px}.profile-lab-badge small{font-size:9px;color:#91aabd}.profile-lab-badge>b{color:#8299aa}
+.profile-lab-badge.unlocked{border-color:#38856d;background:#123a35}.profile-lab-badge.unlocked>b{color:#69e0b1}
+.lab-friend-code{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0;padding:12px;border:1px solid #31536b;border-radius:10px;background:#10283b}
+.lab-friend-code>span{color:#a8c0d0;font-size:11px}.lab-friend-code>strong{font-size:22px;letter-spacing:3px;color:#91e5c0}
+.lab-add-friend{display:flex;gap:8px;max-width:500px}.lab-add-friend .field{flex:1;min-width:0}
+.lab-friend-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.lab-friend-row{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid #2d4b60;border-radius:9px;background:#132d42}
+.lab-friend-row>div{display:flex;flex:1;flex-direction:column;gap:3px}.lab-friend-row strong{color:#e5f2fa;font-size:12px}.lab-friend-row small{color:#8ec8a9;font-size:9px}.lab-friend-code-mini{color:#9db8c9;font-size:10px;letter-spacing:1px}
+.lab-pending-invites{margin-top:15px}.lab-pending-invites h3{font-size:13px}.lab-invite-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #396c5a;border-radius:9px;background:#12372f;color:#d8f8e8;font-size:11px}
+.experiment-game-window{height:min(920px,94vh);width:min(1500px,97vw);display:flex;flex-direction:column}
+.experiment-game-window .experiment-simulation-header{flex:0 0 66px}
+.lab-game-header-right{display:flex;align-items:center;gap:10px}.lab-game-header-right>span:first-child{font-size:10px;color:#9fc7df;letter-spacing:1px}
+.experiment-game-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;flex:1;min-height:0}
+.experiment-game-viewport{position:relative;min-width:0;min-height:0;overflow:hidden;background:#91a9b5}
+.lab3d-canvas{position:absolute;inset:0}.lab3d-canvas canvas{display:block;width:100%;height:100%;outline:0}
+.lab3d-loading{position:absolute;z-index:4;inset:0;display:grid;place-items:center;background:#152e40;color:#d8eefb;font-size:13px}
+.lab3d-crosshair{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;font-size:20px;text-shadow:0 1px 4px #000;pointer-events:none}
+.lab3d-hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.lab3d-hud span,.lab3d-objective{padding:8px 10px;border:1px solid rgba(215,237,247,.35);border-radius:7px;background:rgba(7,23,35,.78);color:#e7f5fc;font-size:9px;font-weight:800;letter-spacing:.6px}
+.lab3d-objective{position:absolute;bottom:14px;left:14px;max-width:75%;font-size:11px;letter-spacing:0}
+.lab3d-enter{position:absolute;left:50%;top:57%;transform:translate(-50%,-50%);padding:12px 18px;border:1px solid #7dc8ed;border-radius:9px;background:rgba(12,46,67,.92);color:#fff;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap}
+.experiment-game-sidebar{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;padding:12px;background:#0e2233;border-left:1px solid #29465c}
+.experiment-note-game,.experiment-game-sidebar .experiment-inventory,.experiment-game-sidebar .experiment-progress{padding:12px;border:1px solid #2d4b60;border-radius:10px;background:#142e42}
+.experiment-note-game h3{margin:5px 0;color:#eaf5fc;font-size:15px}.experiment-note-game p{font-size:10px;line-height:1.5;color:#a9c2d4}.experiment-note-game ol{padding-left:17px;color:#c5d9e6;font-size:10px;line-height:1.6}
+.experiment-game-sidebar .experiment-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.experiment-game-sidebar .experiment-tool{min-height:48px;flex-direction:row;justify-content:flex-start;padding:7px 8px}.experiment-game-sidebar .experiment-tool span{font-size:15px}.experiment-game-sidebar .experiment-tool small{font-size:9px;text-align:left}
+.lab-players{margin-top:10px;color:#a9d4e8;font-size:10px;line-height:1.6}
+@media(max-width:850px){
+ .experiment-game-window{height:100dvh;width:100vw;max-height:100dvh;border-radius:0}
+ .experiment-game-layout{grid-template-columns:1fr;grid-template-rows:minmax(260px,48vh) minmax(0,1fr)}
+ .experiment-game-sidebar{display:grid;grid-template-columns:1fr 1fr;align-content:start;overflow:auto;border-left:0;border-top:1px solid #29465c}
+ .experiment-note-game{grid-column:1/-1}.experiment-game-sidebar .experiment-progress{grid-column:1/-1}
+ .lab3d-hud span{font-size:7px;padding:6px}
+}
+@media(max-width:600px){
+ .experiment-mode-dialog{padding:24px 14px}.experiment-mode-options{gap:8px}.experiment-mode-card{min-height:140px;padding:14px 7px}
+ .lab-friend-list{grid-template-columns:1fr}.lab-add-friend{flex-direction:column}.lab-friend-code{gap:8px}
+ .experiment-game-window .experiment-simulation-header{flex-basis:58px;padding:8px 10px}.experiment-simulation-header h2{font-size:14px}
+ .lab-game-header-right{gap:5px}.lab-game-header-right>span:first-child{font-size:8px}.lab-game-header-right .experiment-clock{font-size:13px;padding:5px}
+ .experiment-game-layout{grid-template-rows:minmax(240px,42vh) minmax(0,1fr)}.experiment-game-sidebar{grid-template-columns:1fr;gap:8px;padding:8px}.experiment-note-game{grid-column:auto}.experiment-game-sidebar .experiment-progress{grid-column:auto}
+ .lab3d-hud{flex-wrap:wrap}.lab3d-hud span{font-size:6px;padding:5px}.lab3d-objective{font-size:9px}
+}
