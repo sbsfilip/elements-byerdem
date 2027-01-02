@@ -595,7 +595,7 @@ function ensureThreeLab(mission){
 }
 function buildThreeLab(mission){
  const THREE=window.THREE,container=$("#lab3dCanvas");if(!container)throw new Error("3D alan bulunamadı");
- const scene=new THREE.Scene();scene.background=new THREE.Color(0xe8eef0);scene.fog=new THREE.Fog(0xe8eef0,26,58);
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x8caab4);scene.fog=new THREE.Fog(0x8caab4,30,66);
  const camera=new THREE.PerspectiveCamera(72,container.clientWidth/container.clientHeight,.1,100);camera.position.set(0,3,10);
  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(container.clientWidth,container.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;container.appendChild(renderer.domElement);
  scene.add(new THREE.HemisphereLight(0xffffff,0x8b9695,1.75));const light=new THREE.DirectionalLight(0xffffff,2.6);light.position.set(-5,10,7);light.castShadow=true;scene.add(light);
@@ -708,6 +708,9 @@ function buildThreeLab(mission){
     if(modelLoadFinished)return;
     modelLoadFinished=true;clearTimeout(modelLoadTimeout);
     const model=gltf.scene;
+    // The source GLB is Z-up; convert it to Three.js Y-up before measuring bounds.
+    model.rotation.x=-Math.PI/2;
+    model.updateMatrixWorld(true);
     const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
     if(!(size.x>0&&size.y>0&&size.z>0)){
      const loading=$("#lab3dLoading");if(loading)loading.textContent="Laboratuvar modeli indirildi ancak 3D dosyanın boyutları geçersiz.";
@@ -716,7 +719,18 @@ function buildThreeLab(mission){
     const scale=Math.min(22.5/size.x,15.5/size.z,8/size.y);
     model.scale.setScalar(scale);
     model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
-    model.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true;const materials=Array.isArray(object.material)?object.material:[object.material];materials.forEach(material=>{if(material)material.needsUpdate=true;});}});
+    model.traverse(object=>{
+     if(!object.isMesh)return;
+     object.castShadow=true;object.receiveShadow=true;
+     const materials=Array.isArray(object.material)?object.material:[object.material];
+     materials.forEach(material=>{
+      if(!material)return;
+      const palette={floor:0x7896a0,tile:0x9ab8b8,wall:0x7599a7,wall2:0x557f91,steel:0x718b98,white:0xdce9e7,screen:0x30bda9,blue:0x356f91,red:0xb95d58,green:0x3d9877,purple:0x7968a8,dark:0x263d49,navy:0x1d4054,amber:0xc18a3b,yellow:0xd3ae58};
+      if(palette[material.name]!==undefined&&material.color)material.color.setHex(palette[material.name]);
+      if(material.name==="glass"&&material.color)material.color.setHex(0x8ed7df);
+      material.needsUpdate=true;
+     });
+    });
     scene.add(model);scene.userData.labEnvironment=model;
     const loading=$("#lab3dLoading");if(loading)loading.remove();
     console.info("Gerçekçi laboratuvar modeli yüklendi.",{size,scale,meshes:model.children.length});
