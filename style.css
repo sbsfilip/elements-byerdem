@@ -2569,3 +2569,25 @@ body.race-screen-open{overflow:hidden!important}
 .profile-friend-code-line>strong{font:inherit;font-weight:700;letter-spacing:2px}
 .profile-friend-code-copy{display:inline-flex;align-items:center;justify-content:center;width:25px;height:23px;margin:0 0 0 2px;padding:0;border:1px solid #496b80;border-radius:6px;background:#17364b;color:#d8edf8;font-size:14px;line-height:1;cursor:pointer}
 .profile-friend-code-copy:hover{border-color:#9de7c2;color:#9de7c2}
+
+/* Poster Quiz waiting-room friend and invitation controls */
+.race-participant-profile-details{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.race-profile-add-friend{padding:9px 13px;border:1px solid #4d9877;border-radius:8px;background:#174b37;color:#fff;font-weight:800;cursor:pointer}
+.race-profile-add-friend:disabled{opacity:.65;cursor:default}
+.race-periodic-slot.empty[role="button"]{cursor:pointer}
+.race-periodic-slot.empty[role="button"]:hover{outline:2px dashed #76d6a4;outline-offset:2px;background:rgba(44,151,101,.14)}
+.race-invite-picker-layer{position:fixed;z-index:10080;inset:0;display:grid;place-items:center;padding:18px;background:rgba(2,10,18,.78);backdrop-filter:blur(6px)}
+.race-invite-picker-card{position:relative;width:min(440px,94vw);max-height:80vh;overflow:auto;padding:24px;border:1px solid #42637b;border-radius:16px;background:#102638;color:#edf7ff;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+.race-invite-picker-card h3{margin:0 0 6px}.race-invite-picker-card>p{color:#9fb8c9;font-size:12px}
+.race-invite-picker-close{position:absolute;top:12px;right:12px;width:30px;height:30px;border:1px solid #49677b;border-radius:7px;background:#1b3a50;color:#fff;font-size:22px;cursor:pointer}
+.race-invite-friend-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #29465c}
+.race-invite-friend-row>span{display:flex;flex:1;flex-direction:column;gap:3px}.race-invite-friend-row small{color:#91aabd;font-size:10px}
+.race-invite-plus,.race-notification-accept,.race-notification-decline{width:34px;height:34px;border:0;border-radius:7px;background:#23945c;color:#fff;font-size:22px;font-weight:900;cursor:pointer}
+.race-invite-plus.sent,.race-notification-accept{background:#208553}.race-notification-decline{background:#a83d49}
+.race-invite-notifications{margin-top:14px;padding:12px;border:1px solid #355a70;border-radius:10px;background:#102638}
+.race-invite-notifications h3{display:flex;justify-content:space-between;margin:0 0 8px;color:#d8edf8;font-size:11px;letter-spacing:.7px}
+.race-invite-notifications h3 span{display:grid;place-items:center;min-width:20px;height:20px;border-radius:50%;background:#1c7650;color:#fff}
+.race-invite-notifications>p{margin:0;color:#9eb7c8;font-size:10px}
+.race-invite-notification{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #29465c;color:#dcebf4;font-size:10px}
+.race-invite-notification>span{flex:1}.race-invite-notification>div{display:flex;gap:6px}
+.race-notification-accept,.race-notification-decline{width:29px;height:29px;font-size:17px}
