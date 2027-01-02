@@ -2751,3 +2751,25 @@ body.race-screen-open{overflow:hidden!important}
  .lab-mobile-joystick{margin-bottom:4px}
  .lab-mobile-interact{margin:0 2px 35px 0}
 }
+
+
+/* Refined mobile-only controls: analog movement, free-look, and centered hotbar. */
+@media (max-width:900px), (pointer:coarse){
+ .lab-mobile-controls{z-index:10;inset:0;padding:0 12px 10px;align-items:flex-end;justify-content:space-between;pointer-events:none}
+ .lab-mobile-look-pad{left:42%;right:0;top:0;bottom:0;width:auto;z-index:0;pointer-events:auto;touch-action:none}
+ .lab-mobile-joystick{z-index:2;width:112px;height:112px;margin:0 0 2px 0;pointer-events:auto;touch-action:none}
+ .lab-mobile-joystick-ring{width:100px;height:100px}
+ .lab-mobile-joystick-knob{width:40px;height:40px}
+ .lab-mobile-interact{z-index:3;width:54px;height:54px;margin:0 3px 25px 0;pointer-events:auto;touch-action:none}
+ .lab-player-inventory{z-index:20;left:50%;bottom:7px;max-width:calc(100% - 8px);pointer-events:none}
+ .lab-hotbar{gap:2px;padding:3px}
+ .lab-hotbar-slot{width:clamp(25px,5.1vw,36px);height:36px;flex-basis:clamp(25px,5.1vw,36px)}
+ .lab-hotbar-icon{font-size:19px}
+ .lab-hotbar-slot i{font-size:7px}
+ .lab-hotbar-count{font-size:9px}
+ .lab-mobile-interact:active{transform:scale(.94);background:rgba(40,139,112,.95)}
+}
+@media(max-width:900px) and (orientation:portrait){
+ .experiment-game-backdrop .lab-mobile-joystick{width:108px;height:108px}
+ .experiment-game-backdrop .lab-mobile-joystick-ring{width:96px;height:96px}
+}
