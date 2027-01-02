@@ -176,7 +176,7 @@ app.post('/api/lab/profile', (req,res) => {
 app.get('/api/lab/friends/:id',(req,res)=>{
   const p=labProfiles.get(String(req.params.id));if(!p)return res.status(404).json({error:'Profil bulunamadı.'});
   p.friends ||= [];p.friendRequests ||= [];p.sentRequests ||= [];p.invites ||= [];
-  const friends=p.friends.map(id=>{const f=labProfiles.get(id);return f?{id:f.id,name:f.name,code:f.code,online:Date.now()-(f.lastSeen||0)<45000}:null;}).filter(Boolean);
+  const friends=p.friends.map(id=>{const f=labProfiles.get(id);return f?{id:f.id,name:f.name,code:f.code,avatar:f.avatar||'H',flag:f.flag||'🇹🇷',badges:Array.isArray(f.badges)?f.badges:[],online:Date.now()-(f.lastSeen||0)<45000}:null;}).filter(Boolean);
   const requests=p.friendRequests.map(r=>{const f=labProfiles.get(r.fromId);return f?{id:f.id,name:f.name,code:f.code,online:Date.now()-(f.lastSeen||0)<45000}:null;}).filter(Boolean);
   const sentRequests=p.sentRequests.map(id=>{const f=labProfiles.get(id);return f?{id:f.id,name:f.name}:null;}).filter(Boolean);
   const invites=p.invites.map(code=>{const r=labRooms.get(code);return r?{code,missionId:r.missionId,host:r.participants[r.hostId]?.name||'Arkadaşın'}:null;}).filter(Boolean);
@@ -255,6 +255,16 @@ app.post('/api/lab/rooms/:code/action',(req,res)=>{
 });
 
 
+app.post('/api/lab/friends/:friendId/remove',(req,res)=>{
+  const id=String(req.body?.playerId||''),friendId=String(req.params.friendId||'');
+  const p=labProfiles.get(id),f=labProfiles.get(friendId);
+  if(!p||!f)return res.status(404).json({error:'Kullanıcı bulunamadı.'});
+  p.friends ||= [];f.friends ||= [];
+  if(!p.friends.includes(friendId))return res.status(404).json({error:'Bu kişi arkadaş listende değil.'});
+  p.friends=p.friends.filter(x=>x!==friendId);
+  f.friends=f.friends.filter(x=>x!==id);
+  res.json({ok:true,removed:true});
+});
 app.post('/api/lab/friends/by-id',(req,res)=>{
   const id=String(req.body?.playerId||''),friendId=String(req.body?.friendId||'');
   const sender=labProfiles.get(id),recipient=labProfiles.get(friendId);
