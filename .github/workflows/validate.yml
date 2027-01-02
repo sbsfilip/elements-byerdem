@@ -1,0 +1,25 @@
+name: Validate project
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: |
+          node --check script.js
+          node --check server.js
+      - name: Validate project assets and configuration
+        run: |
+          node -e "const fs=require('fs'); const p=JSON.parse(fs.readFileSync('package.json','utf8')); if(!p.scripts?.start) throw Error('npm start script missing'); const html=fs.readFileSync('index.html','utf8'); const n=(html.match(/window\\.ELEMENTS_API_BASE/g)||[]).length; if(n!==1) throw Error('Expected exactly one API base setting; found '+n); const b=fs.readFileSync('assets/lab/elements_science_lab.glb'); if(b.length<1000 || b.toString('ascii',0,4)!=='glTF') throw Error('Invalid GLB file'); console.log('Project configuration and GLB asset validated.');"
