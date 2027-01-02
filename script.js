@@ -520,7 +520,7 @@ function buildThreeWaitingRoom_2027(){
  const legs=[];for(const x of [-.15,.15]){const l=new THREE.Mesh(new THREE.BoxGeometry(.2,.72,.22),dark);l.position.set(x,.39,0);player.add(l);legs.push(l);}
  player.position.set(0,0,5);player.visible=false;scene.add(player);
  const keys={};let yaw=0,pitch=0,locked=false,frame=0,doorOpening=false,doorOpenedAt=0;
- const mobileControls=addLabMobileControls_2027(container,keys,null,(dx,dy)=>{yaw-=dx*.007;pitch=Math.max(-1.1,Math.min(1.1,pitch-dy*.007));}),inventoryUI=addLabInventory_2027(container);if(window.matchMedia("(pointer: coarse)").matches){const enter=$("#lab3dEnter");if(enter)enter.style.display="none";}
+ const mobileControls=addLabMobileControls_2027(container,keys,null,(dx,dy)=>{yaw-=dx*.007;pitch=Math.max(-1.1,Math.min(1.1,pitch-dy*.007));});if(window.matchMedia("(pointer: coarse)").matches){const enter=$("#lab3dEnter");if(enter)enter.style.display="none";}
  const onKey=e=>{keys[e.code]=true;if(["KeyW","KeyA","KeyS","KeyD","Space"].includes(e.code))e.preventDefault();};const offKey=e=>{keys[e.code]=false;};
  const onMouse=e=>{if(!locked)return;yaw-=e.movementX*.0022;pitch=Math.max(-1.1,Math.min(1.1,pitch-e.movementY*.0022));};
  const onLock=()=>{locked=document.pointerLockElement===renderer.domElement;const b=$("#lab3dEnter");if(b)b.style.display=locked?"none":"block";};
@@ -537,7 +537,7 @@ function buildThreeWaitingRoom_2027(){
  }
  const resize=()=>{if(!container.isConnected)return;camera.aspect=container.clientWidth/container.clientHeight;camera.updateProjectionMatrix();renderer.setSize(container.clientWidth,container.clientHeight);};window.addEventListener("resize",resize);
  labThreeRenderer=renderer;labThreeScene=scene;labThreeCamera=camera;const loading=$("#lab3dLoading");if(loading)loading.remove();
- labThreeCleanup=()=>{cancelAnimationFrame(frame);document.exitPointerLock?.();renderer.domElement.removeEventListener("click",onClick);mobileControls.remove();document.removeEventListener("pointerlockchange",onLock);document.removeEventListener("mousemove",onMouse);document.removeEventListener("keydown",onKey);document.removeEventListener("keyup",offKey);window.removeEventListener("resize",resize);renderer.dispose();inventoryUI.dispose?.();inventoryUI.remove();};
+ labThreeCleanup=()=>{cancelAnimationFrame(frame);document.exitPointerLock?.();renderer.domElement.removeEventListener("click",onClick);mobileControls.remove();document.removeEventListener("pointerlockchange",onLock);document.removeEventListener("mousemove",onMouse);document.removeEventListener("keydown",onKey);document.removeEventListener("keyup",offKey);window.removeEventListener("resize",resize);renderer.dispose();};
  animate();
 }
 function openExperimentRoom(room,joined){
@@ -615,7 +615,7 @@ function buildThreeLab(mission){
  player.position.set(0,0,5);player.visible=false;scene.add(player);
  const targetObjects=[beaker,flask,neck,burette,buretteTap,bottle,chamber];
  const raycaster=new THREE.Raycaster(),keys={};let yaw=0,pitch=0,locked=false,frame=0;
- const isMobileLab=window.matchMedia('(pointer: coarse)').matches||window.matchMedia('(max-width: 900px)').matches;const inventoryUI=isMobileLab?null:addLabInventory_2027(container);let mobileControls=null,heldMobileItem=null;
+ const isMobileLab=window.matchMedia('(pointer: coarse)').matches||window.matchMedia('(max-width: 900px)').matches;let mobileControls=null,heldMobileItem=null;
  const pickupGroups=[
   {id:"beaker",name:"Beher",icon:"🧪",objects:[beaker]},
   {id:"flask",name:"Erlenmayer",icon:"⚗️",objects:[flask,neck]},
@@ -625,10 +625,10 @@ function buildThreeLab(mission){
  ];
  const objectItems=new Map();pickupGroups.forEach(item=>item.objects.forEach(object=>objectItems.set(object,item)));
  function findNearbyLabMaterial(){raycaster.setFromCamera(new THREE.Vector2(0,0),camera);const hits=raycaster.intersectObjects(targetObjects.filter(object=>object.visible),false);const hit=hits.find(result=>result.distance<=4.2&&objectItems.has(result.object));return hit?objectItems.get(hit.object):null;}
- function pickupLabMaterial(){if(!activeExperimentState||activeExperimentState.finished)return;const item=findNearbyLabMaterial();if(!item||item.collected)return;if(isMobileLab){if(heldMobileItem)return;heldMobileItem=item;item.collected=true;item.objects.forEach(object=>{object.visible=false;});mobileControls?.setHeld(item);return;}if(!inventoryUI?.addItem({id:item.id,name:item.name,icon:item.icon}))return;item.collected=true;item.objects.forEach(object=>{object.visible=false;});}
- function dropMobileMaterial(item){if(!isMobileLab||heldMobileItem!==item)return;item.collected=false;item.objects.forEach(object=>{object.visible=true;});heldMobileItem=null;mobileControls?.setHeld(null);}
+ function dropHeldLabMaterial(){if(!heldMobileItem)return;const item=heldMobileItem;item.collected=false;item.objects.forEach(object=>{object.visible=true;});heldMobileItem=null;mobileControls?.setHeld(null);}
+ function pickupLabMaterial(){if(!activeExperimentState||activeExperimentState.finished)return;if(heldMobileItem){dropHeldLabMaterial();return;}const item=findNearbyLabMaterial();if(!item||item.collected)return;heldMobileItem=item;item.collected=true;item.objects.forEach(object=>{object.visible=false;});mobileControls?.setHeld(item);}
  mobileControls=addLabMobileControls_2027(container,keys,pickupLabMaterial,(dx,dy)=>{yaw-=dx*.005;pitch=Math.max(-1.2,Math.min(1.2,pitch-dy*.005));},dropMobileMaterial);if(isMobileLab){const enter=$("#lab3dEnter");if(enter)enter.style.display="none";}
- const onKey=e=>{keys[e.code]=true;if(["KeyW","KeyA","KeyS","KeyD","Space","KeyF"].includes(e.code))e.preventDefault();if(e.code==="KeyE"&&!e.repeat)useNextLabStep();if(e.code==="KeyF"&&!e.repeat)pickupLabMaterial();};
+ const onKey=e=>{keys[e.code]=true;if(["KeyW","KeyA","KeyS","KeyD","Space","KeyF"].includes(e.code))e.preventDefault();if(e.code==="KeyE"&&!e.repeat)useNextLabStep();if(e.code==="KeyF"&&!e.repeat)pickupLabMaterial();if(e.code==="KeyG"&&!e.repeat)dropHeldLabMaterial();};
  const offKey=e=>{keys[e.code]=false;};
  const onMouse=e=>{if(!locked)return;yaw-=e.movementX*.0022;pitch-=e.movementY*.0022;pitch=Math.max(-1.25,Math.min(1.25,pitch));};
  const onLock=()=>{locked=document.pointerLockElement===renderer.domElement;const b=$("#lab3dEnter");if(b)b.style.display=locked?"none":"block";};
@@ -642,7 +642,7 @@ function buildThreeLab(mission){
  window.addEventListener("resize",resize);
  labThreeRenderer=renderer;labThreeScene=scene;labThreeCamera=camera;
  const loading=$("#lab3dLoading");if(loading)loading.remove();
- const dispose=()=>{cancelAnimationFrame(frame);document.exitPointerLock?.();renderer.domElement.removeEventListener("click",onClick);mobileControls.remove();document.removeEventListener("pointerlockchange",onLock);document.removeEventListener("mousemove",onMouse);document.removeEventListener("keydown",onKey);document.removeEventListener("keyup",offKey);window.removeEventListener("resize",resize);renderer.dispose();inventoryUI?.dispose?.();inventoryUI?.remove();scene.traverse(o=>{o.geometry?.dispose?.();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});};
+ const dispose=()=>{cancelAnimationFrame(frame);document.exitPointerLock?.();renderer.domElement.removeEventListener("click",onClick);mobileControls.remove();document.removeEventListener("pointerlockchange",onLock);document.removeEventListener("mousemove",onMouse);document.removeEventListener("keydown",onKey);document.removeEventListener("keyup",offKey);window.removeEventListener("resize",resize);renderer.dispose();scene.traverse(o=>{o.geometry?.dispose?.();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});};
  labThreeCleanup=dispose;
 }
 async function useExperimentTool(tool){
