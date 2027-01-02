@@ -551,11 +551,15 @@ function openExperimentRoom(room,joined){
 function closeExperimentMission(){leaveLabRoom_2027();clearInterval(activeExperimentTimer);clearInterval(labPollTimer);activeExperimentTimer=null;labPollTimer=null;if(labThreeCleanup)labThreeCleanup();labThreeCleanup=null;labThreeRenderer=null;labThreeScene=null;activeExperimentState=null;const h=$("#experimentSimulationHost");if(h)h.innerHTML="";}
 function ensureThreeLab(mission){
  return new Promise((resolve,reject)=>{
+  const load=(src,selector,done)=>{
+   const found=document.querySelector(selector);
+   if(found){if(found.dataset.loaded==="1"){done();return;}found.addEventListener("load",done,{once:true});found.addEventListener("error",reject,{once:true});return;}
+   const el=document.createElement("script");el.src=src;el.onload=()=>{el.dataset.loaded="1";done();};el.onerror=reject;document.head.appendChild(el);
+  };
   const boot=()=>{try{buildThreeLab(mission);resolve();}catch(e){reject(e);}};
-  if(window.THREE){boot();return;}
-  const existing=document.querySelector('script[data-three-lab]');
-  if(existing){existing.addEventListener("load",boot,{once:true});existing.addEventListener("error",reject,{once:true});return;}
-  const script=document.createElement("script");script.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";script.dataset.threeLab="1";script.onload=boot;script.onerror=reject;document.head.appendChild(script);
+  const loader=()=>{if(window.THREE?.GLTFLoader){boot();return;}load("https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js",'script[data-lab-gltf]',boot);};
+  if(window.THREE){loader();return;}
+  load("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",'script[data-three-lab]',loader);
  });
 }
 function buildThreeLab(mission){
@@ -645,17 +649,14 @@ function buildThreeLab(mission){
  const footR=footL.clone();footR.position.x=.15;player.add(footR);
  player.position.set(0,0,5);player.visible=false;scene.add(player);
  // Collision map: only solid furniture is blocked; open aisles and wall edges remain walkable.
- const labObstacles=[
-  [-6.42,-.78,-4.88,-3.12],[-6.42,-.78,.12,1.88],
-  [1.18,6.42,-4.88,-3.12],[1.18,6.42,.12,1.88],
-  [-2.94,2.94,-.90,1.40],
-  [-11.25,-10.05,-5.25,-2.75],[-11.25,-10.05,-1.25,1.25],[-11.25,-10.05,2.75,5.25],
-  [10.05,11.25,-5.25,-2.75],[10.05,11.25,-1.25,1.25],[10.05,11.25,2.75,5.25],
-  [-10.48,-6.52,-2.48,.08]
+ let labObstacles=[
+  [-6.42,-.78,-4.88,-3.12],[-6.42,-.78,.12,1.88],[1.18,6.42,-4.88,-3.12],[1.18,6.42,.12,1.88],[-2.94,2.94,-.90,1.40],
+  [-11.25,-10.05,-5.25,-2.75],[-11.25,-10.05,-1.25,1.25],[-11.25,-10.05,2.75,5.25],[10.05,11.25,-5.25,-2.75],[10.05,11.25,-1.25,1.25],[10.05,11.25,2.75,5.25],[-10.48,-6.52,-2.48,.08]
  ];
+ let labBounds={minX:-11.78,maxX:11.78,minZ:-7.78,maxZ:7.78};
  function labBlockedAt(x,z){
   const r=.30;
-  if(x-r< -11.78||x+r>11.78||z-r< -7.78||z+r>7.78)return true;
+  if(x-r<labBounds.minX||x+r>labBounds.maxX||z-r<labBounds.minZ||z+r>labBounds.maxZ)return true;
   return labObstacles.some(([left,right,back,front])=>x+r>left&&x-r<right&&z+r>back&&z-r<front);
  }
  function moveLabPlayer(dx,dz){
@@ -678,6 +679,29 @@ function buildThreeLab(mission){
   {id:"gasA",name:"A gazı",icon:"💨",objects:[gasAJar]},
   {id:"gasB",name:"B gazı",icon:"💨",objects:[gasBJar]}
  ];
+ // Load a complete CC0 research-laboratory scene instead of the procedural room shell.
+ const labAssetUrl="https://cdn.3dassets.dev/assets/37185/v1/model.glb";
+ new THREE.GLTFLoader().load(labAssetUrl,gltf=>{
+  const model=gltf.scene;model.updateMatrixWorld(true);
+  const initial=new THREE.Box3().setFromObject(model),size=initial.getSize(new THREE.Vector3());
+  const scale=Math.min(22.2/Math.max(size.x,.01),15/Math.max(size.z,.01));
+  model.scale.setScalar(scale);model.updateMatrixWorld(true);
+  let bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3());
+  model.position.x-=center.x;model.position.z-=center.z;model.position.y-=bounds.min.y;model.updateMatrixWorld(true);
+  bounds=new THREE.Box3().setFromObject(model);
+  const keep=new Set([player,...targetObjects,beakerLiquid,...gasDots]);
+  [...scene.children].forEach(child=>{if(!keep.has(child)&&!child.isLight)scene.remove(child);});
+  scene.add(model);
+  labBounds={minX:bounds.min.x+.22,maxX:bounds.max.x-.22,minZ:bounds.min.z+.22,maxZ:bounds.max.z-.22};
+  labObstacles=[];
+  model.traverse(node=>{
+   if(!node.isMesh)return;
+   node.geometry.computeBoundingBox();
+   const b=new THREE.Box3().setFromObject(node),d=b.getSize(new THREE.Vector3());
+   if(d.x>.28&&d.z>.28&&d.y>.48&&d.x<8.5&&d.z<8.5&&b.min.y<1.9&&b.max.y>.5)labObstacles.push([b.min.x,b.max.x,b.min.z,b.max.z]);
+   node.castShadow=true;node.receiveShadow=true;
+  });
+ },undefined,error=>console.warn("Hazır laboratuvar modeli yüklenemedi; yedek laboratuvar kullanılacak.",error));
  const objectItems=new Map();pickupGroups.forEach(item=>item.objects.forEach(object=>objectItems.set(object,item)));
  function findNearbyLabMaterial(){raycaster.setFromCamera(new THREE.Vector2(0,0),camera);const hits=raycaster.intersectObjects(targetObjects.filter(object=>object.visible),false);const hit=hits.find(result=>result.distance<=4.2&&objectItems.has(result.object));return hit?objectItems.get(hit.object):null;}
  function dropHeldLabMaterial(){if(!heldMobileItem)return;const item=heldMobileItem;item.collected=false;item.objects.forEach(object=>{object.visible=true;});heldMobileItem=null;mobileControls?.setHeld(null);}
