@@ -79,6 +79,44 @@ app.get('/api/health', (_req, res) => {
   res.json({ ok: true });
 });
 
+// --------------------------------------------------
+// 3D LABORATUVAR MODELİ (CDN sunucu taraflı aktarım)
+// --------------------------------------------------
+let labModelBuffer = null;
+let labModelFetchPromise = null;
+
+app.get('/api/lab/model.glb', async (_req, res) => {
+  try {
+    if (!labModelBuffer) {
+      if (!labModelFetchPromise) {
+        labModelFetchPromise = (async () => {
+          const upstream = await fetch('https://cdn.3dassets.dev/assets/37185/v1/model.glb', {
+            headers: { Accept: 'model/gltf-binary, application/octet-stream' },
+            signal: AbortSignal.timeout(55000)
+          });
+          if (!upstream.ok) throw new Error('3D model kaynağı HTTP ' + upstream.status + ' yanıtı verdi.');
+          const type = upstream.headers.get('content-type') || '';
+          if (type.includes('text/html')) throw new Error('3D model kaynağı GLB yerine HTML döndürdü.');
+          const data = Buffer.from(await upstream.arrayBuffer());
+          if (data.length < 1000 || data.subarray(0, 4).toString() !== 'glTF') {
+            throw new Error('Kaynak sunucudan geçerli GLB dosyası alınamadı.');
+          }
+          return data;
+        })().finally(() => { labModelFetchPromise = null; });
+      }
+      labModelBuffer = await labModelFetchPromise;
+    }
+    res.setHeader('Content-Type', 'model/gltf-binary');
+    res.setHeader('Content-Length', String(labModelBuffer.length));
+    res.setHeader('Cache-Control', 'public, max-age=86400, immutable');
+    res.setHeader('Access-Control-Allow-Origin', 'https://sbsfilip.github.io');
+    res.send(labModelBuffer);
+  } catch (error) {
+    console.error('Laboratuvar GLB aktarım hatası:', error);
+    res.status(502).json({ error: error?.message || '3D model kaynağına erişilemedi.' });
+  }
+});
+
 app.get('/api/announcements', (_req, res) => {
   const items = readAnnouncements().sort(
     (a, b) => new Date(b.date) - new Date(a.date)
