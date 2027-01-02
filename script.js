@@ -348,7 +348,8 @@ function openExperimentWaitingRoom(room,joined){
 }
 function renderLabWaitingParticipants_2027(room){
  const list=$("#labWaitingParticipants");if(!list)return;
- list.innerHTML=(room.participants||[]).map(p=>'<div class="lab-waiting-player"><span class="lab-waiting-player-avatar">⚗</span><strong>'+escapeHTML(p.name)+'</strong><small>'+(String(p.id)===String(room.hostId||"")?"Oda sahibi":"Katılımcı")+'</small></div>').join("")||'<small>Henüz katılımcı yok.</small>';
+ const participants=room.participants||[],count=$("#labWaitingCount");if(count)count.textContent=participants.length+" kişi";
+ list.innerHTML=participants.map(p=>'<div class="lab-waiting-player"><span class="lab-waiting-player-avatar">⚗</span><strong>'+escapeHTML(p.name)+'</strong><small>'+(String(p.id)===String(room.hostId||"")?"Oda sahibi":"Katılımcı")+'</small></div>').join("")||'<small>Henüz katılımcı yok.</small>';
 }
 function showLabWaitingFriendPicker_2027(roomCode){
  document.querySelector(".lab-waiting-friends-layer")?.remove();
@@ -584,7 +585,7 @@ function buildThreeLab(mission){
  const gasDots=[];
  for(let n=0;n<35;n++){const dot=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),mat(n%2?0x3f8ee8:0xc45ed5));dot.position.set(3.35+Math.random()*.9,1.2+Math.random()*.7,-2.45+Math.random()*.9);scene.add(dot);gasDots.push(dot);}
  // Richer laboratory architecture, stainless work areas and realistic equipment
- for(const side of [-1,1])for(const z of [-4,0,4]){const x=side*10.65;box(x,.62,z,1.05,1.15,2.5,0x344a50);box(x-side*.54,.62,z,.055,1.05,2.3,mat(0xaab9b9,.28,.72));for(let n=0;n<3;n++)box(x-side*.55,.28+n*.34,z,.045,.025,1.7,0x91a6a8,.35,.5);}
+ for(const side of [-1,1])for(const z of [-4,0,4]){const x=side*10.65;box(x,.62,z,1.05,1.15,2.5,0x344a50);box(x-side*.54,.62,z,.055,1.05,2.3,0xaab9b9);for(let n=0;n<3;n++)box(x-side*.55,.28+n*.34,z,.045,.025,1.7,0x91a6a8,.35,.5);}
  for(const x of [-6,0,6]){box(x,3.35,-3,2.4,.16,1.25,0x566e75,.4,.45);box(x,3.22,-3,1.8,.08,.9,0x9bd0d4,.25,.4);const glow=new THREE.PointLight(0xc9f2ff,.65,7);glow.position.set(x,3,-3);scene.add(glow);box(x,9.85,0,3.2,.12,2.2,0xdde9e7,.28,.25);}
  for(const x of [-5.5,5.5]){box(x,.99,1.8,1.3,.08,.9,0x879da0,.28,.7);box(x,.92,1.8,.88,.035,.55,0x253d45,.28,.5);const tap= new THREE.Mesh(new THREE.TorusGeometry(.18,.035,8,20,Math.PI),mat(0xb4c6c5,.25,.8));tap.position.set(x,.99,1.42);tap.rotation.z=Math.PI;scene.add(tap);box(x,1.45,1.35,.08,.85,.08,0xb4c6c5,.28,.7);}
  for(let y=2.4;y<5.8;y+=1.45){box(10.55,y,-2,1.05,.1,4.8,0x6b8589,.38,.35);for(let z=-3.8;z<=-.5;z+=.82){const jar=new THREE.Mesh(new THREE.CylinderGeometry(.15,.17,.48,18),new THREE.MeshPhysicalMaterial({color:0x9edce4,transparent:true,opacity:.45,roughness:.08}));jar.position.set(10.1,y+.32,z);scene.add(jar);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.08,16),mat(0xe3b85d,.35,.2));cap.position.set(10.1,y+.6,z);scene.add(cap);}}
