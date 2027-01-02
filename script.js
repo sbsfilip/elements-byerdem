@@ -550,43 +550,24 @@ function openExperimentRoom(room,joined){
 }
 function closeExperimentMission(){leaveLabRoom_2027();clearInterval(activeExperimentTimer);clearInterval(labPollTimer);activeExperimentTimer=null;labPollTimer=null;if(labThreeCleanup)labThreeCleanup();labThreeCleanup=null;labThreeRenderer=null;labThreeScene=null;activeExperimentState=null;const h=$("#experimentSimulationHost");if(h)h.innerHTML="";}
 function ensureThreeLab(mission){
- return new Promise((resolve,reject)=>{
-  // Bu laboratuvar sahnesi GLTF modeli kullanmıyor; yalnızca Three.js gerekiyor.
-  // GLTFLoader'ı ayrıca indirmek, CDN engellendiğinde çalışan laboratuvarı da durduruyordu.
-  if(window.THREE){
-   try{buildThreeLab(mission);resolve();}catch(error){reject(error);}
-   return;
+ const loadScript=(src,attribute)=>new Promise((resolve,reject)=>{
+  if(attribute==="data-three-lab"&&window.THREE){resolve();return;}
+  if(attribute==="data-three-lab-loader"&&window.THREE?.GLTFLoader){resolve();return;}
+  let script=document.querySelector("script["+attribute+"]");
+  if(script?.dataset.loaded==="true"){resolve();return;}
+  if(!script){
+   script=document.createElement("script");script.src=src;script.setAttribute(attribute,"1");document.head.appendChild(script);
   }
-  let script=document.querySelector('script[data-three-lab]');
-  if(script){
-   if(window.THREE){try{buildThreeLab(mission);resolve();}catch(error){reject(error);}return;}
-   let settled=false;
-   const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error("Three.js yüklemesi zaman aşımına uğradı."));}},15000);
-   script.addEventListener("load",()=>{
-    if(settled)return;settled=true;clearTimeout(timer);
-    if(!window.THREE){reject(new Error("Three.js dosyası yüklendi ancak başlatılamadı."));return;}
-    try{buildThreeLab(mission);resolve();}catch(error){reject(error);}
-   },{once:true});
-   script.addEventListener("error",()=>{
-    if(settled)return;settled=true;clearTimeout(timer);reject(new Error("Three.js CDN bağlantısı başarısız oldu."));
-   },{once:true});
-   return;
-  }
-  script=document.createElement("script");
-  script.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
-  script.dataset.threeLab="1";
   let settled=false;
-  const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error("Three.js yüklemesi zaman aşımına uğradı."));}},15000);
-  script.onload=()=>{
-   if(settled)return;settled=true;clearTimeout(timer);
-   if(!window.THREE){reject(new Error("Three.js dosyası yüklendi ancak başlatılamadı."));return;}
-   try{buildThreeLab(mission);resolve();}catch(error){reject(error);}
-  };
-  script.onerror=()=>{
-   if(settled)return;settled=true;clearTimeout(timer);reject(new Error("Three.js CDN bağlantısı başarısız oldu."));
-  };
-  document.head.appendChild(script);
+  const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error(attribute==="data-three-lab"?"Three.js yüklemesi zaman aşımına uğradı.":"GLTFLoader yüklemesi zaman aşımına uğradı."));}},20000);
+  const done=()=>{if(settled)return;settled=true;clearTimeout(timer);script.dataset.loaded="true";resolve();};
+  const fail=()=>{if(settled)return;settled=true;clearTimeout(timer);reject(new Error(attribute==="data-three-lab"?"Three.js CDN bağlantısı başarısız oldu.":"GLTFLoader CDN bağlantısı başarısız oldu."));};
+  script.addEventListener("load",done,{once:true});script.addEventListener("error",fail,{once:true});
  });
+ loadScript("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js","data-three-lab")
+  .then(()=>loadScript("https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js","data-three-lab-loader"))
+  .then(()=>{if(!window.THREE?.GLTFLoader)throw new Error("GLTFLoader başlatılamadı.");buildThreeLab(mission);})
+  .catch(error=>{const loading=$("#lab3dLoading");if(loading)loading.textContent="3D laboratuvar yüklenemedi: "+error.message;console.error("3D laboratuvar yüklenemedi:",error);});
 }
 function buildThreeLab(mission){
  const THREE=window.THREE,container=$("#lab3dCanvas");if(!container)throw new Error("3D alan bulunamadı");
@@ -705,9 +686,26 @@ function buildThreeLab(mission){
   {id:"gasA",name:"A gazı",icon:"💨",objects:[gasAJar]},
   {id:"gasB",name:"B gazı",icon:"💨",objects:[gasBJar]}
  ];
- // Laboratuvar sahnesi yukarıda Three.js ile tamamen oluşturuldu.
- // Harici GLB/GLTF yüklemesi kullanılmıyor; böylece GLTFLoader CDN hatası
- // laboratuvarın açılmasını engelleyemez ve sahne hazır olduğunda doğrudan çalışır.
+ // Gerçekçi, açık tavanlı araştırma laboratuvarı modelini yükle.
+ const labAssetLoader=new THREE.GLTFLoader();
+ labAssetLoader.load("https://cdn.3dassets.dev/assets/37185/v1/model.glb",gltf=>{
+  const model=gltf.scene;
+  const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+  if(size.x>0&&size.z>0){
+   const scaleX=22.5/size.x,scaleZ=15.5/size.z;
+   model.scale.set(scaleX,1,scaleZ);
+   model.position.set(-center.x*scaleX,-bounds.min.y,-center.z*scaleZ);
+  }
+  // Model başarılı yüklenince eski prosedürel oda kabuğunu gizle.
+  const keep=new Set([player,...targetObjects,hoodGlass,...gasDots]);
+  scene.children.forEach(object=>{if(object.isLight||keep.has(object))return;object.visible=false;});
+  model.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true;const materials=Array.isArray(object.material)?object.material:[object.material];materials.forEach(material=>{if(material){material.needsUpdate=true;}});}});
+  scene.add(model);
+  scene.userData.labEnvironment=model;
+ },undefined,error=>{
+  console.error("Gerçekçi laboratuvar modeli yüklenemedi:",error);
+  const loading=$("#lab3dLoading");if(loading)loading.textContent="Laboratuvar modeli yüklenemedi. Bağlantını kontrol edip tekrar dene.";
+ });
  const objectItems=new Map();pickupGroups.forEach(item=>item.objects.forEach(object=>objectItems.set(object,item)));
  function findNearbyLabMaterial(){raycaster.setFromCamera(new THREE.Vector2(0,0),camera);const hits=raycaster.intersectObjects(targetObjects.filter(object=>object.visible),false);const hit=hits.find(result=>result.distance<=4.2&&objectItems.has(result.object));return hit?objectItems.get(hit.object):null;}
  function dropHeldLabMaterial(){if(!heldMobileItem)return;const item=heldMobileItem;item.collected=false;item.objects.forEach(object=>{object.visible=true;});heldMobileItem=null;mobileControls?.setHeld(null);}
