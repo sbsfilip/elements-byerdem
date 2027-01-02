@@ -654,41 +654,60 @@ function buildThreeLab(mission){
  const modelLoading=$("#lab3dLoading");
  if(modelLoading)modelLoading.textContent="Gerçekçi laboratuvar modeli indiriliyor…";
  let modelLoadFinished=false;
+ const labModelController=new AbortController();
  const modelLoadTimeout=setTimeout(()=>{
   if(modelLoadFinished)return;
-  modelLoadFinished=true;
-  const loading=$("#lab3dLoading");
-  if(loading)loading.textContent="Laboratuvar modeli 60 saniyede yüklenemedi. Sunucu veya ağ bağlantısı yanıt vermiyor.";
-  console.error("Laboratuvar GLB yükleme zaman aşımı:", "https://cdn.3dassets.dev/assets/37185/v1/model.glb");
+  labModelController.abort();
+  labModelError(new Error("Laboratuvar model sunucusu 60 saniye içinde yanıt vermedi."));
  },60000);
- labAssetLoader.load((API_BASE||"").replace(/\/$/,"")+"/api/lab/model.glb",gltf=>{
-  if(modelLoadFinished)return;
-  modelLoadFinished=true;clearTimeout(modelLoadTimeout);
-  const model=gltf.scene;
-  const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
-  if(!(size.x>0&&size.y>0&&size.z>0)){
-   const loading=$("#lab3dLoading");if(loading)loading.textContent="Laboratuvar modeli indirildi ancak 3D dosyanın boyutları geçersiz.";
-   console.error("GLB model bounds geçersiz:",size);return;
-  }
-  // Modeli en-boy oranını koruyarak laboratuvar alanına sığdır.
-  const scale=Math.min(22.5/size.x,15.5/size.z,8/size.y);
-  model.scale.setScalar(scale);
-  model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
-  model.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true;const materials=Array.isArray(object.material)?object.material:[object.material];materials.forEach(material=>{if(material)material.needsUpdate=true;});}});
-  scene.add(model);scene.userData.labEnvironment=model;
-  const loading=$("#lab3dLoading");if(loading)loading.remove();
-  console.info("Gerçekçi laboratuvar modeli yüklendi.",{size,scale,meshes:model.children.length});
- },event=>{
-  if(!event||!Number.isFinite(event.total)||event.total<=0)return;
-  const percent=Math.round(event.loaded/event.total*100),loading=$("#lab3dLoading");
-  if(loading)loading.textContent="Gerçekçi laboratuvar modeli indiriliyor… %"+percent;
- },error=>{
+ const labModelUrl=(API_BASE||"").replace(/\/$/,"")+"/api/lab/model.glb";
+ const labModelError=error=>{
   if(modelLoadFinished)return;
   modelLoadFinished=true;clearTimeout(modelLoadTimeout);
   console.error("Gerçekçi laboratuvar GLB yüklenemedi:",error);
   const loading=$("#lab3dLoading");
-  if(loading)loading.textContent="3D model yüklenemedi: "+(error?.message||"Dosya sunucusuna erişilemiyor.")+" (Model aktarımı: elements-byerdem.onrender.com)";
- });
+  if(loading)loading.textContent="3D model yüklenemedi: "+(error?.message||"Bilinmeyen aktarım hatası.");
+ };
+ fetch(labModelUrl,{method:"GET",cache:"no-store",signal:labModelController.signal})
+  .then(async response=>{
+   if(!response.ok){
+    let detail="";
+    try{const body=await response.json();detail=body?.error||body?.message||"";}catch{}
+    throw new Error("Model sunucusu HTTP "+response.status+(detail?": "+detail:"")+" yanıtı verdi.");
+   }
+   const type=response.headers.get("content-type")||"";
+   if(type.includes("application/json")||type.includes("text/html")){
+    let detail="";
+    try{const body=await response.json();detail=body?.error||body?.message||"";}catch{}
+    throw new Error(detail||"Model sunucusu GLB yerine "+type+" döndürdü.");
+   }
+   return response.arrayBuffer();
+  })
+  .then(buffer=>{
+   if(modelLoadFinished)return;
+   if(buffer.byteLength<1000||new DataView(buffer).getUint32(0,true)!==0x46546c67)throw new Error("Sunucudan geçerli GLB dosyası gelmedi.");
+   labAssetLoader.parse(buffer,(API_BASE||"").replace(/\/$/,"")+"/api/lab/",gltf=>{
+    if(modelLoadFinished)return;
+    modelLoadFinished=true;clearTimeout(modelLoadTimeout);
+    const model=gltf.scene;
+    const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+    if(!(size.x>0&&size.y>0&&size.z>0)){
+     const loading=$("#lab3dLoading");if(loading)loading.textContent="Laboratuvar modeli indirildi ancak 3D dosyanın boyutları geçersiz.";
+     console.error("GLB model bounds geçersiz:",size);return;
+    }
+    const scale=Math.min(22.5/size.x,15.5/size.z,8/size.y);
+    model.scale.setScalar(scale);
+    model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+    model.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true;const materials=Array.isArray(object.material)?object.material:[object.material];materials.forEach(material=>{if(material)material.needsUpdate=true;});}});
+    scene.add(model);scene.userData.labEnvironment=model;
+    const loading=$("#lab3dLoading");if(loading)loading.remove();
+    console.info("Gerçekçi laboratuvar modeli yüklendi.",{size,scale,meshes:model.children.length});
+   },labModelError);
+  })
+  .catch(error=>{
+   if(error?.name==="AbortError"&&modelLoadFinished)return;
+   labModelError(error);
+  });
  const objectItems=new Map();pickupGroups.forEach(item=>item.objects.forEach(object=>objectItems.set(object,item)));
  function findNearbyLabMaterial(){raycaster.setFromCamera(new THREE.Vector2(0,0),camera);const hits=raycaster.intersectObjects(targetObjects.filter(object=>object.visible),false);const hit=hits.find(result=>result.distance<=4.2&&objectItems.has(result.object));return hit?objectItems.get(hit.object):null;}
  function dropHeldLabMaterial(){if(!heldMobileItem)return;const item=heldMobileItem;item.collected=false;item.objects.forEach(object=>{object.visible=true;});heldMobileItem=null;mobileControls?.setHeld(null);}
