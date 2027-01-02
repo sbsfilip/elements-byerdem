@@ -2688,3 +2688,6 @@ body.race-screen-open{overflow:hidden!important}
 @media(max-width:600px){.lab-player-inventory{bottom:9px;max-width:calc(100% - 8px)}.lab-hotbar{gap:2px;padding:4px}.lab-hotbar-slot{width:clamp(27px,8.3vw,42px);height:clamp(30px,9vw,44px);flex-basis:clamp(27px,8.3vw,42px)}.lab-hotbar-icon{font-size:clamp(16px,5vw,22px)}.lab-hotbar-slot i{font-size:7px}}
 
 .lab-mobile-look-hint{display:none!important}
+
+/* A tiny aim point (not a text overlay) for F-key material pickup. */
+.lab3d-crosshair{display:block!important;position:absolute;top:50%;left:50%;width:5px;height:5px;transform:translate(-50%,-50%);border-radius:50%;background:#fff;opacity:.85;color:transparent;font-size:0;box-shadow:0 0 3px #000;pointer-events:none}
