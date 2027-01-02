@@ -144,6 +144,86 @@ app.delete('/api/announcements/:id', (req, res) => {
 });
 
 // --------------------------------------------------
+// LAB FRIENDS AND SHARED EXPERIMENT ROOMS
+// --------------------------------------------------
+const labProfiles = new Map();
+const labRooms = new Map();
+const labInvites = new Map();
+const labCode = () => String(Math.floor(100000 + Math.random() * 900000));
+const labExpected = id => id === 'titration'
+  ? ['beaker','base','indicator','burette','acid','drop']
+  : ['chamber','gasA','gasB','open','diffuse'];
+function labRoomView(room) {
+  return {
+    code: room.code, missionId: room.missionId, startedAt: room.startedAt,
+    step: room.step, actions: room.actions,
+    participants: Object.values(room.participants).map(p => ({id:p.id,name:p.name})),
+    status: room.status
+  };
+}
+app.post('/api/lab/profile', (req,res) => {
+  const id=String(req.body?.playerId||'').slice(0,80);
+  const name=String(req.body?.name||'').trim().slice(0,24);
+  if(!id||!name)return res.status(400).json({error:'Profil adını ve kullanıcı kimliğini kontrol et.'});
+  let profile=labProfiles.get(id);
+  if(!profile) {
+    let code=labCode(); while([...labProfiles.values()].some(p=>p.code===code))code=labCode();
+    profile={id,name,code,friends:[],invites:[]};
+  }
+  profile.name=name;profile.lastSeen=Date.now();labProfiles.set(id,profile);
+  res.json({code:profile.code,name:profile.name});
+});
+app.get('/api/lab/friends/:id',(req,res)=>{
+  const p=labProfiles.get(String(req.params.id));if(!p)return res.status(404).json({error:'Profil bulunamadı.'});
+  const friends=p.friends.map(id=>{const f=labProfiles.get(id);return f?{id:f.id,name:f.name,code:f.code,online:Date.now()-(f.lastSeen||0)<45000}:null;}).filter(Boolean);
+  const invites=p.invites.map(code=>{const r=labRooms.get(code);return r?{code,missionId:r.missionId,host:r.participants[r.hostId]?.name||'Arkadaşın'}:null;}).filter(Boolean);
+  res.json({friends,invites,code:p.code});
+});
+app.post('/api/lab/friends',(req,res)=>{
+  const id=String(req.body?.playerId||''),code=String(req.body?.friendCode||'').replace(/\D/g,'').slice(0,6);
+  const p=labProfiles.get(id),f=[...labProfiles.values()].find(x=>x.code===code);
+  if(!p||!f)return res.status(404).json({error:'Bu arkadaş koduyla kayıtlı bir profil bulunamadı. Arkadaşının siteye en az bir kez girmiş olması gerekiyor.'});
+  if(f.id===id)return res.status(400).json({error:'Kendini arkadaş olarak ekleyemezsin.'});
+  if(!p.friends.includes(f.id))p.friends.push(f.id);
+  if(!f.friends.includes(p.id))f.friends.push(p.id);
+  res.json({ok:true,friend:{id:f.id,name:f.name,online:Date.now()-(f.lastSeen||0)<45000}});
+});
+app.post('/api/lab/rooms',(req,res)=>{
+  const id=String(req.body?.playerId||''),missionId=String(req.body?.missionId||'');
+  const p=labProfiles.get(id);if(!p||!['titration','diffusion'].includes(missionId))return res.status(400).json({error:'Profil veya deney bilgisi geçersiz.'});
+  let code=labCode();while(labRooms.has(code))code=labCode();
+  const room={code,missionId,hostId:id,startedAt:Date.now(),step:0,actions:[],status:'running',participants:{[id]:{id,name:p.name}}};
+  labRooms.set(code,room);res.status(201).json({room:labRoomView(room)});
+});
+app.post('/api/lab/rooms/:code/invite',(req,res)=>{
+  const room=labRooms.get(String(req.params.code)),id=String(req.body?.playerId||''),friendId=String(req.body?.friendId||'');
+  const p=labProfiles.get(id),f=labProfiles.get(friendId);
+  if(!room||!p||!f||!p.friends.includes(friendId))return res.status(404).json({error:'Arkadaş veya deney odası bulunamadı.'});
+  if(!f.invites.includes(room.code))f.invites.push(room.code);
+  res.json({ok:true});
+});
+app.post('/api/lab/invites/:code/accept',(req,res)=>{
+  const room=labRooms.get(String(req.params.code)),id=String(req.body?.playerId||''),p=labProfiles.get(id);
+  if(!room||!p||!p.invites.includes(room.code))return res.status(404).json({error:'Davet artık geçerli değil.'});
+  p.invites=p.invites.filter(c=>c!==room.code);room.participants[id]={id,name:p.name};
+  res.json({room:labRoomView(room)});
+});
+app.get('/api/lab/rooms/:code',(req,res)=>{
+  const room=labRooms.get(String(req.params.code));if(!room)return res.status(404).json({error:'Deney odası bulunamadı.'});
+  res.json({room:labRoomView(room),remaining:Math.max(0,300-Math.floor((Date.now()-room.startedAt)/1000))});
+});
+app.post('/api/lab/rooms/:code/action',(req,res)=>{
+  const room=labRooms.get(String(req.params.code)),id=String(req.body?.playerId||''),action=String(req.body?.action||'');
+  if(!room||!room.participants[id])return res.status(403).json({error:'Bu deney odasına katılmamışsın.'});
+  if(Date.now()-room.startedAt>300000){room.status='finished';return res.status(409).json({error:'Deney süresi doldu.'});}
+  const expected=labExpected(room.missionId);
+  if(action!==expected[room.step])return res.status(409).json({error:'Bu adım henüz yapılamaz. Sıradaki işlemi kontrol et.'});
+  room.actions.push({action,by:id,at:Date.now()});room.step++;
+  if(room.step===expected.length)room.status='finished';
+  res.json({room:labRoomView(room),remaining:Math.max(0,300-Math.floor((Date.now()-room.startedAt)/1000))});
+});
+
+// --------------------------------------------------
 // GEMINI KİMYA ASİSTANI
 // --------------------------------------------------
 
