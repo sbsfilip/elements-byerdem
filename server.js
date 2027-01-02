@@ -154,6 +154,10 @@ const labExpected = id => id === 'titration'
   ? ['beaker','base','indicator','burette','acid','drop']
   : ['chamber','gasA','gasB','open','diffuse'];
 function labRoomView(room) {
+  const now=Date.now();
+  for(const [id,p] of Object.entries(room.participants||{})){
+    if(now-Number(p.lastSeen||0)>5000)delete room.participants[id];
+  }
   return {
     code: room.code, missionId: room.missionId, hostId: room.hostId, startedAt: room.startedAt,
     step: room.step, actions: room.actions,
@@ -230,7 +234,7 @@ app.post('/api/lab/rooms',(req,res)=>{
   const id=String(req.body?.playerId||''),missionId=String(req.body?.missionId||'');
   const p=labProfiles.get(id);if(!p||!['titration','diffusion'].includes(missionId))return res.status(400).json({error:'Profil veya deney bilgisi geçersiz.'});
   let code=labCode();while(labRooms.has(code))code=labCode();
-  const room={code,missionId,hostId:id,startedAt:null,step:0,actions:[],status:'waiting',participants:{[id]:{id,name:p.name,avatar:p.avatar||'H',flag:p.flag||'🇹🇷',x:0,z:5,yaw:0}}};
+  const room={code,missionId,hostId:id,startedAt:null,step:0,actions:[],status:'waiting',participants:{[id]:{id,name:p.name,avatar:p.avatar||'H',flag:p.flag||'🇹🇷',x:0,z:5,yaw:0,lastSeen:Date.now()}}};
   labRooms.set(code,room);res.status(201).json({room:labRoomView(room)});
 });
 app.post('/api/lab/rooms/:code/invite',(req,res)=>{
@@ -256,7 +260,7 @@ app.post('/api/lab/invites/:inviteId/:decision',(req,res)=>{
   if(decision==='decline'){p.labInvites.splice(index,1);return res.json({ok:true,declined:true});}
   if(decision!=='accept')return res.status(400).json({error:'Geçersiz işlem.'});
   if(!room||room.status!=='waiting')return res.status(409).json({error:'Bekleme odası artık açık değil.'});
-  const spawnIndex=Object.keys(room.participants).length;room.participants[id]={id,name:p.name,avatar:p.avatar||'H',flag:p.flag||'🇹🇷',x:((spawnIndex%3)-1)*1.8,z:3-Math.floor(spawnIndex/3)*1.8,yaw:0};p.labInvites.splice(index,1);
+  const spawnIndex=Object.keys(room.participants).length;room.participants[id]={id,name:p.name,avatar:p.avatar||'H',flag:p.flag||'🇹🇷',x:((spawnIndex%3)-1)*1.8,z:3-Math.floor(spawnIndex/3)*1.8,yaw:0,lastSeen:Date.now()};p.labInvites.splice(index,1);
   res.json({room:labRoomView(room)});
 });
 app.post('/api/lab/rooms/:code/start',(req,res)=>{
@@ -271,8 +275,14 @@ app.post('/api/lab/rooms/:code/position',(req,res)=>{
   if(!room||!p)return res.status(403).json({error:'Bu deney odasına katılmamışsın.'});
   const x=Number(req.body?.x),z=Number(req.body?.z),yaw=Number(req.body?.yaw);
   if(!Number.isFinite(x)||!Number.isFinite(z)||!Number.isFinite(yaw))return res.status(400).json({error:'Konum bilgisi geçersiz.'});
-  p.x=Math.max(-10,Math.min(10,x));p.z=Math.max(-6.5,Math.min(7,z));p.yaw=yaw;
+  p.x=Math.max(-10,Math.min(10,x));p.z=Math.max(-6.5,Math.min(7,z));p.yaw=yaw;p.lastSeen=Date.now();
   res.json({ok:true});
+});
+app.post('/api/lab/rooms/:code/leave',(req,res)=>{
+  const room=labRooms.get(String(req.params.code)),id=String(req.body?.playerId||'');
+  if(!room||!room.participants?.[id])return res.json({left:false});
+  delete room.participants[id];
+  res.json({left:true});
 });
 app.get('/api/lab/rooms/:code',(req,res)=>{
   const room=labRooms.get(String(req.params.code));if(!room)return res.status(404).json({error:'Deney odası bulunamadı.'});
