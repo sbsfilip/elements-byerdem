@@ -427,7 +427,7 @@ function createLabAvatarModel_2027(THREE,person){
  add(group,new THREE.BoxGeometry(.15,.12,.025),material(0x2b7282,.5,.2),.22,1.48,.19);
  add(group,new THREE.CylinderGeometry(.012,.012,.17,8),material(0x2e4654,.4,.2),.27,1.36,.22);
  const headPhase=String(person.id||person.name||"").split("").reduce((n,ch)=>(n*31+ch.charCodeAt(0))%628,0);
- group.userData={arms,legs,headPivot,targetX:Number(person.x)||0,targetZ:Number(person.z)||0,targetYaw:Number(person.yaw)||0,walkPhase:0,headPhase,walking:false,lastFrameAt:performance.now()};
+ group.userData={arms,legs,headPivot,targetX:Number(person.x)||0,targetZ:Number(person.z)||0,targetYaw:(Number(person.yaw)||0)+Math.PI,walkPhase:0,headPhase,walking:false,lastFrameAt:performance.now()};
  group.position.set(Number(person.x)||0,0,Number(person.z)||0);group.rotation.y=Number(person.yaw)||0;return group;
 }
 function syncLabAvatarModels_2027(THREE,scene,people){
@@ -437,7 +437,7 @@ function syncLabAvatarModels_2027(THREE,scene,people){
   const id=String(p.id);active.add(id);let model=models.get(id);
   if(!model){model=createLabAvatarModel_2027(THREE,p);models.set(id,model);scene.add(model);}
   const x=Number.isFinite(Number(p.x))?Number(p.x):((index%3)-1)*1.5,z=Number.isFinite(Number(p.z))?Number(p.z):(-1-Math.floor(index/3)*1.5),u=model.userData;
-  u.targetX=x;u.targetZ=z;u.targetYaw=Number(p.yaw)||0;
+  u.targetX=x;u.targetZ=z;u.targetYaw=(Number(p.yaw)||0)+Math.PI;
  });
  for(const [id,model] of models){if(!active.has(id)){scene.remove(model);model.traverse(o=>{o.geometry?.dispose?.();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});models.delete(id);}}
  for(const model of models.values()){
@@ -484,7 +484,7 @@ function addLabInventory_2027(viewport){
  render();return inventory;
 }
 function addLabMobileControls_2027(viewport,keys,onInteract){
- const panel=document.createElement("div");panel.className="lab-mobile-controls";panel.innerHTML='<div class="lab-mobile-dpad"><button data-move="KeyW" aria-label="İleri">▲</button><div><button data-move="KeyA" aria-label="Sola">◀</button><button data-move="KeyS" aria-label="Geri">▼</button><button data-move="KeyD" aria-label="Sağa">▶</button></div></div><button class="lab-mobile-interact" type="button">F</button><span class="lab-mobile-look-hint">Etrafına bakmak için ekranda parmağını kaydır</span>';
+ const panel=document.createElement("div");panel.className="lab-mobile-controls";panel.innerHTML='<div class="lab-mobile-dpad"><button data-move="KeyW" aria-label="İleri">▲</button><div><button data-move="KeyA" aria-label="Sola">◀</button><button data-move="KeyS" aria-label="Geri">▼</button><button data-move="KeyD" aria-label="Sağa">▶</button></div></div><button class="lab-mobile-interact" type="button" aria-label="Malzeme al">✋</button><span class="lab-mobile-look-hint">Etrafına bakmak için ekranda parmağını kaydır</span>';
  viewport.appendChild(panel);
  const active=new Map();
  panel.querySelectorAll("[data-move]").forEach(button=>{
