@@ -348,7 +348,7 @@ function openExperimentWaitingRoom(room,joined){
  $("#labStartExperiment").onclick=startLabExperimentNow_2027;
  renderLabWaitingParticipants_2027(room);
  ensureThreeWaitingRoom_2027().catch(()=>{const l=$("#lab3dLoading");if(l)l.textContent="3D bekleme odası yüklenemedi. Sayfayı yenileyip tekrar dene.";});
- labPollTimer=setInterval(syncLabRoom,150);syncLabRoom();
+ labPollTimer=setInterval(syncLabRoom,250);syncLabRoom();
 }
 function renderLabWaitingParticipants_2027(room){
  const list=$("#labWaitingParticipants");if(!list)return;
@@ -382,35 +382,60 @@ function ensureThreeWaitingRoom_2027(){
  });
 }
 function createLabAvatarModel_2027(THREE,person){
- const group=new THREE.Group(),palette=[0x438ac0,0x8b64bd,0x3d9b83,0xc17a42,0xb85b78,0x568b9b];
- let hash=0;for(const ch of String(person.id||person.name||"x"))hash=(hash*31+ch.charCodeAt(0))>>>0;
- const coat=new THREE.MeshStandardMaterial({color:palette[hash%palette.length],roughness:.8}),skin=new THREE.MeshStandardMaterial({color:0xe0b18b}),dark=new THREE.MeshStandardMaterial({color:0x263744});
- const torso=new THREE.Mesh(new THREE.BoxGeometry(.55,.82,.32),coat);torso.position.y=1.15;group.add(torso);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.23,14,12),skin);head.position.y=1.78;group.add(head);
- const hair=new THREE.Mesh(new THREE.SphereGeometry(.235,14,10,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.y=1.88;group.add(hair);
- for(const x of [-.39,.39]){const arm=new THREE.Mesh(new THREE.BoxGeometry(.16,.68,.17),coat);arm.position.set(x,1.18,0);group.add(arm);}
- for(const x of [-.15,.15]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.2,.72,.22),dark);leg.position.set(x,.39,0);group.add(leg);}
+ const group=new THREE.Group(),coatMat=new THREE.MeshStandardMaterial({color:0xf0f4f2,roughness:.82}),trimMat=new THREE.MeshStandardMaterial({color:0x9db5bd,roughness:.65}),shirtMat=new THREE.MeshStandardMaterial({color:0x2e7185,roughness:.8}),skin=new THREE.MeshStandardMaterial({color:0xe0b18b}),hairMat=new THREE.MeshStandardMaterial({color:0x26313a}),pantsMat=new THREE.MeshStandardMaterial({color:0x263b4c}),shoeMat=new THREE.MeshStandardMaterial({color:0x17232b}),goggleMat=new THREE.MeshStandardMaterial({color:0x65b8ce,metalness:.45,roughness:.2}),gloveMat=new THREE.MeshStandardMaterial({color:0xdce9e8});
+ const torso=new THREE.Mesh(new THREE.BoxGeometry(.62,.86,.34),coatMat);torso.position.y=1.18;group.add(torso);
+ const shirt=new THREE.Mesh(new THREE.BoxGeometry(.25,.72,.355),shirtMat);shirt.position.set(0,1.2,.012);group.add(shirt);
+ for(const x of [-.18,.18]){const lapel=new THREE.Mesh(new THREE.BoxGeometry(.16,.58,.035),trimMat);lapel.position.set(x,1.22,.19);lapel.rotation.z=x<0?-.18:.18;group.add(lapel);}
+ for(let y=.95;y<1.48;y+=.17){const button=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),goggleMat);button.position.set(0,y,.198);group.add(button);}
+ for(const x of [-.22,.22]){const pocket=new THREE.Mesh(new THREE.BoxGeometry(.14,.15,.025),trimMat);pocket.position.set(x,1.08,.19);group.add(pocket);}
+ const headPivot=new THREE.Group();headPivot.position.y=1.67;group.add(headPivot);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.09,.1,.16,12),skin);neck.position.y=-.04;group.add(neck);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.235,16,14),skin);head.position.y=.19;headPivot.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.24,16,10,0,Math.PI*2,0,Math.PI*.56),hairMat);hair.position.y=.27;headPivot.add(hair);
+ const goggles=new THREE.Group();const lens=new THREE.Mesh(new THREE.BoxGeometry(.38,.105,.045),goggleMat);lens.position.set(0,.2,.205);goggles.add(lens);
+ const strap=new THREE.Mesh(new THREE.TorusGeometry(.23,.018,6,24),hairMat);strap.position.set(0,.2,.02);strap.scale.set(1,.42,1);goggles.add(strap);headPivot.add(goggles);
+ const arms=[],legs=[],feet=[];
+ for(const side of [-1,1]){
+  const armPivot=new THREE.Group();armPivot.position.set(side*.39,1.48,0);group.add(armPivot);
+  const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.105,.13,.55,12),coatMat);sleeve.position.y=-.27;armPivot.add(sleeve);
+  const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.09,12),trimMat);cuff.position.y=-.53;armPivot.add(cuff);
+  const glove=new THREE.Mesh(new THREE.SphereGeometry(.105,10,8),gloveMat);glove.position.set(0,-.62,.015);armPivot.add(glove);arms.push(armPivot);
+  const legPivot=new THREE.Group();legPivot.position.set(side*.15,.72,0);group.add(legPivot);
+  const leg=new THREE.Mesh(new THREE.BoxGeometry(.21,.68,.23),pantsMat);leg.position.y=-.34;legPivot.add(leg);
+  const shoe=new THREE.Mesh(new THREE.BoxGeometry(.24,.13,.38),shoeMat);shoe.position.set(0,-.68,-.07);legPivot.add(shoe);legs.push(legPivot);feet.push(shoe);
+ }
+ const badge=new THREE.Mesh(new THREE.BoxGeometry(.17,.13,.025),shirtMat);badge.position.set(.2,1.45,.19);group.add(badge);
  const canvas=document.createElement("canvas");canvas.width=512;canvas.height=128;const ctx=canvas.getContext("2d");
- ctx.fillStyle="rgba(7,23,35,.88)";ctx.beginPath();ctx.roundRect(5,8,502,112,24);ctx.fill();
- ctx.fillStyle="#fff";ctx.font="bold 38px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
- ctx.fillText(((person.flag||"")+" "+(person.name||"Oyuncu")).trim().slice(0,24),256,64);
- const texture=new THREE.CanvasTexture(canvas);const label=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));
- label.position.y=2.45;label.scale.set(2.4,.6,1);group.add(label);group.userData.labelTexture=texture;
+ ctx.fillStyle="rgba(7,23,35,.9)";ctx.beginPath();ctx.roundRect(5,8,502,112,24);ctx.fill();
+ ctx.fillStyle="#fff";ctx.font="bold 38px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(((person.flag||"")+" "+(person.name||"Araştırmacı")).trim().slice(0,24),256,64);
+ const texture=new THREE.CanvasTexture(canvas),label=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));
+ label.position.y=2.55;label.scale.set(2.4,.6,1);group.add(label);
+ group.userData={labelTexture:texture,arms,legs,headPivot,targetX:Number(person.x)||0,targetZ:Number(person.z)||0,targetYaw:Number(person.yaw)||0,lastTargetAt:performance.now(),walkPhase:0,walking:false};
  group.position.set(Number(person.x)||0,0,Number(person.z)||0);group.rotation.y=Number(person.yaw)||0;return group;
 }
 function syncLabAvatarModels_2027(THREE,scene,people){
- const models=scene.userData.remoteLabPlayers||(scene.userData.remoteLabPlayers=new Map());
- const active=new Set();
+ const models=scene.userData.remoteLabPlayers||(scene.userData.remoteLabPlayers=new Map()),active=new Set(),now=performance.now();
  (people||[]).forEach((p,index)=>{
   if(String(p.id)===String(activeRacePlayerId))return;
-  active.add(String(p.id));let model=models.get(String(p.id));
-  if(!model){model=createLabAvatarModel_2027(THREE,p);models.set(String(p.id),model);scene.add(model);}
-  const x=Number.isFinite(Number(p.x))?Number(p.x):((index%3)-1)*1.5;
-  const z=Number.isFinite(Number(p.z))?Number(p.z):(-1-Math.floor(index/3)*1.5);
-  model.position.x+=(x-model.position.x)*.35;model.position.z+=(z-model.position.z)*.35;
-  model.rotation.y=Number(p.yaw)||0;
+  const id=String(p.id);active.add(id);let model=models.get(id);
+  if(!model){model=createLabAvatarModel_2027(THREE,p);models.set(id,model);scene.add(model);}
+  const x=Number.isFinite(Number(p.x))?Number(p.x):((index%3)-1)*1.5,z=Number.isFinite(Number(p.z))?Number(p.z):(-1-Math.floor(index/3)*1.5),u=model.userData;
+  const dx=x-u.targetX,dz=z-u.targetZ,elapsed=Math.max(.05,(now-u.lastTargetAt)/1000),distance=Math.hypot(dx,dz);
+  if(distance>.012){u.walking=true;u.walkPhase+=Math.min(.7,distance/elapsed*0.11);}
+  else u.walking=false;
+  u.targetX=x;u.targetZ=z;u.targetYaw=Number(p.yaw)||0;u.lastTargetAt=now;
  });
  for(const [id,model] of models){if(!active.has(id)){scene.remove(model);model.userData.labelTexture?.dispose?.();models.delete(id);}}
+ // Called from the render loop: smooth movement between server snapshots.
+ for(const model of models.values()){
+  const u=model.userData,dx=u.targetX-model.position.x,dz=u.targetZ-model.position.z;
+  model.position.x+=dx*.19;model.position.z+=dz*.19;
+  let angle=((u.targetYaw-model.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;model.rotation.y+=angle*.2;
+  const phase=u.walkPhase;u.legs[0].rotation.x=u.walking?Math.sin(phase)*.62:0;u.legs[1].rotation.x=u.walking?-Math.sin(phase)*.62:0;
+  u.arms[0].rotation.x=u.walking?-Math.sin(phase)*.48:0;u.arms[1].rotation.x=u.walking?Math.sin(phase)*.48:0;
+  u.headPivot.rotation.y=Math.sin(now*.00075+model.id)*.12;u.headPivot.rotation.x=Math.sin(now*.0011)*.035;
+  model.position.y=u.walking?Math.abs(Math.sin(phase*2))*.035:0;
+ }
 }
 function leaveLabRoom_2027(){
  const st=activeExperimentState;if(!st?.roomCode)return;
@@ -424,6 +449,17 @@ function sendLabPosition_2027(player,yaw){
  const st=activeExperimentState;if(!st?.roomCode||!player)return;
  const now=Date.now();if(now-(st.lastPositionSentAt||0)<100)return;st.lastPositionSentAt=now;
  labRequest("/api/lab/rooms/"+encodeURIComponent(st.roomCode)+"/position",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,x:player.position.x,z:player.position.z,yaw})}).catch(()=>{});
+}
+function addLabInventory_2027(viewport){
+ const inventory=document.createElement("div");inventory.className="lab-player-inventory";
+ inventory.innerHTML='<button type="button" class="lab-inventory-toggle" aria-expanded="false">🎒 ENVANTER</button><section class="lab-inventory-panel" hidden><header><strong>ARAŞTIRMACI ENVANTERİ</strong><button type="button" aria-label="Kapat">×</button></header><p>Laboratuvar ekipmanların</p><div class="lab-inventory-items"><button type="button" class="selected" data-item="coat"><span>🥼</span><b>Laboratuvar önlüğü</b><small>Giyili</small></button><button type="button" data-item="goggles"><span>🥽</span><b>Koruyucu gözlük</b><small>Giyili</small></button><button type="button" data-item="gloves"><span>🧤</span><b>Koruyucu eldiven</b><small>Giyili</small></button><button type="button" data-item="beaker"><span>🧪</span><b>Beher</b><small>1 adet</small></button><button type="button" data-item="flask"><span>⚗️</span><b>Erlenmayer</b><small>1 adet</small></button><button type="button" data-item="notebook"><span>📓</span><b>Laboratuvar defteri</b><small>1 adet</small></button></div><div class="lab-inventory-status">Seçili ekipman: Laboratuvar önlüğü</div></section>';
+ viewport.appendChild(inventory);
+ const toggle=inventory.querySelector(".lab-inventory-toggle"),panel=inventory.querySelector(".lab-inventory-panel"),status=inventory.querySelector(".lab-inventory-status");
+ const close=()=>{panel.hidden=true;toggle.setAttribute("aria-expanded","false");};
+ toggle.onclick=()=>{panel.hidden=!panel.hidden;toggle.setAttribute("aria-expanded",String(!panel.hidden));};
+ inventory.querySelector("header button").onclick=close;
+ inventory.querySelectorAll("[data-item]").forEach(item=>item.onclick=()=>{inventory.querySelectorAll("[data-item]").forEach(x=>x.classList.remove("selected"));item.classList.add("selected");status.textContent="Seçili ekipman: "+item.querySelector("b").textContent;});
+ return inventory;
 }
 function addLabMobileControls_2027(viewport,keys,onInteract){
  const panel=document.createElement("div");panel.className="lab-mobile-controls";panel.innerHTML='<div class="lab-mobile-dpad"><button data-move="KeyW" aria-label="İleri">▲</button><div><button data-move="KeyA" aria-label="Sola">◀</button><button data-move="KeyS" aria-label="Geri">▼</button><button data-move="KeyD" aria-label="Sağa">▶</button></div></div><button class="lab-mobile-interact" type="button">E</button><span class="lab-mobile-look-hint">Etrafına bakmak için ekranda parmağını kaydır</span>';
@@ -462,7 +498,7 @@ function buildThreeWaitingRoom_2027(){
  const legs=[];for(const x of [-.15,.15]){const l=new THREE.Mesh(new THREE.BoxGeometry(.2,.72,.22),dark);l.position.set(x,.39,0);player.add(l);legs.push(l);}
  player.position.set(0,0,5);player.visible=false;scene.add(player);
  const keys={};let yaw=0,pitch=0,locked=false,frame=0,doorOpening=false,doorOpenedAt=0;
- const mobileControls=addLabMobileControls_2027(container,keys,null);if(window.matchMedia("(pointer: coarse)").matches){const enter=$("#lab3dEnter");if(enter)enter.style.display="none";}
+ const mobileControls=addLabMobileControls_2027(container,keys,null),inventoryUI=addLabInventory_2027(container);if(window.matchMedia("(pointer: coarse)").matches){const enter=$("#lab3dEnter");if(enter)enter.style.display="none";}
  let touchLook=null;
  renderer.domElement.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"){touchLook={id:e.pointerId,x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture?.(e.pointerId);}});
  renderer.domElement.addEventListener("pointermove",e=>{if(touchLook&&touchLook.id===e.pointerId){yaw-=(e.clientX-touchLook.x)*.009;pitch=Math.max(-1.1,Math.min(1.1,pitch-(e.clientY-touchLook.y)*.009));touchLook.x=e.clientX;touchLook.y=e.clientY;e.preventDefault();}});
@@ -485,7 +521,7 @@ function buildThreeWaitingRoom_2027(){
  }
  const resize=()=>{if(!container.isConnected)return;camera.aspect=container.clientWidth/container.clientHeight;camera.updateProjectionMatrix();renderer.setSize(container.clientWidth,container.clientHeight);};window.addEventListener("resize",resize);
  labThreeRenderer=renderer;labThreeScene=scene;labThreeCamera=camera;const loading=$("#lab3dLoading");if(loading)loading.remove();
- labThreeCleanup=()=>{cancelAnimationFrame(frame);document.exitPointerLock?.();renderer.domElement.removeEventListener("click",onClick);mobileControls.remove();document.removeEventListener("pointerlockchange",onLock);document.removeEventListener("mousemove",onMouse);document.removeEventListener("keydown",onKey);document.removeEventListener("keyup",offKey);window.removeEventListener("resize",resize);renderer.dispose();};
+ labThreeCleanup=()=>{cancelAnimationFrame(frame);document.exitPointerLock?.();renderer.domElement.removeEventListener("click",onClick);mobileControls.remove();document.removeEventListener("pointerlockchange",onLock);document.removeEventListener("mousemove",onMouse);document.removeEventListener("keydown",onKey);document.removeEventListener("keyup",offKey);window.removeEventListener("resize",resize);renderer.dispose();inventoryUI.remove();};
  animate();
 }
 function openExperimentRoom(room,joined){
@@ -563,7 +599,7 @@ function buildThreeLab(mission){
  player.position.set(0,0,5);player.visible=false;scene.add(player);
  const targetObjects=[beaker,flask,neck,burette,buretteTap,bottle,chamber];
  const raycaster=new THREE.Raycaster();const keys={};let yaw=0,pitch=0,locked=false,frame=0;
- const mobileControls=addLabMobileControls_2027(container,keys,()=>{const st=activeExperimentState;if(st&&!st.finished){const expected=st.mission.id==="titration"?["beaker","base","indicator","burette","acid","drop"]:["chamber","gasA","gasB","open","diffuse"];if(st.step<expected.length)useExperimentTool(expected[st.step]);}});if(window.matchMedia("(pointer: coarse)").matches){const enter=$("#lab3dEnter");if(enter)enter.style.display="none";}
+ const mobileControls=addLabMobileControls_2027(container,keys,()=>{const st=activeExperimentState;if(st&&!st.finished){const expected=st.mission.id==="titration"?["beaker","base","indicator","burette","acid","drop"]:["chamber","gasA","gasB","open","diffuse"];if(st.step<expected.length)useExperimentTool(expected[st.step]);}}),inventoryUI=addLabInventory_2027(container);if(window.matchMedia("(pointer: coarse)").matches){const enter=$("#lab3dEnter");if(enter)enter.style.display="none";}
  let touchLook=null;
  renderer.domElement.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"){touchLook={id:e.pointerId,x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture?.(e.pointerId);}});
  renderer.domElement.addEventListener("pointermove",e=>{if(touchLook&&touchLook.id===e.pointerId){yaw-=(e.clientX-touchLook.x)*.009;pitch=Math.max(-1.25,Math.min(1.25,pitch-(e.clientY-touchLook.y)*.009));touchLook.x=e.clientX;touchLook.y=e.clientY;e.preventDefault();}});
@@ -583,7 +619,7 @@ function buildThreeLab(mission){
  window.addEventListener("resize",resize);
  labThreeRenderer=renderer;labThreeScene=scene;labThreeCamera=camera;
  const loading=$("#lab3dLoading");if(loading)loading.remove();
- const dispose=()=>{cancelAnimationFrame(frame);document.exitPointerLock?.();renderer.domElement.removeEventListener("click",onClick);mobileControls.remove();document.removeEventListener("pointerlockchange",onLock);document.removeEventListener("mousemove",onMouse);document.removeEventListener("keydown",onKey);document.removeEventListener("keyup",offKey);window.removeEventListener("resize",resize);renderer.dispose();scene.traverse(o=>{o.geometry?.dispose?.();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});};
+ const dispose=()=>{cancelAnimationFrame(frame);document.exitPointerLock?.();renderer.domElement.removeEventListener("click",onClick);mobileControls.remove();document.removeEventListener("pointerlockchange",onLock);document.removeEventListener("mousemove",onMouse);document.removeEventListener("keydown",onKey);document.removeEventListener("keyup",offKey);window.removeEventListener("resize",resize);renderer.dispose();inventoryUI.remove();scene.traverse(o=>{o.geometry?.dispose?.();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});};
  labThreeCleanup=dispose;
 }
 async function useExperimentTool(tool){
@@ -604,7 +640,8 @@ function applyLabRoom(room,remaining){
  if(room.step===s.mission.steps.length&&!s.finished)finishExperimentMission(true);
 }
 async function syncLabRoom(){
- const st=activeExperimentState;if(!st||!st.roomCode||st.finished)return;
+ const st=activeExperimentState;if(!st||!st.roomCode||st.finished||st.syncInFlight)return;
+ st.syncInFlight=true;
  try{
   const d=await labRequest("/api/lab/rooms/"+encodeURIComponent(st.roomCode));const room=d.room;
   if(st.waiting){
@@ -619,7 +656,7 @@ async function syncLabRoom(){
    return;
   }
   if(room.status==="running"||room.status==="finished"){applyLabRoom(room,d.remaining);const clock=$("#experimentClock");if(clock)clock.textContent=String(Math.floor(d.remaining/60)).padStart(2,"0")+":"+String(d.remaining%60).padStart(2,"0");if(d.remaining<=0&&!st.finished)finishExperimentMission(false);}
- }catch(e){}
+ }catch(e){}finally{st.syncInFlight=false;}
 }
 function finishExperimentMission(success){
  const s=activeExperimentState;if(!s||s.finished)return;s.finished=true;clearInterval(activeExperimentTimer);clearInterval(labPollTimer);activeExperimentTimer=null;labPollTimer=null;
