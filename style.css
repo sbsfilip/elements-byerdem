@@ -2987,3 +2987,16 @@ body.race-screen-open{overflow:hidden!important}
 .quest-bottom-tip>span{font-size:22px}.quest-bottom-tip p{margin:0;color:#b9d2d9;font-size:10px;line-height:1.5}.quest-bottom-tip strong{display:block;margin-bottom:2px;color:#9cebd5;font-size:10px}
 @media(max-width:760px){.experiment-arcade-hub{padding:10px;border-radius:14px}.quest-hero{min-height:185px;padding:19px}.quest-hero-visual{flex-basis:115px;height:145px;margin:0 -18px 0 0;transform:scale(.78)}.quest-hero h2{font-size:29px}.quest-hero-copy>p{font-size:11px}.quest-hero-chips{gap:5px}.quest-hero-chips span{font-size:7px;padding:6px}.quest-dashboard{gap:6px;margin:10px 0 20px}.quest-dashboard-item{gap:7px;min-height:64px;padding:8px}.quest-dashboard-icon{width:30px;height:30px;flex-basis:30px;font-size:15px}.quest-dashboard-item small{font-size:7px}.quest-dashboard-item strong{font-size:16px}.quest-level-grid{grid-template-columns:1fr;gap:11px}.quest-level-art{height:145px}.quest-level-info{padding:14px}.quest-level-info>p{min-height:0}.quest-map-heading h3{font-size:19px}}
 @media(max-width:420px){.quest-hero-visual{position:absolute;right:-28px;opacity:.48}.quest-hero-copy{max-width:100%}.quest-hero-chips span{font-size:6px}.quest-dashboard-item{align-items:flex-start;flex-direction:column}.quest-dashboard-item>div{gap:2px}}
+
+
+/* In-level game HUD */
+.quest-game-level-label{color:#84e5d2!important;letter-spacing:1.4px!important}
+.experiment-game-window .experiment-note-game,
+.experiment-game-window .experiment-inventory,
+.experiment-game-window .experiment-progress{box-shadow:inset 0 1px #ffffff0b,0 8px 20px #06152224}
+.experiment-game-window .experiment-note-game{border-color:#3c7180;background:linear-gradient(145deg,#193d50,#142d40)}
+.experiment-game-window .experiment-game-sidebar .experiment-inventory{border-color:#3c637c;background:linear-gradient(145deg,#17384e,#122b40)}
+.experiment-game-window .experiment-game-sidebar .experiment-progress{border-color:#476b62;background:linear-gradient(145deg,#183b3e,#122e3a)}
+.experiment-game-window .experiment-step.current>span{border-color:#6de0c5;background:linear-gradient(145deg,#258f85,#216d91);box-shadow:0 0 12px #51d5bd55}
+.experiment-game-window .experiment-step.done>span{background:#246b50;color:#c6ffe0}
+.experiment-game-window .experiment-clock{box-shadow:0 0 14px #45d69a20}
