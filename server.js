@@ -254,6 +254,60 @@ app.post('/api/lab/rooms/:code/action',(req,res)=>{
   res.json({room:labRoomView(room),remaining:Math.max(0,300-Math.floor((Date.now()-room.startedAt)/1000))});
 });
 
+
+app.post('/api/lab/friends/by-id',(req,res)=>{
+  const id=String(req.body?.playerId||''),friendId=String(req.body?.friendId||'');
+  const sender=labProfiles.get(id),recipient=labProfiles.get(friendId);
+  if(!sender||!recipient)return res.status(404).json({error:'Kullanıcı profili bulunamadı.'});
+  if(id===friendId)return res.status(400).json({error:'Kendine arkadaşlık isteği gönderemezsin.'});
+  sender.friends ||= [];sender.friendRequests ||= [];sender.sentRequests ||= [];
+  recipient.friends ||= [];recipient.friendRequests ||= [];recipient.sentRequests ||= [];
+  if(sender.friends.includes(friendId))return res.status(409).json({error:'Bu kişi zaten arkadaşın.'});
+  if(sender.sentRequests.includes(friendId)||recipient.friendRequests.some(r=>r.fromId===id))return res.status(409).json({error:'Bu kişiye zaten istek gönderdin.'});
+  if(sender.friendRequests.some(r=>r.fromId===friendId))return res.status(409).json({error:'Bu kişinin sana gönderdiği isteği kabul edebilirsin.'});
+  recipient.friendRequests.push({fromId:id,createdAt:Date.now()});
+  sender.sentRequests.push(friendId);
+  res.status(201).json({ok:true,requestSent:true});
+});
+app.post('/api/race/rooms/:code/invite',(req,res)=>{
+  const code=String(req.params.code||'').replace(/\D/g,'').slice(0,6);
+  const room=liveRooms.get(code),fromId=String(req.body?.playerId||''),friendId=String(req.body?.friendId||'');
+  const sender=labProfiles.get(fromId),recipient=labProfiles.get(friendId);
+  if(!room||room.status!=='waiting')return res.status(404).json({error:'Bekleme odası bulunamadı veya yarışma başladı.'});
+  if(!room.players[fromId]||!sender||!recipient||!sender.friends?.includes(friendId))return res.status(403).json({error:'Yalnızca arkadaşlarını bu odaya davet edebilirsin.'});
+  recipient.raceInvites ||= [];
+  if(recipient.raceInvites.some(invite=>invite.roomCode===code&&invite.fromId===fromId))return res.status(409).json({error:'Bu davet zaten gönderilmiş.'});
+  recipient.raceInvites.push({id:crypto.randomUUID(),roomCode:code,fromId,fromName:sender.name,createdAt:Date.now()});
+  res.status(201).json({ok:true});
+});
+app.get('/api/race/notifications/:playerId',(req,res)=>{
+  const profile=labProfiles.get(String(req.params.playerId||''));
+  if(!profile)return res.json({invites:[]});
+  profile.raceInvites ||= [];
+  profile.raceInvites=profile.raceInvites.filter(invite=>liveRooms.get(invite.roomCode)?.status==='waiting');
+  res.json({invites:profile.raceInvites});
+});
+app.post('/api/race/invites/:inviteId/:decision',(req,res)=>{
+  const playerId=String(req.body?.playerId||''),decision=String(req.params.decision||'');
+  const profile=labProfiles.get(playerId);
+  if(!profile)return res.status(404).json({error:'Profil bulunamadı.'});
+  profile.raceInvites ||= [];
+  const index=profile.raceInvites.findIndex(invite=>invite.id===String(req.params.inviteId||''));
+  if(index<0)return res.status(404).json({error:'Davet artık geçerli değil.'});
+  const invite=profile.raceInvites[index],room=liveRooms.get(invite.roomCode);
+  if(decision==='decline'){profile.raceInvites.splice(index,1);return res.json({ok:true,declined:true});}
+  if(decision!=='accept')return res.status(400).json({error:'Geçersiz işlem.'});
+  if(!room||room.status!=='waiting')return res.status(409).json({error:'Yarışma başlamış veya sona ermiş.'});
+  if(!room.players[playerId]){
+    if(Object.keys(room.players).length>=MAX_ROOM_PLAYERS)return res.status(409).json({error:'Bekleme odası dolu.'});
+    const flags=['🇹🇷','🇬🇧','🇺🇸','🇩🇪','🇫🇷','🇮🇹','🇯🇵','🇰🇷','🇧🇷','🇨🇦','🇪🇸','🇳🇱'];
+    room.players[playerId]={id:playerId,name:profile.name,avatar:AVATARS.includes(profile.avatar)?profile.avatar:AVATARS[0],flag:flags.includes(profile.flag)?profile.flag:'🇹🇷',badges:Array.isArray(profile.badges)?profile.badges:[],score:0,answers:{},tileIndex:null,color:PLAYER_COLORS[Math.floor(Math.random()*PLAYER_COLORS.length)]};
+    assignRandomTiles(room);
+  }
+  profile.raceInvites.splice(index,1);
+  res.json({ok:true,room:roomView(room,playerId)});
+});
+
 // --------------------------------------------------
 // GEMINI KİMYA ASİSTANI
 // --------------------------------------------------
@@ -765,6 +819,24 @@ app.post('/api/race/rooms/:code/join', (req, res) => {
   }
 
   assignRandomTiles(room);
+
+  let socialProfile=labProfiles.get(id);
+  if(!socialProfile){
+    let friendCode=labCode();
+    while([...labProfiles.values()].some(profile=>profile.code===friendCode))friendCode=labCode();
+    socialProfile={id,name,code:friendCode,friends:[],friendRequests:[],sentRequests:[],invites:[],raceInvites:[]};
+  }
+  socialProfile.name=name;
+  socialProfile.avatar=avatar;
+  socialProfile.flag=flag;
+  socialProfile.badges=badges;
+  socialProfile.lastSeen=Date.now();
+  socialProfile.friends ||= [];
+  socialProfile.friendRequests ||= [];
+  socialProfile.sentRequests ||= [];
+  socialProfile.invites ||= [];
+  socialProfile.raceInvites ||= [];
+  labProfiles.set(id,socialProfile);
 
   res.json(roomView(room, id));
 });
