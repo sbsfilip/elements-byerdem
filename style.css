@@ -2648,3 +2648,14 @@ body.race-screen-open{overflow:hidden!important}
 .lab-home-invite-toast{border-color:#3e7182}
 .lab-start-experiment:disabled{opacity:.6;cursor:wait}
 @media(max-width:850px){.lab-waiting-layout{grid-template-columns:1fr;grid-template-rows:minmax(260px,55vh) minmax(0,1fr)}.lab-waiting-sidebar{display:grid;grid-template-columns:1fr 1fr;align-content:start;overflow:auto;border-left:0;border-top:1px solid #29465c;padding:10px}.lab-waiting-sidebar>.eyebrow,.lab-waiting-sidebar h3,.lab-waiting-sidebar p,.lab-waiting-participants,.lab-waiting-sidebar>small{grid-column:1/-1}.lab-waiting-spacer{display:none}.lab-start-experiment,.lab-open-friends{align-self:end}}
+
+/* Mobile touch controls for both 3D experiment rooms */
+.lab-mobile-controls{display:none;position:absolute;z-index:8;inset:auto 0 12px 0;align-items:flex-end;justify-content:space-between;padding:0 14px;pointer-events:none;touch-action:none}
+.lab-mobile-dpad{display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:auto}
+.lab-mobile-dpad>div{display:flex;gap:5px}
+.lab-mobile-dpad button,.lab-mobile-interact{display:grid;place-items:center;width:43px;height:43px;border:1px solid rgba(209,237,249,.65);border-radius:12px;background:rgba(9,32,48,.78);color:#fff;font-size:18px;font-weight:900;box-shadow:0 3px 12px #0005;touch-action:none;user-select:none;-webkit-user-select:none}
+.lab-mobile-dpad button:active,.lab-mobile-interact:active{background:rgba(40,139,112,.9);transform:scale(.96)}
+.lab-mobile-interact{pointer-events:auto;width:52px;height:52px;border-radius:50%;font-size:17px}
+.lab-mobile-look-hint{position:absolute;right:74px;bottom:7px;max-width:130px;color:#fff9;font-size:8px;text-align:right;pointer-events:none}
+.lab3d-canvas canvas{touch-action:none}
+@media(max-width:850px),(pointer:coarse){.lab-mobile-controls{display:flex}.lab3d-enter{top:44%;font-size:9px;padding:10px 12px}.lab3d-hud{top:8px}.lab3d-objective{bottom:86px}}
