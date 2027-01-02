@@ -2790,3 +2790,4 @@ body.race-screen-open{overflow:hidden!important}
  .experiment-game-backdrop .lab-mobile-drop{border:0;border-radius:9px;padding:7px 9px;background:#ffffff20;color:#fff;font-size:11px;font-weight:700}
 }
 @media(max-width:900px) and (orientation:portrait){.experiment-game-backdrop .lab-mobile-joystick{width:108px;height:108px}.experiment-game-backdrop .lab-mobile-joystick-ring{width:96px;height:96px}}
+@media(max-width:900px) and (orientation:portrait){.experiment-game-backdrop .lab-mobile-joystick{margin-bottom:30px!important}}
