@@ -583,19 +583,7 @@ function buildThreeLab(mission){
  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(container.clientWidth,container.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;container.appendChild(renderer.domElement);
  scene.add(new THREE.HemisphereLight(0xffffff,0x8b9695,1.75));const light=new THREE.DirectionalLight(0xffffff,2.6);light.position.set(-5,10,7);light.castShadow=true;scene.add(light);
  const mat=(color,rough=.75,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
- const tileCanvas=document.createElement("canvas");tileCanvas.width=256;tileCanvas.height=256;const tileCtx=tileCanvas.getContext("2d");tileCtx.fillStyle="#eeeDE5";tileCtx.fillRect(0,0,256,256);tileCtx.strokeStyle="#c9c7bd";tileCtx.lineWidth=3;tileCtx.strokeRect(2,2,252,252);tileCtx.strokeStyle="#f8f8f3";tileCtx.lineWidth=2;tileCtx.strokeRect(7,7,242,242);
- const tileTexture=new THREE.CanvasTexture(tileCanvas);tileTexture.wrapS=tileTexture.wrapT=THREE.RepeatWrapping;tileTexture.repeat.set(24,24);
- const floor= new THREE.Mesh(new THREE.PlaneGeometry(24,24),new THREE.MeshStandardMaterial({map:tileTexture,roughness:.88}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
  function box(x,y,z,w,h,d,color){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
- // Laboratory room
- box(0,5.2,-8,24,10,.35,0xf3f5f4);box(-12,5.2,0,.35,10,16,0xf3f5f4);box(12,5.2,0,.35,10,16,0xf3f5f4);box(0,10.3,0,24,.25,16,0xf8f9f7);
- for(let x=-9;x<=9;x+=6){box(x,4.4,-7.78,3.7,3.4,.08,0x8ab4c5);box(x,4.4,-7.7,3.82,.08,.12,0xffffff);}
- // benches, drawers, shelves and sinks
- for(const z of [-4,1]){
-  box(-3.6,.95,z,5.5,.18,1.7,0xdce3e2);box(-3.6,.47,z-.55,.16,.9,.16,0x9aa8a6);box(-3.6,.47,z+.55,.16,.9,.16,0x9aa8a6);box(-3.6,.4,z,5.2,.12,1.55,0x9aa8a6);
-  box(3.8,.95,z,5.2,.18,1.7,0xdce3e2);box(3.8,.47,z-.55,.16,.9,.16,0x9aa8a6);box(3.8,.47,z+.55,.16,.9,.16,0x9aa8a6);
- }
- for(let y=1.5;y<4.4;y+=1.2){box(10,y,-3,1.5,.08,5,0x52666b);for(let z=-4.8;z<-.5;z+=.85){const jar=new THREE.Mesh(new THREE.CylinderGeometry(.18,.2,.55,16),mat(0x8cb8c2,.2));jar.position.set(9.7,y+.3,z);scene.add(jar);}}
  // Lab apparatus placed on central bench
  const glass=new THREE.MeshPhysicalMaterial({color:0xa8e4ee,transparent:true,opacity:.35,roughness:.08,metalness:0,side:THREE.DoubleSide});
  const beaker=new THREE.Mesh(new THREE.CylinderGeometry(.42,.34,.9,32,1,true),glass);beaker.position.set(-2.4,1.55,-2);scene.add(beaker);
@@ -607,29 +595,8 @@ function buildThreeLab(mission){
  const chamber=box(3.8,1.55,-2,1.4,1.1,1.2,0x9ec6d0);
  const gasDots=[];
  for(let n=0;n<35;n++){const dot=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),mat(n%2?0x3f8ee8:0xc45ed5));dot.position.set(3.35+Math.random()*.9,1.2+Math.random()*.7,-2.45+Math.random()*.9);scene.add(dot);gasDots.push(dot);}
- // Richer laboratory architecture, stainless work areas and realistic equipment
- for(const side of [-1,1])for(const z of [-4,0,4]){const x=side*10.65;box(x,.62,z,1.05,1.15,2.5,0xe1e6e4);box(x-side*.54,.62,z,.055,1.05,2.3,0xaab9b9);for(let n=0;n<3;n++)box(x-side*.55,.28+n*.34,z,.045,.025,1.7,0x91a6a8,.35,.5);}
- for(const x of [-6,0,6]){box(x,3.35,-3,2.4,.16,1.25,0xe4e9e7,.4,.45);box(x,3.22,-3,1.8,.08,.9,0x9bd0d4,.25,.4);const glow=new THREE.PointLight(0xc9f2ff,.65,7);glow.position.set(x,3,-3);scene.add(glow);box(x,9.85,0,3.2,.12,2.2,0xdde9e7,.28,.25);}
- for(const x of [-5.5,5.5]){box(x,.99,1.8,1.3,.08,.9,0x879da0,.28,.7);box(x,.92,1.8,.88,.035,.55,0x253d45,.28,.5);const tap= new THREE.Mesh(new THREE.TorusGeometry(.18,.035,8,20,Math.PI),mat(0xb4c6c5,.25,.8));tap.position.set(x,.99,1.42);tap.rotation.z=Math.PI;scene.add(tap);box(x,1.45,1.35,.08,.85,.08,0xb4c6c5,.28,.7);}
- for(let y=2.4;y<5.8;y+=1.45){box(10.55,y,-2,1.05,.1,4.8,0x6b8589,.38,.35);for(let z=-3.8;z<=-.5;z+=.82){const jar=new THREE.Mesh(new THREE.CylinderGeometry(.15,.17,.48,18),new THREE.MeshPhysicalMaterial({color:0x9edce4,transparent:true,opacity:.45,roughness:.08}));jar.position.set(10.1,y+.32,z);scene.add(jar);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.08,16),mat(0xe3b85d,.35,.2));cap.position.set(10.1,y+.6,z);scene.add(cap);}}
- for(const z of [-5.5,5.5]){box(0,9.35,z,20,.22,.34,0x71878a,.38,.55);for(let x=-9;x<=9;x+=3)box(x,9.15,z,.12,.35,.12,0x9baeb0,.3,.65);}
- box(0,9.55,-7.6,5,.35,.8,0x667c81,.45,.5);box(-9.7,2.4,3.8,.18,1.55,1.35,0xb7d1d0,.4,.2);box(-9.58,2.4,3.8,.08,1.22,1.08,0x3e8c86,.35,.2);box(-9.4,3.35,3.8,.65,.08,.65,0xd7e2df,.35,.3);box(-8.7,3.1,3.8,.08,1.6,.08,0xb4c6c5,.28,.7);box(-8.35,3.9,3.8,.75,.08,.08,0xb4c6c5,.28,.7);
- for(let i=0;i<8;i++){const x=-5.2+i*.42,tube=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.62,14),new THREE.MeshPhysicalMaterial({color:[0x7bc8db,0xd98ab0,0x8ed2a9,0xe6c36b][i%4],transparent:true,opacity:.68,roughness:.12}));tube.position.set(x,1.48,-3.45);scene.add(tube);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.09,12),mat(0xe8edf0,.35));cap.position.set(x,1.84,-3.45);scene.add(cap);}
-
- // Central preparation / experiment workbench
- box(0,.82,.25,5.8,.22,2.15,0xe0e5e3);box(0,.96,.25,5.65,.12,2.02,0xf5f7f4);
- for(const x of [-2.45,2.45])for(const z of [-.55,1.05])box(x,.42,z,.16,.82,.16,0x82999b);
- box(0,.72,1.34,5.45,.08,.08,0x35c8bb);
- // Wall-mounted safety rules board
- const boardCanvas=document.createElement("canvas");boardCanvas.width=1024;boardCanvas.height=640;
- const bctx=boardCanvas.getContext("2d");bctx.fillStyle="#102f3c";bctx.fillRect(0,0,1024,640);bctx.fillStyle="#1c5360";bctx.fillRect(18,18,988,604);
- bctx.fillStyle="#e8fbf6";bctx.font="bold 54px Arial";bctx.fillText("LABORATUVAR KURALLARI",52,95);bctx.fillStyle="#5ce0c4";bctx.fillRect(52,120,920,7);bctx.font="bold 31px Arial";bctx.fillStyle="#ffffff";
- ["1. Koruyucu gözlük ve önlük kullan.","2. Kimyasallara doğrudan dokunma veya koklama.","3. Asitleri daima dikkatlice ve yavaşça ekle.","4. Çeker ocak dışında uçucu madde kullanma.","5. Dökülme ve kazaları hemen bildir.","6. Deney sonunda tezgâhı temiz bırak."].forEach((t,i)=>bctx.fillText(t,58,190+i*68));
- const boardTexture=new THREE.CanvasTexture(boardCanvas);const safetyBoard=new THREE.Mesh(new THREE.PlaneGeometry(5.5,3.45),new THREE.MeshBasicMaterial({map:boardTexture}));safetyBoard.position.set(0,5,-7.72);scene.add(safetyBoard);box(0,5,-7.82,5.72,3.65,.12,0x183d4b);
- // Functional fume hood; press E nearby to raise/lower the glass sash
- box(-8.5,1.18,-1.2,3.8,.22,2.5,0x314b57);box(-8.5,2.35,-2.25,3.8,2.25,.18,0x47636b);box(-8.5,3.48,-1.25,3.8,.14,2.35,0x223e49);box(-8.5,2.25,-.02,3.8,.12,.12,0x56c8c1);
+ // Deney etkileşimi için çeker ocak cam kapağı; oda geometrisi GLB modelinden gelir.
  const hoodGlass=new THREE.Mesh(new THREE.BoxGeometry(3.25,1.35,.08),new THREE.MeshPhysicalMaterial({color:0x9ddde8,transparent:true,opacity:.34,roughness:.08,side:THREE.DoubleSide}));hoodGlass.position.set(-8.5,2.55,-.02);scene.add(hoodGlass);
- box(-8.5,1.25,-1.18,3.25,.08,1.9,0x9cb5b8);const hoodLamp=new THREE.PointLight(0x8ee9e2,1.05,6);hoodLamp.position.set(-8.5,3.1,-1.1);scene.add(hoodLamp);
  // Labelled acid, base, indicator and gas reagent jars on the prep bench
  function makeReagentJar(x,y,z,color,label){
   const jar=new THREE.Mesh(new THREE.CylinderGeometry(.22,.24,.62,20),new THREE.MeshPhysicalMaterial({color:0xb9e5e8,transparent:true,opacity:.48,roughness:.1,side:THREE.DoubleSide}));jar.position.set(x,y,z);scene.add(jar);
@@ -639,14 +606,6 @@ function buildThreeLab(mission){
   const tag=new THREE.Mesh(new THREE.PlaneGeometry(.48,.19),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(tagCanvas),transparent:true}));tag.position.set(x,y,z+.245);scene.add(tag);return jar;
  }
  const baseJar=makeReagentJar(10.1,2.85,-3.55,0x4b9fe2,"BAZ"),indicatorJar=makeReagentJar(10.1,2.85,-2.35,0xe779ad,"İNDİKATÖR"),acidJar=makeReagentJar(10.1,2.85,-1.15,0xe6b84e,"ASİT"),gasAJar=makeReagentJar(10.1,4.3,-3.0,0x4d9fe8,"A GAZI"),gasBJar=makeReagentJar(10.1,4.3,-1.7,0xc46be0,"B GAZI");
- // Extra glassware, scales and vial racks
- for(let i=0;i<6;i++){const tube=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.56,14),new THREE.MeshPhysicalMaterial({color:[0x72c9df,0xe68cb4,0x9edb9c,0xe7c36d][i%4],transparent:true,opacity:.72}));tube.position.set(-2.2+i*.38,1.42,-3.55);scene.add(tube);}
- box(5.1,1.12,-3.1,1.35,.12,.85,0x9aadb0);box(5.1,1.22,-3.1,1.05,.08,.62,0x263f4a);
- for(let i=0;i<4;i++){const vial=new THREE.Mesh(new THREE.CylinderGeometry(.13,.14,.5,16),mat([0x6fc6df,0xe3a1bd,0x9fd6a5,0xe6c66d][i],.25));vial.position.set(4.72+i*.25,1.52,-3.1);scene.add(vial);}
- for(const x of [-7,-2.5,2.5,7]){box(x,9.92,-.5,2.4,.08,.42,0x8de5dc,.25,.3);const lamp=new THREE.PointLight(0xb6f4ef,.55,8);lamp.position.set(x,8.9,-.5);scene.add(lamp);}
- // Door, safety shower and wall clock
- box(-8,1.6,7.8,2.2,3.2,.2,0x49616b);box(-8,1.6,7.65,1.8,2.9,.08,0x9cb6b6);
- box(8,2.1,7.5,.6,4,.5,0x6c9a91);const clock=new THREE.Mesh(new THREE.CircleGeometry(.55,32),mat(0xf5f1df));clock.position.set(0,5.4,-7.78);scene.add(clock);
  gasDots.forEach(dot=>dot.visible=false);
  scene.userData.labProps={beakerLiquid,gasDots};
  // Third-person student avatar
@@ -663,10 +622,7 @@ function buildThreeLab(mission){
  const footR=footL.clone();footR.position.x=.15;player.add(footR);
  player.position.set(0,0,5);player.visible=false;scene.add(player);
  // Collision map: only solid furniture is blocked; open aisles and wall edges remain walkable.
- let labObstacles=[
-  [-6.42,-.78,-4.88,-3.12],[-6.42,-.78,.12,1.88],[1.18,6.42,-4.88,-3.12],[1.18,6.42,.12,1.88],[-2.94,2.94,-.90,1.40],
-  [-11.25,-10.05,-5.25,-2.75],[-11.25,-10.05,-1.25,1.25],[-11.25,-10.05,2.75,5.25],[10.05,11.25,-5.25,-2.75],[10.05,11.25,-1.25,1.25],[10.05,11.25,2.75,5.25],[-10.48,-6.52,-2.48,.08]
- ];
+ let labObstacles=[];
  let labBounds={minX:-11.78,maxX:11.78,minZ:-7.78,maxZ:7.78};
  function labBlockedAt(x,z){
   const r=.30;
@@ -718,11 +674,9 @@ function buildThreeLab(mission){
   const scale=Math.min(22.5/size.x,15.5/size.z,8/size.y);
   model.scale.setScalar(scale);
   model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
-  const keep=new Set([player,...targetObjects,hoodGlass,...gasDots]);
-  scene.children.forEach(object=>{if(object.isLight||keep.has(object))return;object.visible=false;});
   model.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true;const materials=Array.isArray(object.material)?object.material:[object.material];materials.forEach(material=>{if(material)material.needsUpdate=true;});}});
   scene.add(model);scene.userData.labEnvironment=model;
-  // Yükleme göstergesi GLB dosyası başarıyla gelene kadar görünür kalır.
+  const loading=$("#lab3dLoading");if(loading)loading.remove();
   console.info("Gerçekçi laboratuvar modeli yüklendi.",{size,scale,meshes:model.children.length});
  },event=>{
   if(!event||!Number.isFinite(event.total)||event.total<=0)return;
@@ -762,7 +716,6 @@ function buildThreeLab(mission){
  const resize=()=>{if(!container.isConnected)return;camera.aspect=container.clientWidth/container.clientHeight;camera.updateProjectionMatrix();renderer.setSize(container.clientWidth,container.clientHeight);};
  window.addEventListener("resize",resize);
  labThreeRenderer=renderer;labThreeScene=scene;labThreeCamera=camera;
- const loading=$("#lab3dLoading");if(loading)loading.remove();
  const dispose=()=>{cancelAnimationFrame(frame);document.exitPointerLock?.();renderer.domElement.removeEventListener("click",onClick);mobileControls.remove();document.removeEventListener("pointerlockchange",onLock);document.removeEventListener("mousemove",onMouse);document.removeEventListener("keydown",onKey);document.removeEventListener("keyup",offKey);window.removeEventListener("resize",resize);renderer.dispose();scene.traverse(o=>{o.geometry?.dispose?.();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});};
  labThreeCleanup=dispose;
 }
