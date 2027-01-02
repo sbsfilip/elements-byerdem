@@ -515,12 +515,25 @@ function renderProfile(){
  $("#copyLabFriendCode").onclick=()=>{const code=$("#myLabFriendCode").textContent;if(code&&code!=="Yükleniyor…")navigator.clipboard?.writeText(code);};
  if(current)refreshLabFriends();else{$("#labFriendList").textContent="Önce profil adını kaydet.";}
 }
+function showLabFriendProfile_2027(friend){
+ document.querySelector(".race-participant-profile-layer")?.remove();
+ const layer=document.createElement("div");layer.className="race-participant-profile-layer";
+ layer.innerHTML='<section class="race-participant-profile" role="dialog" aria-modal="true" aria-label="Arkadaş profili"><button type="button" class="race-participant-profile-close" aria-label="Kapat">×</button><div class="race-participant-profile-kicker">✦ ELEMENTS MEMBER</div><div class="race-participant-profile-avatar"><strong>'+escapeHTML(friend.avatar||"H")+'</strong><span>'+escapeHTML(friend.flag||"🇹🇷")+'</span></div><h2>'+escapeHTML(friend.name||"İsimsiz kullanıcı")+'</h2><div class="race-participant-profile-hint">'+(friend.online?"● Çevrimiçi":"○ Çevrimdışı")+'</div></section>';
+ document.body.appendChild(layer);
+ const close=()=>{layer.remove();document.removeEventListener("keydown",onKey);};
+ const onKey=event=>{if(event.key==="Escape")close();};
+ layer.querySelector(".race-participant-profile-close").onclick=close;
+ layer.addEventListener("click",event=>{if(event.target===layer)close();});
+ document.addEventListener("keydown",onKey);
+}
 async function refreshLabFriends(){
  try{
   const me=await registerLabProfile();if(!me)return;
   const data=await labRequest("/api/lab/friends/"+encodeURIComponent(activeRacePlayerId));
   const code=$("#profileFriendCode");if(code){code.textContent=data.code;code.dataset.code=data.code;}
-  const list=$("#labFriendList");if(list)list.innerHTML=data.friends.length?data.friends.map(f=>'<div class="lab-friend-row"><div><strong>'+escapeHTML(f.name)+'</strong><small>'+(f.online?"● Çevrimiçi":"○ Çevrimdışı")+'</small></div></div>').join(""):'<p class="muted small">Henüz bir arkadaşın yok.</p>';
+  const list=$("#labFriendList");if(list)list.innerHTML=data.friends.length?data.friends.map(f=>'<div class="lab-friend-row"><div><strong>'+escapeHTML(f.name)+'</strong><small>'+(f.online?"● Çevrimiçi":"○ Çevrimdışı")+'</small></div><div class="lab-friend-actions"><button type="button" class="lab-friend-profile-button" data-open-friend-profile="'+escapeHTML(f.id)+'" aria-label="Arkadaşın profilini aç" title="Profili aç">Profil</button><button type="button" class="lab-friend-remove-button" data-remove-friend="'+escapeHTML(f.id)+'" aria-label="Arkadaşı kaldır" title="Arkadaşı kaldır">🗑</button></div></div>').join(""):'<p class="muted small">Henüz bir arkadaşın yok.</p>';
+  list?.querySelectorAll("[data-open-friend-profile]").forEach(b=>b.onclick=()=>{const f=data.friends.find(x=>String(x.id)===b.dataset.openFriendProfile);if(f)showLabFriendProfile_2027(f);});
+  list?.querySelectorAll("[data-remove-friend]").forEach(b=>b.onclick=async()=>{const f=data.friends.find(x=>String(x.id)===b.dataset.removeFriend);if(!f||!confirm(f.name+" arkadaş listesinden kaldırılsın mı?"))return;b.disabled=true;try{await labRequest("/api/lab/friends/"+encodeURIComponent(f.id)+"/remove",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId})});const m=$("#labFriendMessage");if(m)m.textContent=f.name+" arkadaş listesinden kaldırıldı.";await refreshLabFriends();}catch(e){b.disabled=false;const m=$("#labFriendMessage");if(m)m.textContent=e.message;}});
   const requests=$("#labFriendRequests");
   if(requests)requests.innerHTML=data.requests.length?'<h3>Arkadaşlık istekleri</h3>'+data.requests.map(r=>'<div class="lab-invite-row friend-request-row"><span><strong>'+escapeHTML(r.name)+'</strong> arkadaş olmak istiyor.</span><div><button type="button" class="btn" data-friend-accept="'+escapeHTML(r.id)+'">Kabul Et</button><button type="button" class="btn secondary" data-friend-decline="'+escapeHTML(r.id)+'">Reddet</button></div></div>').join(""):"";
   requests?.querySelectorAll("[data-friend-accept]").forEach(b=>b.onclick=async()=>{try{await labRequest("/api/lab/friend-requests/"+encodeURIComponent(b.dataset.friendAccept)+"/accept",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId})});const m=$("#labFriendMessage");if(m)m.textContent="Arkadaşlık isteği kabul edildi.";await refreshLabFriends();}catch(e){const m=$("#labFriendMessage");if(m)m.textContent=e.message;}});
@@ -1374,7 +1387,7 @@ function showRaceParticipantProfile_2027(player,roomCode){
     '<div class="race-participant-profile-kicker">✦ ELEMENTS MEMBER</div>'+
     '<div class="race-participant-profile-avatar" style="--player-color:'+escapeHTML(player.color||"#7657E8")+'"><strong>'+escapeHTML(player.avatar||"H")+'</strong><span>'+escapeHTML(player.flag||"🇹🇷")+'</span></div>'+
     '<h2>'+escapeHTML(player.name||"İsimsiz kullanıcı")+'</h2>'+
-    '<div class="race-participant-profile-details"><div><span>YARIŞMA PUANI</span><strong>'+Number(player.score||0)+'</strong></div><button type="button" class="race-profile-add-friend" id="raceProfileAddFriend">Arkadaş Ekle</button></div>'+
+    '<div class="race-participant-profile-details"><div class="race-profile-score"><span>YARIŞMA PUANI</span><strong>'+Number(player.score||0)+'</strong></div><button type="button" class="race-profile-add-friend" id="raceProfileAddFriend">Arkadaş Ekle</button></div>'+
     '<div class="race-participant-badges"><span class="race-participant-badges-title">KAZANILAN ROZETLER</span>'+((player.badges||[]).length?(player.badges||[]).map(b=>'<span class="race-participant-badge" title="'+escapeHTML(b.name)+'"><strong>'+escapeHTML(b.icon)+'</strong><small>'+escapeHTML(b.name)+'</small></span>').join(""):'<p class="race-participant-no-badges">Henüz kazanılmış rozet yok.</p>')+'</div>'+
     '<div class="race-participant-profile-hint">Katılımcının profilinde herkese açık olan bilgiler.</div>'+
     '</section>';
@@ -1458,7 +1471,7 @@ function renderRaceRoom(room){
   let stage="";
   if(room.status==="waiting"){
     stage='<div class="race-waiting-grid-wrap"><div class="race-table-heading"><span>CANLI KATILIMCILAR</span><strong>'+players.length+' / 118</strong></div><div class="race-periodic-grid">'+table+'</div></div>' +
-    '<aside class="race-side-panel"><div class="eyebrow">YARIŞMA KURALLARI</div><ul><li>Toplam <strong>25 soru</strong></li><li>Her soru için <strong>10 saniye</strong></li><li>Doğru cevap <strong>4 puan</strong></li><li>En yüksek puan <strong>100</strong></li><li>Her soruda tek cevap hakkı</li></ul><div class="race-side-players">'+players.length+' oyuncu odada</div><section class="race-invite-notifications" id="raceInviteNotifications"><h3>BİLDİRİMLER</h3><p>Bildirimler kontrol ediliyor…</p></section>'+
+    '<aside class="race-side-panel"><div class="eyebrow">YARIŞMA KURALLARI</div><ul><li>Toplam <strong>25 soru</strong></li><li>Her soru için <strong>10 saniye</strong></li><li>Doğru cevap <strong>4 puan</strong></li><li>En yüksek puan <strong>100</strong></li><li>Her soruda tek cevap hakkı</li></ul><div class="race-side-players">'+players.length+' oyuncu odada</div>'+
     (isAdmin?'<button class="btn race-start-button" id="startRaceNow">YARIŞMAYI BAŞLAT</button>':'<div class="waiting-note">Yönetici yarışmayı başlatana kadar bekle.</div>')+'</aside>';
   }else if(room.status==="running"){
     stage='<section class="race-question-stage"><div class="race-timer">'+String(room.remainingSeconds).padStart(2,"0")+'<small> SANİYE</small></div><div class="quiz-top"><span>SORU '+(room.questionIndex+1)+' / '+room.questionCount+'</span><span>+4 PUAN</span></div><h2 class="race-question">'+escapeHTML(room.question.q)+'</h2>'+
@@ -1519,7 +1532,7 @@ async function submitRaceAnswer(choice){
 }
 async function pollRaceRoom(){
   if(!activeRaceCode)return;
-  try{const room=await raceRequest("/api/race/rooms/"+activeRaceCode+"?playerId="+encodeURIComponent(activeRacePlayerId));if(room.status==="finished")recordFinishedRace(room);renderRaceRoom(room);if(room.status==="waiting")syncRaceInviteNotifications_2027();if(room.status==="finished")stopRacePolling();}
+  try{const room=await raceRequest("/api/race/rooms/"+activeRaceCode+"?playerId="+encodeURIComponent(activeRacePlayerId));if(room.status==="finished")recordFinishedRace(room);renderRaceRoom(room);if(room.status==="finished")stopRacePolling();}
   catch(error){stopRacePolling();const node=$("#raceFullscreen");if(node)node.innerHTML='<section class="race-screen-shell"><p class="race-error">'+escapeHTML(error.message)+'</p></section>';}
 }
 function startRacePolling(){stopRacePolling();pollRaceRoom();racePollTimer=setInterval(pollRaceRoom,1000);}
