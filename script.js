@@ -629,7 +629,7 @@ function buildThreeLab(mission){
  const onKey=e=>{keys[e.code]=true;if(["KeyW","KeyA","KeyS","KeyD","Space","KeyF"].includes(e.code))e.preventDefault();if(e.code==="KeyE"&&!e.repeat)useNextLabStep();if(e.code==="KeyF"&&!e.repeat)pickupLabMaterial();if(e.code==="KeyG"&&!e.repeat)dropHeldLabMaterial();};
  const offKey=e=>{keys[e.code]=false;};
  const onMouse=e=>{if(!locked)return;yaw-=e.movementX*.0022;pitch-=e.movementY*.0022;pitch=Math.max(-1.25,Math.min(1.25,pitch));};
- const onLock=()=>{locked=document.pointerLockElement===renderer.domElement;const b=$("#lab3dEnter");if(b)b.style.display=locked?"none":"block";};
+ const onLock=()=>{locked=document.pointerLockElement===renderer.domElement;};
  const onClick=()=>{renderer.domElement.requestPointerLock?.();};
  renderer.domElement.addEventListener("click",onClick);document.addEventListener("pointerlockchange",onLock);document.addEventListener("mousemove",onMouse);document.addEventListener("keydown",onKey);document.addEventListener("keyup",offKey);
  
