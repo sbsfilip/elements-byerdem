@@ -3024,3 +3024,5 @@ body.race-screen-open{overflow:hidden!important}
 .experiment-game-window .experiment-game-viewport{isolation:isolate}
 .experiment-game-window .experiment-game-viewport canvas{display:block;outline:0}
 @media(max-width:900px){.lab-interaction-prompt,.lab-held-prompt{bottom:142px;max-width:calc(100% - 24px);white-space:normal;text-align:center;font-size:10px}.lab-held-prompt{bottom:105px}}
+
+.lab-mobile-step{position:absolute;right:18px;bottom:88px;z-index:10;padding:12px 16px;border:1px solid #7ce4d0;border-radius:12px;background:linear-gradient(135deg,#197e79,#235f8b);color:#fff;font-size:11px;font-weight:950;box-shadow:0 8px 20px #0006;pointer-events:auto;touch-action:manipulation}.lab-mobile-step[hidden]{display:none!important}@media(max-width:900px){.lab-mobile-step{right:14px;bottom:160px}}
