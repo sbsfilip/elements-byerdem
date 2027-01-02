@@ -551,23 +551,41 @@ function openExperimentRoom(room,joined){
 function closeExperimentMission(){leaveLabRoom_2027();clearInterval(activeExperimentTimer);clearInterval(labPollTimer);activeExperimentTimer=null;labPollTimer=null;if(labThreeCleanup)labThreeCleanup();labThreeCleanup=null;labThreeRenderer=null;labThreeScene=null;activeExperimentState=null;const h=$("#experimentSimulationHost");if(h)h.innerHTML="";}
 function ensureThreeLab(mission){
  return new Promise((resolve,reject)=>{
-  const addScript=(src,marker,ready,done)=>{
-   if(ready()){done();return;}
-   let el=document.querySelector('script['+marker+']');
-   if(el){
-    el.addEventListener("load",()=>{if(ready())done();else reject(new Error("3D bileşeni yüklendi ancak başlatılamadı: "+src));},{once:true});
-    el.addEventListener("error",()=>reject(new Error("3D bileşeni indirilemedi: "+src)),{once:true});
-    return;
-   }
-   el=document.createElement("script");el.src=src;el.setAttribute(marker,"1");
-   el.onload=()=>{if(ready())done();else reject(new Error("3D bileşeni beklenen özelliği sağlamadı: "+src));};
-   el.onerror=()=>reject(new Error("3D bileşeni indirilemedi: "+src));
-   document.head.appendChild(el);
+  // Bu laboratuvar sahnesi GLTF modeli kullanmıyor; yalnızca Three.js gerekiyor.
+  // GLTFLoader'ı ayrıca indirmek, CDN engellendiğinde çalışan laboratuvarı da durduruyordu.
+  if(window.THREE){
+   try{buildThreeLab(mission);resolve();}catch(error){reject(error);}
+   return;
+  }
+  let script=document.querySelector('script[data-three-lab]');
+  if(script){
+   if(window.THREE){try{buildThreeLab(mission);resolve();}catch(error){reject(error);}return;}
+   let settled=false;
+   const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error("Three.js yüklemesi zaman aşımına uğradı."));}},15000);
+   script.addEventListener("load",()=>{
+    if(settled)return;settled=true;clearTimeout(timer);
+    if(!window.THREE){reject(new Error("Three.js dosyası yüklendi ancak başlatılamadı."));return;}
+    try{buildThreeLab(mission);resolve();}catch(error){reject(error);}
+   },{once:true});
+   script.addEventListener("error",()=>{
+    if(settled)return;settled=true;clearTimeout(timer);reject(new Error("Three.js CDN bağlantısı başarısız oldu."));
+   },{once:true});
+   return;
+  }
+  script=document.createElement("script");
+  script.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+  script.dataset.threeLab="1";
+  let settled=false;
+  const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error("Three.js yüklemesi zaman aşımına uğradı."));}},15000);
+  script.onload=()=>{
+   if(settled)return;settled=true;clearTimeout(timer);
+   if(!window.THREE){reject(new Error("Three.js dosyası yüklendi ancak başlatılamadı."));return;}
+   try{buildThreeLab(mission);resolve();}catch(error){reject(error);}
   };
-  const boot=()=>{try{buildThreeLab(mission);resolve();}catch(e){reject(e);}};
-  addScript("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js","data-three-lab",()=>!!window.THREE,()=>{
-   addScript("https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js","data-lab-gltf",()=>!!window.THREE?.GLTFLoader,boot);
-  });
+  script.onerror=()=>{
+   if(settled)return;settled=true;clearTimeout(timer);reject(new Error("Three.js CDN bağlantısı başarısız oldu."));
+  };
+  document.head.appendChild(script);
  });
 }
 function buildThreeLab(mission){
