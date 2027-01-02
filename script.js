@@ -325,18 +325,104 @@ function renderExperiment(){
 }
 function chooseExperimentMode(id){
  const m=experimentMissions.find(x=>x.id===id);if(!m)return;
- const host=$("#experimentSimulationHost");
- host.innerHTML='<div class="experiment-simulation-backdrop"><section class="experiment-mode-dialog"><button class="experiment-close" id="closeModeChoice">×</button><div class="eyebrow">LABORATUVAR MODU</div><div class="mission-card-icon">'+m.icon+'</div><h2>'+m.title+'</h2><p>Bu deneyi nasıl yapmak istersin?</p><div class="experiment-mode-options"><button class="experiment-mode-card" id="soloLab"><span>🧑‍🔬</span><strong>Kendin Yap</strong><small>Kendi karakterinle laboratuvara gir.</small></button><button class="experiment-mode-card" id="groupLab"><span>👩‍🔬👨‍🔬</span><strong>Beraber Yap</strong><small>Arkadaşlarını davet edip aynı laboratuvarda deney yap.</small></button></div><div id="experimentInviteFriends"></div></section></div>';
- $("#closeModeChoice").onclick=()=>host.innerHTML="";
- $("#soloLab").onclick=()=>startLabRoom(id,false);
- $("#groupLab").onclick=async()=>{try{await refreshLabFriends();const d=await labRequest("/api/lab/friends/"+encodeURIComponent(activeRacePlayerId));const box=$("#experimentInviteFriends");box.innerHTML='<div class="lab-invite-picker"><h3>Arkadaşlarını davet et</h3>'+(d.friends.length?d.friends.map(f=>'<label><input type="checkbox" value="'+f.id+'" '+(!f.online?"disabled":"")+'><span>'+escapeHTML(f.name)+'</span><small>'+(f.online?"Çevrimiçi":"Çevrimdışı")+'</small></label>').join(""):'<p>Henüz arkadaşın yok. Profil bölümünden arkadaş ekleyebilirsin.</p>')+'<button class="btn" id="createGroupLab">Odayı Oluştur ve Davet Et</button></div>';$("#createGroupLab")?.addEventListener("click",()=>startLabRoom(id,true,[...box.querySelectorAll("input:checked")].map(x=>x.value)));}catch(e){alert(e.message);}};
+ startLabRoom(id,false);
 }
 async function startLabRoom(id,group,friendIds=[]){
  try{
+  await registerLabProfile();
   const d=await labRequest("/api/lab/rooms",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,missionId:id})});
-  if(group){for(const friendId of friendIds)await labRequest("/api/lab/rooms/"+d.room.code+"/invite",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,friendId})});}
-  openExperimentRoom(d.room,false);
+  openExperimentWaitingRoom(d.room,false);
  }catch(e){alert(e.message);}
+}
+function openExperimentWaitingRoom(room,joined){
+ const mission=experimentMissions.find(m=>m.id===room.missionId);if(!mission)return;
+ clearInterval(activeExperimentTimer);clearInterval(labPollTimer);
+ if(labThreeCleanup)labThreeCleanup();labThreeCleanup=null;labThreeRenderer=null;labThreeScene=null;
+ activeExperimentState={mission,step:0,seconds:300,started:false,finished:false,roomCode:room.code,group:true,lastApplied:0,waiting:true,hostId:room.hostId||activeRacePlayerId};
+ const host=$("#experimentSimulationHost");if(!host)return;
+ host.innerHTML='<div class="experiment-simulation-backdrop"><section class="experiment-simulation-window experiment-game-window lab-waiting-window" role="dialog" aria-modal="true"><header class="experiment-simulation-header"><div><span class="eyebrow">ELEMENTS · ORTAK DENEY ODASI</span><h2>'+mission.title+'</h2></div><div class="lab-game-header-right"><span>ODA '+room.code+'</span><button class="experiment-close" id="closeExperimentWaiting">×</button></div></header><div class="lab-waiting-layout"><div class="experiment-game-viewport lab-waiting-viewport"><div id="lab3dLoading" class="lab3d-loading">3 boyutlu bekleme odası hazırlanıyor…</div><div id="lab3dCanvas" class="lab3d-canvas"></div><div class="lab3d-crosshair">＋</div><div class="lab3d-hud"><span>W A S D · YÜRÜ</span><span>FARE · ETRAFINA BAK</span><span>ODA '+room.code+'</span></div><div class="lab3d-objective">Arkadaşlarını bekle. Kapı açıldığında laboratuvara geçeceksin.</div><button class="lab3d-enter" id="lab3dEnter">ODAYA GİR / FAREYİ KİLİTLE</button></div><aside class="lab-waiting-sidebar"><div class="eyebrow">DENEY EKİBİ</div><h3>Bekleme Odası</h3><p>Arkadaşlarını davet et ve herkes hazır olduğunda deneyi başlat.</p><button class="btn lab-open-friends" id="labOpenFriends">＋ Arkadaşlarını Davet Et</button><div id="labWaitingParticipants" class="lab-waiting-participants"></div><div class="lab-waiting-spacer"></div><button class="btn lab-start-experiment" id="labStartExperiment">YARIŞMAYI BAŞLAT</button><small id="labWaitingStatus">Arkadaşların bekleniyor…</small></aside></div></section></div>';
+ $("#closeExperimentWaiting").onclick=closeExperimentMission;
+ $("#labOpenFriends").onclick=()=>showLabWaitingFriendPicker_2027(room.code);
+ const isHost=String(room.hostId||activeRacePlayerId)===String(activeRacePlayerId);
+ $("#labStartExperiment").hidden=!isHost;
+ $("#labStartExperiment").onclick=startLabExperimentNow_2027;
+ renderLabWaitingParticipants_2027(room);
+ ensureThreeWaitingRoom_2027().catch(()=>{const l=$("#lab3dLoading");if(l)l.textContent="3D bekleme odası yüklenemedi. Sayfayı yenileyip tekrar dene.";});
+ labPollTimer=setInterval(syncLabRoom,1200);syncLabRoom();
+}
+function renderLabWaitingParticipants_2027(room){
+ const list=$("#labWaitingParticipants");if(!list)return;
+ list.innerHTML=(room.participants||[]).map(p=>'<div class="lab-waiting-player"><span class="lab-waiting-player-avatar">⚗</span><strong>'+escapeHTML(p.name)+'</strong><small>'+(String(p.id)===String(room.hostId||"")?"Oda sahibi":"Katılımcı")+'</small></div>').join("")||'<small>Henüz katılımcı yok.</small>';
+}
+function showLabWaitingFriendPicker_2027(roomCode){
+ document.querySelector(".lab-waiting-friends-layer")?.remove();
+ const layer=document.createElement("div");layer.className="lab-waiting-friends-layer";
+ layer.innerHTML='<section class="lab-waiting-friends-card" role="dialog" aria-modal="true"><button type="button" class="race-invite-picker-close" aria-label="Kapat">×</button><h3>Arkadaşlarını davet et</h3><p>Deney odasına katılmasını istediğin arkadaşının yanındaki + işaretine bas.</p><div id="labWaitingFriendRows">Arkadaşlar yükleniyor…</div></section>';
+ document.body.appendChild(layer);
+ const close=()=>layer.remove();layer.querySelector(".race-invite-picker-close").onclick=close;layer.addEventListener("click",e=>{if(e.target===layer)close();});
+ (async()=>{try{
+  await registerLabProfile();const data=await labRequest("/api/lab/friends/"+encodeURIComponent(activeRacePlayerId));const rows=layer.querySelector("#labWaitingFriendRows");
+  rows.innerHTML=data.friends.length?data.friends.map(f=>'<div class="race-invite-friend-row"><span><strong>'+escapeHTML(f.name)+'</strong><small>'+(f.online?"Çevrimiçi":"Çevrimdışı")+'</small></span><button type="button" class="race-invite-plus" data-lab-invite="'+escapeHTML(f.id)+'" aria-label="Davet et">＋</button></div>').join(""):'<p>Henüz arkadaşın yok. Profil bölümünden arkadaş ekleyebilirsin.</p>';
+  rows.querySelectorAll("[data-lab-invite]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{await labRequest("/api/lab/rooms/"+encodeURIComponent(roomCode)+"/invite",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,friendId:b.dataset.labInvite})});b.textContent="✓";b.classList.add("sent");}catch(e){b.disabled=false;alert(e.message);}});
+ }catch(e){const rows=layer.querySelector("#labWaitingFriendRows");if(rows)rows.textContent=e.message;}})();
+}
+async function startLabExperimentNow_2027(){
+ const s=activeExperimentState;if(!s?.roomCode)return;
+ const b=$("#labStartExperiment");if(b)b.disabled=true;
+ try{await labRequest("/api/lab/rooms/"+encodeURIComponent(s.roomCode)+"/start",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId})});}
+ catch(e){if(b)b.disabled=false;alert(e.message);}
+}
+function ensureThreeWaitingRoom_2027(){
+ return new Promise((resolve,reject)=>{
+  const boot=()=>{try{buildThreeWaitingRoom_2027();resolve();}catch(e){reject(e);}};
+  if(window.THREE){boot();return;}
+  const existing=document.querySelector('script[data-three-lab]');
+  if(existing){existing.addEventListener("load",boot,{once:true});existing.addEventListener("error",reject,{once:true});return;}
+  const script=document.createElement("script");script.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";script.dataset.threeLab="1";script.onload=boot;script.onerror=reject;document.head.appendChild(script);
+ });
+}
+function buildThreeWaitingRoom_2027(){
+ const THREE=window.THREE,container=$("#lab3dCanvas");if(!container)throw new Error("3D alan bulunamadı");
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x172b3b);scene.fog=new THREE.Fog(0x172b3b,15,34);
+ const camera=new THREE.PerspectiveCamera(72,container.clientWidth/container.clientHeight,.1,100);
+ const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(container.clientWidth,container.clientHeight);renderer.shadowMap.enabled=true;container.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xd9efff,0x283b48,1.5));const light=new THREE.DirectionalLight(0xffe4bd,2);light.position.set(-4,9,5);light.castShadow=true;scene.add(light);
+ const mat=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+ function box(x,y,z,w,h,d,color){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
+ const floor=box(0,-.12,0,22,.24,18,0x344653);floor.receiveShadow=true;
+ box(0,4.8,-9,22,9.6,.3,0x536875);box(-11,4.8,0,.3,9.6,18,0x415865);box(11,4.8,0,.3,9.6,18,0x415865);box(0,9.6,0,22,.25,18,0x293d4b);
+ for(let x=-8;x<=8;x+=4){box(x,4.6,-8.78,2.8,3.1,.06,0x82b4c5);box(x,4.6,-8.72,2.9,.08,.08,0xbee6ef);}
+ for(let x=-8;x<=8;x+=4){box(x,.08,-5,2.4,.16,1.2,0x536b78);box(x,.2,-5,2.1,.12,.9,0x9bb3ba);}
+ const doorFrame=box(0,2.1,-8.72,3.2,4.3,.28,0x9ab5c1);
+ const door=new THREE.Group();const panel=new THREE.Mesh(new THREE.BoxGeometry(2.7,3.8,.18),mat(0x1d536b,.45,.25));panel.position.set(1.35,1.9,0);door.add(panel);door.position.set(-1.35,0,-8.5);scene.add(door);
+ const doorGlow=box(0,2.1,-8.48,2.8,3.9,.05,0x1e7993);doorGlow.material.emissive=new THREE.Color(0x0a526e);doorGlow.material.emissiveIntensity=.45;
+ for(let i=0;i<4;i++){const lamp= new THREE.Mesh(new THREE.SphereGeometry(.12,12,10),mat(0x6fe1d0,.25,.2));lamp.position.set(-8+i*5.3,7.7,-8.45);scene.add(lamp);}
+ const player=new THREE.Group(),coat=mat(0x2c79a5),skin=mat(0xe0b18b),dark=mat(0x263744);
+ const torso=new THREE.Mesh(new THREE.BoxGeometry(.55,.82,.32),coat);torso.position.y=1.15;player.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.23,18,14),skin);head.position.y=1.78;player.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.235,18,10,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.y=1.88;player.add(hair);
+ const arms=[];for(const x of [-.39,.39]){const a=new THREE.Mesh(new THREE.BoxGeometry(.16,.68,.17),coat);a.position.set(x,1.18,0);player.add(a);arms.push(a);}
+ const legs=[];for(const x of [-.15,.15]){const l=new THREE.Mesh(new THREE.BoxGeometry(.2,.72,.22),dark);l.position.set(x,.39,0);player.add(l);legs.push(l);}
+ player.position.set(0,0,5);scene.add(player);
+ const keys={};let yaw=0,pitch=0,locked=false,frame=0,doorOpening=false,doorOpenedAt=0;
+ const onKey=e=>{keys[e.code]=true;if(["KeyW","KeyA","KeyS","KeyD","Space"].includes(e.code))e.preventDefault();};const offKey=e=>{keys[e.code]=false;};
+ const onMouse=e=>{if(!locked)return;yaw-=e.movementX*.0022;pitch=Math.max(-1.1,Math.min(1.1,pitch-e.movementY*.0022));};
+ const onLock=()=>{locked=document.pointerLockElement===renderer.domElement;const b=$("#lab3dEnter");if(b)b.style.display=locked?"none":"block";};
+ const onClick=()=>renderer.domElement.requestPointerLock?.();
+ renderer.domElement.addEventListener("click",onClick);document.addEventListener("pointerlockchange",onLock);document.addEventListener("mousemove",onMouse);document.addEventListener("keydown",onKey);document.addEventListener("keyup",offKey);
+ $("#lab3dEnter").onclick=()=>renderer.domElement.requestPointerLock?.();
+ function animate(){if(!renderer.domElement.isConnected)return;const st=activeExperimentState;if(!st){return;}frame=requestAnimationFrame(animate);
+  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let moving=false;const speed=.075;
+  if(keys.KeyW){player.position.addScaledVector(forward,speed);moving=true;}if(keys.KeyS){player.position.addScaledVector(forward,-speed);moving=true;}if(keys.KeyA){player.position.addScaledVector(right,-speed);moving=true;}if(keys.KeyD){player.position.addScaledVector(right,speed);moving=true;}
+  player.position.x=Math.max(-9,Math.min(9,player.position.x));player.position.z=Math.max(-6,Math.min(7,player.position.z));player.rotation.y=yaw;
+  const walk=Math.sin(frame*.22)*.35;if(moving){legs[0].rotation.x=walk;legs[1].rotation.x=-walk;arms[0].rotation.x=-walk;arms[1].rotation.x=walk;}else{legs.forEach(x=>x.rotation.x=0);arms.forEach(x=>x.rotation.x=0);}
+  if(st.doorOpening){doorOpening=true;door.rotation.y=Math.min(Math.PI/2,(Date.now()-st.doorOpeningAt)/850*Math.PI/2);if(door.rotation.y>=Math.PI/2&&!st.doorTransitioned){st.doorTransitioned=true;setTimeout(()=>{if(activeExperimentState===st){if(labThreeCleanup)labThreeCleanup();labThreeCleanup=null;labThreeRenderer=null;labThreeScene=null;openExperimentRoom({code:st.roomCode,missionId:st.mission.id,step:0,participants:st.participants||[]},true);}},550);}}
+  const behind=new THREE.Vector3(Math.sin(yaw)*5,2.8,Math.cos(yaw)*5);camera.position.copy(player.position).add(behind);camera.position.y+=pitch*1.5;camera.lookAt(player.position.x,player.position.y+1.2,player.position.z);renderer.render(scene,camera);
+ }
+ const resize=()=>{if(!container.isConnected)return;camera.aspect=container.clientWidth/container.clientHeight;camera.updateProjectionMatrix();renderer.setSize(container.clientWidth,container.clientHeight);};window.addEventListener("resize",resize);
+ labThreeRenderer=renderer;labThreeScene=scene;labThreeCamera=camera;const loading=$("#lab3dLoading");if(loading)loading.remove();
+ labThreeCleanup=()=>{cancelAnimationFrame(frame);document.exitPointerLock?.();renderer.domElement.removeEventListener("click",onClick);document.removeEventListener("pointerlockchange",onLock);document.removeEventListener("mousemove",onMouse);document.removeEventListener("keydown",onKey);document.removeEventListener("keyup",offKey);window.removeEventListener("resize",resize);renderer.dispose();};
+ animate();
 }
 function openExperimentRoom(room,joined){
  const mission=experimentMissions.find(m=>m.id===room.missionId);if(!mission)return;
@@ -447,9 +533,23 @@ function applyLabRoom(room,remaining){
  const feedback=$("#experimentFeedback");if(feedback&&room.actions.length){const last=room.actions[room.actions.length-1];feedback.textContent=(room.participants.find(p=>p.id===last.by)?.name||"Bir oyuncu")+" işlemi tamamladı.";}
  if(room.step===s.mission.steps.length&&!s.finished)finishExperimentMission(true);
 }
-async function syncLabRoom(){
- const s=activeExperimentState;if(!s||!s.roomCode||s.finished)return;
- try{const d=await labRequest("/api/lab/rooms/"+s.roomCode);applyLabRoom(d.room,d.remaining);const c=$("#experimentClock");if(c)c.textContent=String(Math.floor(d.remaining/60)).padStart(2,"0")+":"+String(d.remaining%60).padStart(2,"0");if(d.remaining<=0&&!s.finished)finishExperimentMission(false);}catch(e){}
+async async function syncLabRoom(){
+ const st=activeExperimentState;if(!st||!st.roomCode||st.finished)return;
+ try{
+  const d=await labRequest("/api/lab/rooms/"+encodeURIComponent(st.roomCode));const room=d.room;
+  if(st.waiting){
+   st.participants=room.participants||[];renderLabWaitingParticipants_2027(room);
+   if(room.status==="running"&&!st.doorOpening){
+    st.waiting=false;st.started=true;st.seconds=d.remaining||300;st.participants=room.participants||[];
+    const status=$("#labWaitingStatus");if(status)status.textContent="Kapı açılıyor…";
+    const start=$("#labStartExperiment");if(start)start.hidden=true;
+    st.doorOpening=true;st.doorOpeningAt=Date.now();
+   }
+   if(room.status==="waiting"){const status=$("#labWaitingStatus");if(status)status.textContent=(room.participants||[]).length+" kişi odada";}
+   return;
+  }
+  if(room.status==="running"||room.status==="finished"){applyLabRoom(room,d.remaining);const clock=$("#experimentClock");if(clock)clock.textContent=String(Math.floor(d.remaining/60)).padStart(2,"0")+":"+String(d.remaining%60).padStart(2,"0");if(d.remaining<=0&&!st.finished)finishExperimentMission(false);}
+ }catch(e){}
 }
 function finishExperimentMission(success){
  const s=activeExperimentState;if(!s||s.finished)return;s.finished=true;clearInterval(activeExperimentTimer);clearInterval(labPollTimer);activeExperimentTimer=null;labPollTimer=null;
@@ -1406,6 +1506,22 @@ async function respondRaceHomeInvite_2027(inviteId,decision){
   if(error.message)console.warn("Yarışma daveti:",error.message);
  }
 }
+let labInviteToastCurrent_2027=null,labInviteToastTimer_2027=null;
+function closeLabInviteToast_2027(){if(labInviteToastTimer_2027){clearInterval(labInviteToastTimer_2027);labInviteToastTimer_2027=null;}document.querySelector(".lab-home-invite-toast")?.remove();labInviteToastCurrent_2027=null;}
+function renderLabInviteToast_2027(invite){
+ closeLabInviteToast_2027();labInviteToastCurrent_2027=invite;
+ const toast=document.createElement("section");toast.className="race-home-invite-toast lab-home-invite-toast";toast.setAttribute("role","dialog");toast.setAttribute("aria-label","Deney daveti");
+ toast.innerHTML='<div class="race-home-invite-top"><div class="race-home-invite-symbol">⚗</div><div class="race-home-invite-copy"><strong>'+escapeHTML(invite.fromName||"Arkadaşın")+'</strong><span>seni deney odasına davet ediyor.</span><small>'+escapeHTML(invite.missionTitle||"Ortak deney")+' · Oda '+escapeHTML(invite.roomCode)+'</small></div><div class="race-invite-countdown"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="race-invite-countdown-track" cx="20" cy="20" r="16"></circle><circle class="race-invite-countdown-snake" cx="20" cy="20" r="16"></circle></svg><strong id="labInviteCountdownValue">10</strong></div></div><div class="race-home-invite-actions"><button type="button" class="race-home-invite-accept" aria-label="Daveti kabul et">✓</button><button type="button" class="race-home-invite-decline" aria-label="Daveti reddet">×</button></div>';
+ document.body.appendChild(toast);toast.querySelector(".race-home-invite-accept").onclick=()=>respondLabHomeInvite_2027(invite.id,"accept");toast.querySelector(".race-home-invite-decline").onclick=()=>respondLabHomeInvite_2027(invite.id,"decline");
+ const update=()=>{const remaining=Math.max(0,10-(Date.now()-Number(invite.createdAt||Date.now()))/1000);const v=toast.querySelector("#labInviteCountdownValue");if(v)v.textContent=String(Math.ceil(remaining));const snake=toast.querySelector(".race-invite-countdown-snake");if(snake)snake.style.strokeDashoffset=String(100.53*(1-remaining/10));if(remaining<=0)closeLabInviteToast_2027();};update();labInviteToastTimer_2027=setInterval(update,100);
+}
+async function syncLabHomeInvites_2027(){
+ if(!getProfileName()||document.body.classList.contains("race-screen-open")||activeExperimentState?.roomCode)return;
+ try{await registerLabProfile();const d=await labRequest("/api/lab/notifications/"+encodeURIComponent(activeRacePlayerId));if(labInviteToastCurrent_2027&&!(d.invites||[]).some(x=>x.id===labInviteToastCurrent_2027.id))closeLabInviteToast_2027();if(!labInviteToastCurrent_2027&&(d.invites||[]).length)renderLabInviteToast_2027(d.invites[0]);}catch(e){}
+}
+async function respondLabHomeInvite_2027(inviteId,decision){
+ try{const d=await labRequest("/api/lab/invites/"+encodeURIComponent(inviteId)+"/"+decision,{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId})});closeLabInviteToast_2027();if(decision==="accept"){stopRaceInviteHomePolling_2027();const mission=experimentMissions.find(m=>m.id===d.room.missionId);if(!mission)return;const page=$("#experimentSimulationHost");if(!page){renderPage("experiment");}const host=$("#experimentSimulationHost");if(host)openExperimentWaitingRoom(d.room,true);}}catch(e){closeLabInviteToast_2027();alert(e.message);}
+}
 function renderRaceHomeInviteToast_2027(invite){
  closeRaceInviteToast_2027();
  raceInviteToastCurrent_2027=invite;
@@ -1442,8 +1558,8 @@ function stopRaceInviteHomePolling_2027(){
 function startRaceInviteHomePolling_2027(){
  stopRaceInviteHomePolling_2027();
  if(!getProfileName())return;
- syncRaceHomeInvites_2027();
- raceInviteHomePollTimer_2027=setInterval(syncRaceHomeInvites_2027,1000);
+ syncRaceHomeInvites_2027();syncLabHomeInvites_2027();
+ raceInviteHomePollTimer_2027=setInterval(()=>{syncRaceHomeInvites_2027();syncLabHomeInvites_2027();},1000);
 }
 function showRaceParticipantProfile_2027(player,roomCode){
   document.querySelector(".race-participant-profile-layer")?.remove();
