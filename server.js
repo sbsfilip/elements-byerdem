@@ -161,7 +161,7 @@ function labRoomView(room) {
   return {
     code: room.code, missionId: room.missionId, hostId: room.hostId, startedAt: room.startedAt,
     step: room.step, actions: room.actions,
-    participants: Object.values(room.participants).map(p => ({id:p.id,name:p.name,avatar:p.avatar||'H',flag:p.flag||'🇹🇷',x:Number(p.x)||0,z:Number(p.z)||0,yaw:Number(p.yaw)||0})),
+    participants: Object.values(room.participants).map(p => ({id:p.id,name:p.name,avatar:p.avatar||'H',flag:p.flag||'🇹🇷',x:Number(p.x)||0,z:Number(p.z)||0,yaw:Number(p.yaw)||0,updatedAt:Number(p.updatedAt)||0})),
     status: room.status
   };
 }
@@ -275,7 +275,7 @@ app.post('/api/lab/rooms/:code/position',(req,res)=>{
   if(!room||!p)return res.status(403).json({error:'Bu deney odasına katılmamışsın.'});
   const x=Number(req.body?.x),z=Number(req.body?.z),yaw=Number(req.body?.yaw);
   if(!Number.isFinite(x)||!Number.isFinite(z)||!Number.isFinite(yaw))return res.status(400).json({error:'Konum bilgisi geçersiz.'});
-  p.x=Math.max(-10,Math.min(10,x));p.z=Math.max(-6.5,Math.min(7,z));p.yaw=yaw;p.lastSeen=Date.now();
+  p.x=Math.max(-10,Math.min(10,x));p.z=Math.max(-6.5,Math.min(7,z));p.yaw=yaw;p.lastSeen=Date.now();p.updatedAt=Date.now();
   res.json({ok:true});
 });
 app.post('/api/lab/rooms/:code/leave',(req,res)=>{
