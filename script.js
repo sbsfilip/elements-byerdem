@@ -615,7 +615,7 @@ function buildThreeLab(mission){
   const tagCanvas=document.createElement("canvas");tagCanvas.width=256;tagCanvas.height=96;const tc=tagCanvas.getContext("2d");tc.fillStyle="#f5f3e9";tc.fillRect(0,0,256,96);tc.fillStyle="#203b49";tc.font="bold 29px Arial";tc.textAlign="center";tc.fillText(label,128,59);
   const tag=new THREE.Mesh(new THREE.PlaneGeometry(.48,.19),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(tagCanvas),transparent:true}));tag.position.set(x,y,z+.245);scene.add(tag);return jar;
  }
- const baseJar=makeReagentJar(-1.55,1.55,.25,0x4b9fe2,"BAZ"),indicatorJar=makeReagentJar(0,1.55,.25,0xe779ad,"İNDİKATÖR"),acidJar=makeReagentJar(1.55,1.55,.25,0xe6b84e,"ASİT"),gasAJar=makeReagentJar(-1.55,1.55,-.55,0x4d9fe8,"A GAZI"),gasBJar=makeReagentJar(1.55,1.55,-.55,0xc46be0,"B GAZI");
+ const baseJar=makeReagentJar(10.1,2.85,-3.55,0x4b9fe2,"BAZ"),indicatorJar=makeReagentJar(10.1,2.85,-2.35,0xe779ad,"İNDİKATÖR"),acidJar=makeReagentJar(10.1,2.85,-1.15,0xe6b84e,"ASİT"),gasAJar=makeReagentJar(10.1,4.3,-3.0,0x4d9fe8,"A GAZI"),gasBJar=makeReagentJar(10.1,4.3,-1.7,0xc46be0,"B GAZI");
  // Extra glassware, scales and vial racks
  for(let i=0;i<6;i++){const tube=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.56,14),new THREE.MeshPhysicalMaterial({color:[0x72c9df,0xe68cb4,0x9edb9c,0xe7c36d][i%4],transparent:true,opacity:.72}));tube.position.set(-2.2+i*.38,1.42,-3.55);scene.add(tube);}
  box(5.1,1.12,-3.1,1.35,.12,.85,0x9aadb0);box(5.1,1.22,-3.1,1.05,.08,.62,0x263f4a);
