@@ -2412,3 +2412,38 @@ body.race-screen-open{overflow:hidden!important}
   .race-chat-periodic-tile .race-tile-avatar{font-size:12px}
   .race-chat-periodic-tile .race-tile-name{font-size:4px}
 }
+
+
+/* Interactive 3D virtual chemistry laboratory */
+.virtual-lab{margin:0 0 18px;overflow:hidden;background:linear-gradient(145deg,#10283b,#0d1b2b);border:1px solid #294b64}
+.virtual-lab-top,.virtual-lab-console-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.virtual-lab-top h2,.virtual-lab-console-head h3{margin:4px 0 5px;color:#edf7ff}
+.virtual-lab-live{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;padding:7px 10px;border:1px solid #28614f;border-radius:20px;background:#123b34;color:#a8f1d5;font-size:9px;font-weight:900;letter-spacing:.7px}
+.virtual-lab-live i{width:7px;height:7px;border-radius:50%;background:#42d69b;box-shadow:0 0 10px #42d69b}
+.virtual-lab-stage{position:relative;width:100%;height:clamp(300px,48vw,510px);min-height:280px;margin-top:14px;overflow:hidden;border:1px solid #294d67;border-radius:14px;background:radial-gradient(ellipse at 50% 45%,#1b3b52,#0b1a2a 72%)}
+.virtual-lab-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.virtual-lab-canvas:active{cursor:grabbing}
+.virtual-lab-hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none}
+.virtual-lab-hud span{padding:6px 9px;border:1px solid #3b6179;border-radius:7px;background:rgba(8,24,38,.82);color:#d5ecfb;font-size:9px;font-weight:800;letter-spacing:.7px}
+.virtual-lab-caption{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);padding:6px 9px;border-radius:6px;background:rgba(7,19,31,.78);color:#9dbbd0;font-size:8px;letter-spacing:.5px;white-space:nowrap;pointer-events:none}
+.virtual-lab-loading{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;color:#c7e5f7;font-size:12px;background:rgba(9,24,38,.72)}
+.virtual-lab-fallback{position:absolute;inset:auto 12px 40px;padding:10px;border-radius:8px;background:#342b1d;color:#ffe1a4;font-size:11px;text-align:center}
+.virtual-lab-console{margin-top:14px;padding:14px;border:1px solid #294b64;border-radius:12px;background:rgba(7,20,32,.55)}
+.virtual-lab-console-head{align-items:center}
+.virtual-lab-console-head h3{font-size:17px}
+.lab-level{padding:6px 9px;border-radius:7px;background:#173b58;color:#a9d9f2;font-size:9px;font-weight:900;letter-spacing:.6px}
+.virtual-lab-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.virtual-lab-actions .btn{min-height:38px}
+.virtual-lab-readout{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:8px;background:#132e43;color:#9dbbd0;font-size:11px}
+.virtual-lab-readout strong{color:#e3f5ff;text-align:right}
+@media(max-width:650px){
+ .virtual-lab{padding:12px!important}
+ .virtual-lab-top{flex-direction:column;gap:8px}
+ .virtual-lab-stage{height:310px;min-height:260px}
+ .virtual-lab-caption{font-size:7px;max-width:calc(100% - 16px);overflow:hidden}
+ .virtual-lab-console{padding:10px}
+ .virtual-lab-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .virtual-lab-actions .btn{width:100%;padding:9px 5px;font-size:11px}
+ .virtual-lab-readout{align-items:flex-start;flex-direction:column;gap:5px}
+ .virtual-lab-readout strong{text-align:left}
+}
