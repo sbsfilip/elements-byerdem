@@ -537,9 +537,9 @@ function openExperimentRoom(room,joined){
  const notes=mission.steps.map(x=>"<li>"+x+"</li>").join("");
  const tools=mission.tools.map(t=>'<button class="experiment-tool" data-tool="'+t[0]+'"><span>⚗️</span><small>'+t[1]+'</small></button>').join("");
  const steps=mission.steps.map((x,i)=>'<div class="experiment-step '+(i===0?"current":"")+'" data-step="'+i+'"><span>'+(i+1)+'</span>'+x+'</div>').join("");
- host.innerHTML='<div class="experiment-simulation-backdrop experiment-game-backdrop"><section class="experiment-simulation-window experiment-game-window" role="dialog" aria-modal="true"><header class="experiment-simulation-header"><div><span class="eyebrow">ELEMENTS · VIRTUAL CHEMISTRY LAB</span><h2>'+mission.title+'</h2></div><div class="lab-game-header-right"><span id="labRoomCode">ODA '+room.code+'</span><span class="experiment-clock" id="experimentClock">05:00</span><button class="experiment-close" id="closeExperiment">×</button></div></header><div class="experiment-game-layout"><div class="experiment-game-viewport"><div id="lab3dLoading" class="lab3d-loading">3D laboratuvar hazırlanıyor…</div><div id="lab3dCanvas" class="lab3d-canvas"></div></div><aside class="experiment-game-sidebar"><section class="experiment-note-game"><div class="eyebrow">LABORATUVAR BRİFİNGİ</div><h3>'+mission.title+'</h3><p>'+mission.description+'</p><div class="lab-task-deadline">⏱ <strong>5 dakika</strong><span>Görevleri sırayla tamamla</span></div><ol>'+notes+'</ol></section><section class="experiment-inventory"><div class="eyebrow">ARAÇLAR VE MALZEMELER</div><p class="lab-tool-hint">Gerekli aracı seçerek sıradaki işlemi gerçekleştir.</p><div class="experiment-tool-grid">'+tools+'</div></section><section class="experiment-progress"><div class="lab-task-title"><div class="eyebrow">GÖREV KONTROLÜ</div><span class="lab-task-counter" id="labTaskCounter">0 / '+mission.steps.length+'</span></div><div id="experimentStepList">'+steps+'</div><div class="experiment-action-feedback" id="experimentFeedback">İlk adım için gerekli malzemeyi seç.</div><div class="lab-players" id="labPlayers"></div></section></aside></div><div class="experiment-result-layer" id="experimentResult" hidden></div></section></div>';
+ host.innerHTML='<div class="experiment-simulation-backdrop experiment-game-backdrop"><section class="experiment-simulation-window experiment-game-window" role="dialog" aria-modal="true"><header class="experiment-simulation-header"><div><span class="eyebrow">ELEMENTS · VIRTUAL CHEMISTRY LAB</span><h2>'+mission.title+'</h2></div><div class="lab-game-header-right"><span id="labRoomCode">ODA '+room.code+'</span><span class="experiment-clock" id="experimentClock">05:00</span><button class="experiment-close" id="closeExperiment">×</button></div></header><div class="experiment-game-layout"><div class="experiment-game-viewport"><div id="lab3dLoading" class="lab3d-loading">3D laboratuvar hazırlanıyor…</div><div id="lab3dCanvas" class="lab3d-canvas"></div><div class="lab3d-crosshair" aria-hidden="true">•</div></div><aside class="experiment-game-sidebar"><section class="experiment-note-game"><div class="eyebrow">LABORATUVAR BRİFİNGİ</div><h3>'+mission.title+'</h3><p>'+mission.description+'</p><div class="lab-task-deadline">⏱ <strong>5 dakika</strong><span>Görevleri sırayla tamamla</span></div><ol>'+notes+'</ol></section><section class="experiment-inventory"><div class="eyebrow">ARAÇLAR VE MALZEMELER</div><p class="lab-tool-hint">Gerekli aracı seçerek sıradaki işlemi gerçekleştir.</p><div class="experiment-tool-grid">'+tools+'</div></section><section class="experiment-progress"><div class="lab-task-title"><div class="eyebrow">GÖREV KONTROLÜ</div><span class="lab-task-counter" id="labTaskCounter">0 / '+mission.steps.length+'</span></div><div id="experimentStepList">'+steps+'</div><div class="experiment-action-feedback" id="experimentFeedback">İlk adım için gerekli malzemeyi seç.</div><div class="lab-players" id="labPlayers"></div></section></aside></div><div class="experiment-result-layer" id="experimentResult" hidden></div></section></div>';
  $("#closeExperiment").onclick=closeExperimentMission;
- document.querySelectorAll(".experiment-tool").forEach(b=>b.onclick=()=>useExperimentTool(b.dataset.tool));
+ document.querySelectorAll(".experiment-tool").forEach(b=>b.onclick=()=>useNextLabStep());
  ensureThreeLab(mission).catch(e=>{console.error("3D laboratuvar başlatılamadı:",e);const l=$("#lab3dLoading");if(l)l.textContent="3D laboratuvar yüklenemedi: "+(e?.message||"Bilinmeyen hata");});
  activeExperimentTimer=setInterval(()=>{if(!activeExperimentState)return;const s=activeExperimentState;s.seconds=Math.max(0,s.seconds-1);const c=$("#experimentClock");if(c)c.textContent=String(Math.floor(s.seconds/60)).padStart(2,"0")+":"+String(s.seconds%60).padStart(2,"0");if(s.seconds<=0)finishExperimentMission(false);},1000);
  labPollTimer=setInterval(syncLabRoom,150);syncLabRoom();
@@ -593,6 +593,34 @@ function buildThreeLab(mission){
  box(0,9.55,-7.6,5,.35,.8,0x667c81,.45,.5);box(-9.7,2.4,3.8,.18,1.55,1.35,0xb7d1d0,.4,.2);box(-9.58,2.4,3.8,.08,1.22,1.08,0x3e8c86,.35,.2);box(-9.4,3.35,3.8,.65,.08,.65,0xd7e2df,.35,.3);box(-8.7,3.1,3.8,.08,1.6,.08,0xb4c6c5,.28,.7);box(-8.35,3.9,3.8,.75,.08,.08,0xb4c6c5,.28,.7);
  for(let i=0;i<8;i++){const x=-5.2+i*.42,tube=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.62,14),new THREE.MeshPhysicalMaterial({color:[0x7bc8db,0xd98ab0,0x8ed2a9,0xe6c36b][i%4],transparent:true,opacity:.68,roughness:.12}));tube.position.set(x,1.48,-3.45);scene.add(tube);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.09,12),mat(0xe8edf0,.35));cap.position.set(x,1.84,-3.45);scene.add(cap);}
 
+ // Central preparation / experiment workbench
+ box(0,.82,.25,5.8,.22,2.15,0x243e4b);box(0,.96,.25,5.65,.12,2.02,0xd4e0df);
+ for(const x of [-2.45,2.45])for(const z of [-.55,1.05])box(x,.42,z,.16,.82,.16,0x82999b);
+ box(0,.72,1.34,5.45,.08,.08,0x35c8bb);
+ // Wall-mounted safety rules board
+ const boardCanvas=document.createElement("canvas");boardCanvas.width=1024;boardCanvas.height=640;
+ const bctx=boardCanvas.getContext("2d");bctx.fillStyle="#102f3c";bctx.fillRect(0,0,1024,640);bctx.fillStyle="#1c5360";bctx.fillRect(18,18,988,604);
+ bctx.fillStyle="#e8fbf6";bctx.font="bold 54px Arial";bctx.fillText("LABORATUVAR KURALLARI",52,95);bctx.fillStyle="#5ce0c4";bctx.fillRect(52,120,920,7);bctx.font="bold 31px Arial";bctx.fillStyle="#ffffff";
+ ["1. Koruyucu gözlük ve önlük kullan.","2. Kimyasallara doğrudan dokunma veya koklama.","3. Asitleri daima dikkatlice ve yavaşça ekle.","4. Çeker ocak dışında uçucu madde kullanma.","5. Dökülme ve kazaları hemen bildir.","6. Deney sonunda tezgâhı temiz bırak."].forEach((t,i)=>bctx.fillText(t,58,190+i*68));
+ const boardTexture=new THREE.CanvasTexture(boardCanvas);const safetyBoard=new THREE.Mesh(new THREE.PlaneGeometry(5.5,3.45),new THREE.MeshBasicMaterial({map:boardTexture}));safetyBoard.position.set(0,5,-7.72);scene.add(safetyBoard);box(0,5,-7.82,5.72,3.65,.12,0x183d4b);
+ // Functional fume hood; press E nearby to raise/lower the glass sash
+ box(-8.5,1.18,-1.2,3.8,.22,2.5,0x314b57);box(-8.5,2.35,-2.25,3.8,2.25,.18,0x47636b);box(-8.5,3.48,-1.25,3.8,.14,2.35,0x223e49);box(-8.5,2.25,-.02,3.8,.12,.12,0x56c8c1);
+ const hoodGlass=new THREE.Mesh(new THREE.BoxGeometry(3.25,1.35,.08),new THREE.MeshPhysicalMaterial({color:0x9ddde8,transparent:true,opacity:.34,roughness:.08,side:THREE.DoubleSide}));hoodGlass.position.set(-8.5,2.55,-.02);scene.add(hoodGlass);
+ box(-8.5,1.25,-1.18,3.25,.08,1.9,0x9cb5b8);const hoodLamp=new THREE.PointLight(0x8ee9e2,1.05,6);hoodLamp.position.set(-8.5,3.1,-1.1);scene.add(hoodLamp);
+ // Labelled acid, base, indicator and gas reagent jars on the prep bench
+ function makeReagentJar(x,y,z,color,label){
+  const jar=new THREE.Mesh(new THREE.CylinderGeometry(.22,.24,.62,20),new THREE.MeshPhysicalMaterial({color:0xb9e5e8,transparent:true,opacity:.48,roughness:.1,side:THREE.DoubleSide}));jar.position.set(x,y,z);scene.add(jar);
+  const liquid=new THREE.Mesh(new THREE.CylinderGeometry(.17,.18,.28,18),new THREE.MeshStandardMaterial({color,transparent:true,opacity:.88,roughness:.22}));liquid.position.set(x,y-.13,z);scene.add(liquid);
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.1,18),mat(0xd7b66b,.35,.2));cap.position.set(x,y+.36,z);scene.add(cap);
+  const tagCanvas=document.createElement("canvas");tagCanvas.width=256;tagCanvas.height=96;const tc=tagCanvas.getContext("2d");tc.fillStyle="#f5f3e9";tc.fillRect(0,0,256,96);tc.fillStyle="#203b49";tc.font="bold 29px Arial";tc.textAlign="center";tc.fillText(label,128,59);
+  const tag=new THREE.Mesh(new THREE.PlaneGeometry(.48,.19),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(tagCanvas),transparent:true}));tag.position.set(x,y,z+.245);scene.add(tag);return jar;
+ }
+ const baseJar=makeReagentJar(-1.55,1.55,.25,0x4b9fe2,"BAZ"),indicatorJar=makeReagentJar(0,1.55,.25,0xe779ad,"İNDİKATÖR"),acidJar=makeReagentJar(1.55,1.55,.25,0xe6b84e,"ASİT"),gasAJar=makeReagentJar(-1.55,1.55,-.55,0x4d9fe8,"A GAZI"),gasBJar=makeReagentJar(1.55,1.55,-.55,0xc46be0,"B GAZI");
+ // Extra glassware, scales and vial racks
+ for(let i=0;i<6;i++){const tube=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.56,14),new THREE.MeshPhysicalMaterial({color:[0x72c9df,0xe68cb4,0x9edb9c,0xe7c36d][i%4],transparent:true,opacity:.72}));tube.position.set(-2.2+i*.38,1.42,-3.55);scene.add(tube);}
+ box(5.1,1.12,-3.1,1.35,.12,.85,0x9aadb0);box(5.1,1.22,-3.1,1.05,.08,.62,0x263f4a);
+ for(let i=0;i<4;i++){const vial=new THREE.Mesh(new THREE.CylinderGeometry(.13,.14,.5,16),mat([0x6fc6df,0xe3a1bd,0x9fd6a5,0xe6c66d][i],.25));vial.position.set(4.72+i*.25,1.52,-3.1);scene.add(vial);}
+ for(const x of [-7,-2.5,2.5,7]){box(x,9.92,-.5,2.4,.08,.42,0x8de5dc,.25,.3);const lamp=new THREE.PointLight(0xb6f4ef,.55,8);lamp.position.set(x,8.9,-.5);scene.add(lamp);}
  // Door, safety shower and wall clock
  box(-8,1.6,7.8,2.2,3.2,.2,0x49616b);box(-8,1.6,7.65,1.8,2.9,.08,0x9cb6b6);
  box(8,2.1,7.5,.6,4,.5,0x6c9a91);const clock=new THREE.Mesh(new THREE.CircleGeometry(.55,32),mat(0xf5f1df));clock.position.set(0,5.4,-7.78);scene.add(clock);
@@ -611,7 +639,7 @@ function buildThreeLab(mission){
  const footL=new THREE.Mesh(new THREE.BoxGeometry(.22,.12,.36),shoe);footL.position.set(-.15,.08,-.06);player.add(footL);
  const footR=footL.clone();footR.position.x=.15;player.add(footR);
  player.position.set(0,0,5);player.visible=false;scene.add(player);
- const targetObjects=[beaker,flask,neck,burette,buretteTap,bottle,chamber];
+ const targetObjects=[beaker,flask,neck,burette,buretteTap,bottle,chamber,baseJar,indicatorJar,acidJar,gasAJar,gasBJar];
  const raycaster=new THREE.Raycaster(),keys={};let yaw=0,pitch=0,locked=false,frame=0;
  const isMobileLab=window.matchMedia('(pointer: coarse)').matches||window.matchMedia('(max-width: 900px)').matches;let mobileControls=null,heldMobileItem=null;
  const pickupGroups=[
@@ -619,7 +647,12 @@ function buildThreeLab(mission){
   {id:"flask",name:"Erlenmayer",icon:"⚗️",objects:[flask,neck]},
   {id:"burette",name:"Büret",icon:"🧫",objects:[burette,buretteTap]},
   {id:"reagent",name:"Reaktif şişesi",icon:"🧴",objects:[bottle]},
-  {id:"chamber",name:"Gaz kabı",icon:"🧪",objects:[chamber]}
+  {id:"chamber",name:"Gaz kabı",icon:"🧪",objects:[chamber]},
+  {id:"base",name:"Baz çözeltisi",icon:"🧴",objects:[baseJar]},
+  {id:"indicator",name:"İndikatör",icon:"🧪",objects:[indicatorJar]},
+  {id:"acid",name:"Asit çözeltisi",icon:"⚗️",objects:[acidJar]},
+  {id:"gasA",name:"A gazı",icon:"💨",objects:[gasAJar]},
+  {id:"gasB",name:"B gazı",icon:"💨",objects:[gasBJar]}
  ];
  const objectItems=new Map();pickupGroups.forEach(item=>item.objects.forEach(object=>objectItems.set(object,item)));
  function findNearbyLabMaterial(){raycaster.setFromCamera(new THREE.Vector2(0,0),camera);const hits=raycaster.intersectObjects(targetObjects.filter(object=>object.visible),false);const hit=hits.find(result=>result.distance<=4.2&&objectItems.has(result.object));return hit?objectItems.get(hit.object):null;}
@@ -633,7 +666,16 @@ function buildThreeLab(mission){
  const onClick=()=>{renderer.domElement.requestPointerLock?.();};
  renderer.domElement.addEventListener("click",onClick);document.addEventListener("pointerlockchange",onLock);document.addEventListener("mousemove",onMouse);document.addEventListener("keydown",onKey);document.addEventListener("keyup",offKey);
  
- function useNextLabStep(){const s=activeExperimentState;if(!s||s.finished)return;const mission=s.mission,expected=mission.id==="titration"?["beaker","base","indicator","burette","acid","drop"]:["chamber","gasA","gasB","open","diffuse"];if(s.step<expected.length)useExperimentTool(expected[s.step]);}
+ function useNextLabStep(){
+  const s=activeExperimentState;if(!s||s.finished)return;
+  if(Math.hypot(player.position.x+8.5,player.position.z+1.2)<3.2){hoodGlass.position.y=hoodGlass.position.y>2.5?1.72:2.55;const f=$("#experimentFeedback");if(f)f.textContent=hoodGlass.position.y<2?"Çeker ocak kapağı indirildi.":"Çeker ocak kapağı açıldı.";return;}
+  if(Math.hypot(player.position.x,player.position.z-.25)>3.35){const f=$("#experimentFeedback");if(f){f.textContent="Malzemeyi yapım tezgâhına getir ve tezgâhın önünde işlemi gerçekleştir.";f.classList.add("mistake");}return;}
+  const required=(s.mission.id==="titration"?["beaker","base","indicator","burette","acid",null]:["chamber","gasA","gasB",null,null])[s.step];
+  if(required&&(!heldMobileItem||heldMobileItem.id!==required)){const f=$("#experimentFeedback");if(f){f.textContent="Bu adım için önce "+(s.mission.tools.find(t=>t[0]===required)?.[1]||required)+" alıp yapım tezgâhına getir.";f.classList.add("mistake");}return;}
+  if(required&&heldMobileItem){heldMobileItem.objects.forEach(o=>o.visible=false);heldMobileItem.collected=true;heldMobileItem=null;mobileControls?.setHeld(null);}
+  const action=(s.mission.id==="titration"?["beaker","base","indicator","burette","acid","drop"]:["chamber","gasA","gasB","open","diffuse"])[s.step];
+  if(action)useExperimentTool(action);
+ }
  function animate(){if(!activeExperimentState||!renderer.domElement.isConnected)return;frame=requestAnimationFrame(animate);const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const axisX=keys._mobileX??((keys.KeyD?1:0)-(keys.KeyA?1:0)),axisY=keys._mobileY??((keys.KeyS?1:0)-(keys.KeyW?1:0));let moveX=axisX,moveY=-axisY;const moveLength=Math.hypot(moveX,moveY);if(moveLength>1){moveX/=moveLength;moveY/=moveLength;}const moving=moveLength>.08,speed=.075;if(moving){player.position.addScaledVector(right,moveX*speed);player.position.addScaledVector(forward,moveY*speed);}if(isMobileLab)mobileControls?.setNearby(heldMobileItem?null:findNearbyLabMaterial());player.position.x=Math.max(-10,Math.min(10,player.position.x));player.position.z=Math.max(-6.5,Math.min(7,player.position.z));player.rotation.y=yaw;syncLabAvatarModels_2027(THREE,scene,activeExperimentState?.participants||[]);sendLabPosition_2027(player,yaw);const walk=Math.sin(frame*.22)*.35;if(moving){legL.rotation.x=walk;legR.rotation.x=-walk;armL.rotation.x=-walk;armR.rotation.x=walk;}else{legL.rotation.x=legR.rotation.x=armL.rotation.x=armR.rotation.x=0;}camera.position.set(player.position.x,player.position.y+1.62,player.position.z);const lookDirection=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));camera.lookAt(camera.position.clone().add(lookDirection));gasDots.forEach((d,i)=>{if(activeExperimentState?.mission.id==="diffusion"&&activeExperimentState.step>=4){d.position.x=3.2+Math.sin(frame*.025+i)*.7;d.position.y=1.25+Math.cos(frame*.031+i*2)*.35;d.position.z=-2+Math.sin(frame*.02+i*3)*.55;}});renderer.render(scene,camera);}
  animate();
  const resize=()=>{if(!container.isConnected)return;camera.aspect=container.clientWidth/container.clientHeight;camera.updateProjectionMatrix();renderer.setSize(container.clientWidth,container.clientHeight);};
