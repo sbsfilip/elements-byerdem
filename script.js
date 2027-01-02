@@ -800,7 +800,18 @@ function applyLabRoom(room,remaining){
  const s=activeExperimentState;if(!s||!room)return;s.participants=room.participants||[];
  const steps=$("#experimentStepList");if(steps){steps.querySelectorAll(".experiment-step").forEach((el,i)=>{el.classList.toggle("done",i<room.step);el.classList.toggle("current",i===room.step);});}
  s.step=room.step;const taskCounter=$("#labTaskCounter");if(taskCounter)taskCounter.textContent=room.step+" / "+s.mission.steps.length;
- if(labThreeScene?.userData?.labProps){const props=labThreeScene.userData.labProps;const actions=room.actions.map(a=>a.action);if(actions.includes("base")){props.beakerLiquid.visible=true;props.beakerLiquid.material.color.set(actions.includes("drop")?0x8cdbb5:actions.includes("indicator")?0xe77ca9:0x7fc5e8);}if(actions.includes("indicator"))props.beakerLiquid.scale.y=1.25;if(actions.includes("drop"))props.beakerLiquid.material.color.set(0x8cdbb5);if(actions.includes("diffuse"))props.gasDots.forEach(dot=>dot.visible=true);}
+ if(labThreeScene?.userData?.labProps){
+  const props=labThreeScene.userData.labProps,actions=room.actions.map(a=>a.action),has=a=>actions.includes(a);
+  if(has("beaker")){props.beaker.visible=true;props.beaker.position.set(-2.4,1.55,-2);}
+  if(has("base")){props.beakerLiquid.visible=true;props.beakerLiquid.material.color.set(has("drop")?0x8cdbb5:has("indicator")?0xe77ca9:0x7fc5e8);}
+  if(has("indicator")){props.beakerLiquid.scale.y=1.25;props.beakerLiquid.material.color.set(has("drop")?0x8cdbb5:0xe779ad);}
+  if(has("burette")){props.burette.visible=true;props.buretteTap.visible=true;}
+  if(has("drop")){props.beakerLiquid.material.color.set(0x8cdbb5);props.beakerLiquid.scale.y=1.45;}
+  if(has("chamber")){props.chamber.visible=true;props.chamber.position.set(3.8,1.55,-2);}
+  if(has("gasA"))props.gasDots.slice(0,17).forEach(dot=>{dot.visible=true;dot.material.color.set(0x4d9fe8);});
+  if(has("gasB"))props.gasDots.slice(17).forEach(dot=>{dot.visible=true;dot.material.color.set(0xc46be0);});
+  if(has("diffuse"))props.gasDots.forEach(dot=>dot.visible=true);
+ }
  const objective=$("#lab3dObjective");if(objective)objective.textContent=room.step<s.mission.steps.length?"Görev: "+s.mission.steps[room.step]:"Deney tamamlandı!";
  const players=$("#labPlayers");if(players)players.innerHTML="<strong>Laboratuvardakiler:</strong> "+room.participants.map(p=>escapeHTML(p.name)).join(", ");
  const feedback=$("#experimentFeedback");if(feedback&&room.actions.length){const last=room.actions[room.actions.length-1];feedback.textContent=(room.participants.find(p=>p.id===last.by)?.name||"Bir oyuncu")+" işlemi tamamladı. "+(room.step<s.mission.steps.length?"Sıradaki hedef: "+s.mission.steps[room.step]:"Tüm hedefler tamamlandı!");feedback.classList.remove("mistake");}if(objective)objective.textContent=room.step<s.mission.steps.length?"HEDEF "+(room.step+1)+" / "+s.mission.steps.length+" · "+s.mission.steps[room.step]:"GÖREV TAMAMLANDI · Tebrikler!";
