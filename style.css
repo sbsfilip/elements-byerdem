@@ -2628,3 +2628,23 @@ body.race-screen-open{overflow:hidden!important}
 .lab-friend-profile-button:hover{background:#24516b}
 .lab-friend-remove-button{border:1px solid #a94450;background:#8f2938;color:#fff;font-size:16px!important}
 .lab-friend-remove-button:hover{background:#b73548}
+
+/* 3D experiment waiting room */
+.lab-waiting-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;flex:1;min-height:0}
+.lab-waiting-viewport{min-height:0}
+.lab-waiting-sidebar{display:flex;flex-direction:column;gap:10px;padding:18px;background:#0e2233;border-left:1px solid #29465c;color:#eaf5fc}
+.lab-waiting-sidebar h3{margin:0;font-size:20px}.lab-waiting-sidebar p{margin:0;color:#a9c2d4;font-size:12px;line-height:1.6}
+.lab-open-friends{width:100%;background:#1b684c!important;border-color:#2da873!important}
+.lab-waiting-participants{display:grid;gap:7px;margin-top:8px}
+.lab-waiting-player{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid #315064;border-radius:9px;background:#142e42}
+.lab-waiting-player-avatar{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#205a55;color:#a7f0ca}
+.lab-waiting-player strong{flex:1;font-size:11px}.lab-waiting-player small{font-size:9px;color:#8fb4c8}
+.lab-waiting-spacer{flex:1}
+.lab-start-experiment{width:100%;background:#218e59!important;border-color:#43bd80!important}
+.lab-waiting-sidebar>small{color:#9eb8c8;text-align:center;font-size:10px}
+.lab-waiting-friends-layer{position:fixed;inset:0;z-index:11060;display:grid;place-items:center;padding:18px;background:rgba(3,10,18,.78)}
+.lab-waiting-friends-card{width:min(440px,100%);max-height:min(620px,85vh);overflow:auto;padding:22px;border:1px solid #35586c;border-radius:16px;background:#0d2030;color:#eaf5fc;box-shadow:0 20px 65px #0009}
+.lab-waiting-friends-card h3{margin:0 0 7px}.lab-waiting-friends-card p{margin:0 0 16px;color:#a9c2d4;font-size:12px;line-height:1.5}
+.lab-home-invite-toast{border-color:#3e7182}
+.lab-start-experiment:disabled{opacity:.6;cursor:wait}
+@media(max-width:850px){.lab-waiting-layout{grid-template-columns:1fr;grid-template-rows:minmax(260px,55vh) minmax(0,1fr)}.lab-waiting-sidebar{display:grid;grid-template-columns:1fr 1fr;align-content:start;overflow:auto;border-left:0;border-top:1px solid #29465c;padding:10px}.lab-waiting-sidebar>.eyebrow,.lab-waiting-sidebar h3,.lab-waiting-sidebar p,.lab-waiting-participants,.lab-waiting-sidebar>small{grid-column:1/-1}.lab-waiting-spacer{display:none}.lab-start-experiment,.lab-open-friends{align-self:end}}
