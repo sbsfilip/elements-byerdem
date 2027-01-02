@@ -155,7 +155,7 @@ const labExpected = id => id === 'titration'
   : ['chamber','gasA','gasB','open','diffuse'];
 function labRoomView(room) {
   return {
-    code: room.code, missionId: room.missionId, startedAt: room.startedAt,
+    code: room.code, missionId: room.missionId, hostId: room.hostId, startedAt: room.startedAt,
     step: room.step, actions: room.actions,
     participants: Object.values(room.participants).map(p => ({id:p.id,name:p.name})),
     status: room.status
