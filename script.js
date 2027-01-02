@@ -454,7 +454,7 @@ function buildThreeWaitingRoom_2027(){
  const legs=[];for(const x of [-.15,.15]){const l=new THREE.Mesh(new THREE.BoxGeometry(.2,.72,.22),dark);l.position.set(x,.39,0);player.add(l);legs.push(l);}
  player.position.set(0,0,5);scene.add(player);
  const keys={};let yaw=0,pitch=0,locked=false,frame=0,doorOpening=false,doorOpenedAt=0;
- const mobileControls=addLabMobileControls_2027(container,keys,null);
+ const mobileControls=addLabMobileControls_2027(container,keys,null);if(window.matchMedia("(pointer: coarse)").matches){const enter=$("#lab3dEnter");if(enter)enter.style.display="none";}
  let touchLook=null;
  renderer.domElement.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"){touchLook={id:e.pointerId,x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture?.(e.pointerId);}});
  renderer.domElement.addEventListener("pointermove",e=>{if(touchLook&&touchLook.id===e.pointerId){yaw-=(e.clientX-touchLook.x)*.009;pitch=Math.max(-1.1,Math.min(1.1,pitch-(e.clientY-touchLook.y)*.009));touchLook.x=e.clientX;touchLook.y=e.clientY;e.preventDefault();}});
@@ -555,7 +555,7 @@ function buildThreeLab(mission){
  player.position.set(0,0,5);scene.add(player);
  const targetObjects=[beaker,flask,neck,burette,buretteTap,bottle,chamber];
  const raycaster=new THREE.Raycaster();const keys={};let yaw=0,pitch=0,locked=false,frame=0;
- const mobileControls=addLabMobileControls_2027(container,keys,()=>{const st=activeExperimentState;if(st&&!st.finished){const expected=st.mission.id==="titration"?["beaker","base","indicator","burette","acid","drop"]:["chamber","gasA","gasB","open","diffuse"];if(st.step<expected.length)useExperimentTool(expected[st.step]);}});
+ const mobileControls=addLabMobileControls_2027(container,keys,()=>{const st=activeExperimentState;if(st&&!st.finished){const expected=st.mission.id==="titration"?["beaker","base","indicator","burette","acid","drop"]:["chamber","gasA","gasB","open","diffuse"];if(st.step<expected.length)useExperimentTool(expected[st.step]);}});if(window.matchMedia("(pointer: coarse)").matches){const enter=$("#lab3dEnter");if(enter)enter.style.display="none";}
  let touchLook=null;
  renderer.domElement.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"){touchLook={id:e.pointerId,x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture?.(e.pointerId);}});
  renderer.domElement.addEventListener("pointermove",e=>{if(touchLook&&touchLook.id===e.pointerId){yaw-=(e.clientX-touchLook.x)*.009;pitch=Math.max(-1.25,Math.min(1.25,pitch-(e.clientY-touchLook.y)*.009));touchLook.x=e.clientX;touchLook.y=e.clientY;e.preventDefault();}});
