@@ -660,7 +660,8 @@ function buildThreeLab(mission){
   labModelController.abort();
   labModelError(new Error("Laboratuvar model sunucusu 60 saniye içinde yanıt vermedi."));
  },60000);
- const labModelUrl=(API_BASE||"").replace(/\/$/,"")+"/api/lab/model.glb";
+  const labAssetBase=new URL("assets/lab/",document.baseURI).href;
+  const labModelUrl=new URL("elements_science_lab.glb",labAssetBase).href;
  const labModelError=error=>{
   if(modelLoadFinished)return;
   modelLoadFinished=true;clearTimeout(modelLoadTimeout);
@@ -686,7 +687,7 @@ function buildThreeLab(mission){
   .then(buffer=>{
    if(modelLoadFinished)return;
    if(buffer.byteLength<1000||new DataView(buffer).getUint32(0,true)!==0x46546c67)throw new Error("Sunucudan geçerli GLB dosyası gelmedi.");
-   labAssetLoader.parse(buffer,(API_BASE||"").replace(/\/$/,"")+"/api/lab/",gltf=>{
+    labAssetLoader.parse(buffer,labAssetBase,gltf=>{
     if(modelLoadFinished)return;
     modelLoadFinished=true;clearTimeout(modelLoadTimeout);
     const model=gltf.scene;
