@@ -2904,3 +2904,22 @@ body.race-screen-open{overflow:hidden!important}
 }
 .experiment-game-viewport .lab3d-crosshair:before,
 .experiment-game-viewport .lab3d-crosshair:after{content:none!important;display:none!important}
+
+
+/* Desktop lab aim point: one crisp white pixel-sized marker, no ring or lines. */
+@media (pointer:fine){
+ .experiment-game-window .experiment-game-viewport .lab3d-crosshair{
+  display:block!important;position:absolute!important;z-index:30!important;
+  top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;
+  width:5px!important;height:5px!important;min-width:5px!important;min-height:5px!important;
+  margin:0!important;padding:0!important;transform:translate(-50%,-50%)!important;
+  border:0!important;border-radius:50%!important;background:#fff!important;
+  color:transparent!important;font-size:0!important;line-height:0!important;
+  opacity:1!important;box-shadow:0 0 2px #000,0 0 4px #fff8!important;
+  pointer-events:none!important;user-select:none!important;
+ }
+ .experiment-game-window .experiment-game-viewport .lab3d-crosshair:before,
+ .experiment-game-window .experiment-game-viewport .lab3d-crosshair:after{
+  content:none!important;display:none!important;
+ }
+}
