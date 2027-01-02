@@ -483,23 +483,28 @@ function addLabInventory_2027(viewport){
  inventory.dispose=()=>viewport.removeEventListener("wheel",onWheel);
  render();return inventory;
 }
-function addLabMobileControls_2027(viewport,keys,onInteract){
+function addLabMobileControls_2027(viewport,keys,onInteract,onLook){
  const panel=document.createElement("div");panel.className="lab-mobile-controls";
- panel.innerHTML='<div class="lab-mobile-joystick" role="application" aria-label="Hareket konsolu"><div class="lab-mobile-joystick-ring"><div class="lab-mobile-joystick-knob"></div></div></div><button class="lab-mobile-interact" type="button" aria-label="Malzeme al">✋</button>';
+ panel.innerHTML='<div class="lab-mobile-look-pad" aria-label="Etrafa bakmak için sürükle"></div><div class="lab-mobile-joystick" role="application" aria-label="Hareket konsolu"><div class="lab-mobile-joystick-ring"><div class="lab-mobile-joystick-knob"></div></div></div><button class="lab-mobile-interact" type="button" aria-label="Malzeme al">✋</button>';
  viewport.appendChild(panel);
- const base=panel.querySelector(".lab-mobile-joystick-ring"),knob=panel.querySelector(".lab-mobile-joystick-knob"),interact=panel.querySelector(".lab-mobile-interact");
+ const base=panel.querySelector(".lab-mobile-joystick-ring"),knob=panel.querySelector(".lab-mobile-joystick-knob"),interact=panel.querySelector(".lab-mobile-interact"),lookPad=panel.querySelector(".lab-mobile-look-pad");
  if(!onInteract)interact.hidden=true;
- let pointer=null;
- const reset=()=>{pointer=null;knob.style.transform="translate(-50%,-50%)";["KeyW","KeyA","KeyS","KeyD"].forEach(code=>keys[code]=false);};
- base.addEventListener("pointerdown",e=>{e.preventDefault();pointer=e.pointerId;base.setPointerCapture?.(e.pointerId);move(e);});
+ let movePointer=null,lookPointer=null,lastX=0,lastY=0;
+ const resetMove=()=>{movePointer=null;knob.style.transform="translate(-50%,-50%)";["KeyW","KeyA","KeyS","KeyD"].forEach(code=>keys[code]=false);};
  const move=e=>{
-  if(pointer!==e.pointerId)return;e.preventDefault();
-  const rect=base.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=rect.width*.32,len=Math.hypot(dx,dy),scale=len>max?max/len:1,x=dx*scale,y=dy*scale;
+  if(movePointer!==e.pointerId)return;e.preventDefault();
+  const rect=base.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=rect.width*.39,len=Math.hypot(dx,dy),scale=len>max?max/len:1,x=dx*scale,y=dy*scale;
   knob.style.transform="translate(calc(-50% + "+x+"px),calc(-50% + "+y+"px))";
-  const nx=x/max,ny=y/max,threshold=.22;
+  const nx=x/max,ny=y/max,threshold=.16;
   keys.KeyW=ny< -threshold;keys.KeyS=ny>threshold;keys.KeyA=nx< -threshold;keys.KeyD=nx>threshold;
  };
- base.addEventListener("pointermove",move);base.addEventListener("pointerup",reset);base.addEventListener("pointercancel",reset);base.addEventListener("lostpointercapture",reset);
+ base.addEventListener("pointerdown",e=>{e.preventDefault();movePointer=e.pointerId;base.setPointerCapture?.(e.pointerId);move(e);});
+ base.addEventListener("pointermove",move);
+ base.addEventListener("pointerup",resetMove);base.addEventListener("pointercancel",resetMove);base.addEventListener("lostpointercapture",resetMove);
+ lookPad.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch"&&e.pointerType!=="pen")return;e.preventDefault();lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;lookPad.setPointerCapture?.(e.pointerId);});
+ lookPad.addEventListener("pointermove",e=>{if(lookPointer!==e.pointerId)return;e.preventDefault();const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;onLook?.(dx,dy);});
+ const stopLook=e=>{if(lookPointer===e.pointerId)lookPointer=null;};
+ lookPad.addEventListener("pointerup",stopLook);lookPad.addEventListener("pointercancel",stopLook);lookPad.addEventListener("lostpointercapture",stopLook);
  interact.addEventListener("pointerdown",e=>{e.preventDefault();onInteract?.();});
  return panel;
 }
@@ -527,12 +532,7 @@ function buildThreeWaitingRoom_2027(){
  const legs=[];for(const x of [-.15,.15]){const l=new THREE.Mesh(new THREE.BoxGeometry(.2,.72,.22),dark);l.position.set(x,.39,0);player.add(l);legs.push(l);}
  player.position.set(0,0,5);player.visible=false;scene.add(player);
  const keys={};let yaw=0,pitch=0,locked=false,frame=0,doorOpening=false,doorOpenedAt=0;
- const mobileControls=addLabMobileControls_2027(container,keys,null),inventoryUI=addLabInventory_2027(container);if(window.matchMedia("(pointer: coarse)").matches){const enter=$("#lab3dEnter");if(enter)enter.style.display="none";}
- let touchLook=null;
- renderer.domElement.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"){touchLook={id:e.pointerId,x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture?.(e.pointerId);}});
- renderer.domElement.addEventListener("pointermove",e=>{if(touchLook&&touchLook.id===e.pointerId){yaw-=(e.clientX-touchLook.x)*.009;pitch=Math.max(-1.1,Math.min(1.1,pitch-(e.clientY-touchLook.y)*.009));touchLook.x=e.clientX;touchLook.y=e.clientY;e.preventDefault();}});
- const stopTouchLook=e=>{if(touchLook&&touchLook.id===e.pointerId)touchLook=null;};
- renderer.domElement.addEventListener("pointerup",stopTouchLook);renderer.domElement.addEventListener("pointercancel",stopTouchLook);
+ const mobileControls=addLabMobileControls_2027(container,keys,null,(dx,dy)=>{yaw-=dx*.012;pitch=Math.max(-1.1,Math.min(1.1,pitch-dy*.012));}),inventoryUI=addLabInventory_2027(container);if(window.matchMedia("(pointer: coarse)").matches){const enter=$("#lab3dEnter");if(enter)enter.style.display="none";}
  const onKey=e=>{keys[e.code]=true;if(["KeyW","KeyA","KeyS","KeyD","Space"].includes(e.code))e.preventDefault();};const offKey=e=>{keys[e.code]=false;};
  const onMouse=e=>{if(!locked)return;yaw-=e.movementX*.0022;pitch=Math.max(-1.1,Math.min(1.1,pitch-e.movementY*.0022));};
  const onLock=()=>{locked=document.pointerLockElement===renderer.domElement;const b=$("#lab3dEnter");if(b)b.style.display=locked?"none":"block";};
@@ -646,12 +646,7 @@ function buildThreeLab(mission){
   if(!inventoryUI.addItem({id:item.id,name:item.name,icon:item.icon}))return;
   item.collected=true;item.objects.forEach(object=>{object.visible=false;});
  }
- const mobileControls=addLabMobileControls_2027(container,keys,pickupLabMaterial);if(window.matchMedia("(pointer: coarse)").matches){const enter=$("#lab3dEnter");if(enter)enter.style.display="none";}
- let touchLook=null;
- renderer.domElement.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"){touchLook={id:e.pointerId,x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture?.(e.pointerId);}});
- renderer.domElement.addEventListener("pointermove",e=>{if(touchLook&&touchLook.id===e.pointerId){yaw-=(e.clientX-touchLook.x)*.009;pitch=Math.max(-1.25,Math.min(1.25,pitch-(e.clientY-touchLook.y)*.009));touchLook.x=e.clientX;touchLook.y=e.clientY;e.preventDefault();}});
- const stopTouchLook=e=>{if(touchLook&&touchLook.id===e.pointerId)touchLook=null;};
- renderer.domElement.addEventListener("pointerup",stopTouchLook);renderer.domElement.addEventListener("pointercancel",stopTouchLook);
+ const mobileControls=addLabMobileControls_2027(container,keys,pickupLabMaterial,(dx,dy)=>{yaw-=dx*.012;pitch=Math.max(-1.25,Math.min(1.25,pitch-dy*.012));});if(window.matchMedia("(pointer: coarse)").matches){const enter=$("#lab3dEnter");if(enter)enter.style.display="none";}
  const onKey=e=>{keys[e.code]=true;if(["KeyW","KeyA","KeyS","KeyD","Space","KeyF"].includes(e.code))e.preventDefault();if(e.code==="KeyE"&&!e.repeat)useNextLabStep();if(e.code==="KeyF"&&!e.repeat)pickupLabMaterial();};
  const offKey=e=>{keys[e.code]=false;};
  const onMouse=e=>{if(!locked)return;yaw-=e.movementX*.0022;pitch-=e.movementY*.0022;pitch=Math.max(-1.25,Math.min(1.25,pitch));};
