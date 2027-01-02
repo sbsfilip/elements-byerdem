@@ -771,7 +771,7 @@ function buildThreeLab(mission){
  renderer.domElement.addEventListener("click",onClick);document.addEventListener("pointerlockchange",onLock);document.addEventListener("mousemove",onMouse);document.addEventListener("keydown",onKey);document.addEventListener("keyup",offKey);
  
  function useNextLabStep(){
-  const s=activeExperimentState;if(!s||s.finished)return;
+  const s=activeExperimentState;if(!s||s.finished||s.actionInFlight)return;
   
   if(Math.hypot(player.position.x,player.position.z-.25)>4.25){const f=$("#experimentFeedback");if(f){f.textContent="Malzemeyi yapım tezgâhına getir ve tezgâhın önünde işlemi gerçekleştir.";f.classList.add("mistake");}return;}
   const required=(s.mission.id==="titration"?["beaker","base","indicator","burette","acid"]:["chamber","gasA","gasB",null,null])[s.step];
@@ -790,11 +790,12 @@ function buildThreeLab(mission){
  labThreeCleanup=dispose;
 }
 async function useExperimentTool(tool){
- const s=activeExperimentState;if(!s||s.finished)return;
+ const s=activeExperimentState;if(!s||s.finished||s.actionInFlight)return;s.actionInFlight=true;
  try{
-  const d=await labRequest("/api/lab/rooms/"+s.roomCode+"/action",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,action:tool})});
+  const d=await labRequest("/api/lab/rooms/"+encodeURIComponent(s.roomCode)+"/action",{method:"POST",body:JSON.stringify({playerId:activeRacePlayerId,action:tool})});
   applyLabRoom(d.room,d.remaining);
  }catch(e){const f=$("#experimentFeedback");if(f){f.textContent=e.message;f.classList.add("mistake");}}
+ finally{if(activeExperimentState===s)s.actionInFlight=false;}
 }
 function applyLabRoom(room,remaining){
  const s=activeExperimentState;if(!s||!room)return;s.participants=room.participants||[];
