@@ -705,30 +705,9 @@ function buildThreeLab(mission){
   {id:"gasA",name:"A gazı",icon:"💨",objects:[gasAJar]},
   {id:"gasB",name:"B gazı",icon:"💨",objects:[gasBJar]}
  ];
- // Load a complete CC0 research-laboratory scene instead of the procedural room shell.
- const labAssetUrl="https://cdn.3dassets.dev/assets/37185/v1/model.glb";
- const assetLoader=new THREE.GLTFLoader();
- assetLoader.load(labAssetUrl,gltf=>{
-  const model=gltf.scene;model.updateMatrixWorld(true);
-  const initial=new THREE.Box3().setFromObject(model),size=initial.getSize(new THREE.Vector3());
-  const scale=Math.min(22.2/Math.max(size.x,.01),15/Math.max(size.z,.01));
-  model.scale.setScalar(scale);model.updateMatrixWorld(true);
-  let bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3());
-  model.position.x-=center.x;model.position.z-=center.z;model.position.y-=bounds.min.y;model.updateMatrixWorld(true);
-  bounds=new THREE.Box3().setFromObject(model);
-  const keep=new Set([player,...targetObjects,beakerLiquid,...gasDots]);
-  [...scene.children].forEach(child=>{if(!keep.has(child)&&!child.isLight)scene.remove(child);});
-  scene.add(model);
-  labBounds={minX:bounds.min.x+.22,maxX:bounds.max.x-.22,minZ:bounds.min.z+.22,maxZ:bounds.max.z-.22};
-  labObstacles=[];
-  model.traverse(node=>{
-   if(!node.isMesh)return;
-   node.geometry.computeBoundingBox();
-   const b=new THREE.Box3().setFromObject(node),d=b.getSize(new THREE.Vector3());
-   if(d.x>.28&&d.z>.28&&d.y>.48&&d.x<8.5&&d.z<8.5&&b.min.y<1.9&&b.max.y>.5)labObstacles.push([b.min.x,b.max.x,b.min.z,b.max.z]);
-   node.castShadow=true;node.receiveShadow=true;
-  });
- },progress=>{if(progress.total)console.info("Laboratuvar modeli yükleniyor: "+Math.round(progress.loaded/progress.total*100)+"%");},error=>{console.error("Hazır laboratuvar modeli yüklenemedi; yedek laboratuvar kullanılacak.",error);const notice=document.createElement("div");notice.className="lab-model-load-error";notice.textContent="3D laboratuvar modeli yüklenemedi. Bağlantıyı kontrol edip yeniden deneyin.";container.appendChild(notice);});
+ // Laboratuvar sahnesi yukarıda Three.js ile tamamen oluşturuldu.
+ // Harici GLB/GLTF yüklemesi kullanılmıyor; böylece GLTFLoader CDN hatası
+ // laboratuvarın açılmasını engelleyemez ve sahne hazır olduğunda doğrudan çalışır.
  const objectItems=new Map();pickupGroups.forEach(item=>item.objects.forEach(object=>objectItems.set(object,item)));
  function findNearbyLabMaterial(){raycaster.setFromCamera(new THREE.Vector2(0,0),camera);const hits=raycaster.intersectObjects(targetObjects.filter(object=>object.visible),false);const hit=hits.find(result=>result.distance<=4.2&&objectItems.has(result.object));return hit?objectItems.get(hit.object):null;}
  function dropHeldLabMaterial(){if(!heldMobileItem)return;const item=heldMobileItem;item.collected=false;item.objects.forEach(object=>{object.visible=true;});heldMobileItem=null;mobileControls?.setHeld(null);}
