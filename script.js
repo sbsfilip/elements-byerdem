@@ -410,7 +410,7 @@ function createLabAvatarModel_2027(THREE,person){
  ctx.fillStyle="#fff";ctx.font="bold 38px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(((person.flag||"")+" "+(person.name||"Araştırmacı")).trim().slice(0,24),256,64);
  const texture=new THREE.CanvasTexture(canvas),label=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));
  label.position.y=2.55;label.scale.set(2.4,.6,1);group.add(label);
- group.userData={labelTexture:texture,arms,legs,headPivot,targetX:Number(person.x)||0,targetZ:Number(person.z)||0,targetYaw:Number(person.yaw)||0,lastTargetAt:performance.now(),walkPhase:0,walking:false};
+ let headPhase=0;for(const ch of String(person.id||person.name||""))headPhase=(headPhase*31+ch.charCodeAt(0))%628;group.userData={labelTexture:texture,arms,legs,headPivot,targetX:Number(person.x)||0,targetZ:Number(person.z)||0,targetYaw:Number(person.yaw)||0,lastTargetAt:performance.now(),walkPhase:0,headPhase,walking:false};
  group.position.set(Number(person.x)||0,0,Number(person.z)||0);group.rotation.y=Number(person.yaw)||0;return group;
 }
 function syncLabAvatarModels_2027(THREE,scene,people){
@@ -420,20 +420,21 @@ function syncLabAvatarModels_2027(THREE,scene,people){
   const id=String(p.id);active.add(id);let model=models.get(id);
   if(!model){model=createLabAvatarModel_2027(THREE,p);models.set(id,model);scene.add(model);}
   const x=Number.isFinite(Number(p.x))?Number(p.x):((index%3)-1)*1.5,z=Number.isFinite(Number(p.z))?Number(p.z):(-1-Math.floor(index/3)*1.5),u=model.userData;
-  const dx=x-u.targetX,dz=z-u.targetZ,elapsed=Math.max(.05,(now-u.lastTargetAt)/1000),distance=Math.hypot(dx,dz);
-  if(distance>.012){u.walking=true;u.walkPhase+=Math.min(.7,distance/elapsed*0.11);}
-  else u.walking=false;
+  const dx=x-u.targetX,dz=z-u.targetZ,distance=Math.hypot(dx,dz);
   u.targetX=x;u.targetZ=z;u.targetYaw=Number(p.yaw)||0;u.lastTargetAt=now;
+  if(distance>.012)u.walking=true;
  });
  for(const [id,model] of models){if(!active.has(id)){scene.remove(model);model.userData.labelTexture?.dispose?.();models.delete(id);}}
  // Called from the render loop: smooth movement between server snapshots.
  for(const model of models.values()){
   const u=model.userData,dx=u.targetX-model.position.x,dz=u.targetZ-model.position.z;
   model.position.x+=dx*.19;model.position.z+=dz*.19;
+  u.walking=Math.hypot(dx,dz)>.009;
+  if(u.walking)u.walkPhase+=.22;
   let angle=((u.targetYaw-model.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;model.rotation.y+=angle*.2;
   const phase=u.walkPhase;u.legs[0].rotation.x=u.walking?Math.sin(phase)*.62:0;u.legs[1].rotation.x=u.walking?-Math.sin(phase)*.62:0;
   u.arms[0].rotation.x=u.walking?-Math.sin(phase)*.48:0;u.arms[1].rotation.x=u.walking?Math.sin(phase)*.48:0;
-  u.headPivot.rotation.y=Math.sin(now*.00075+model.id)*.12;u.headPivot.rotation.x=Math.sin(now*.0011)*.035;
+  u.headPivot.rotation.y=Math.sin(now*.00075+u.headPhase)*.12;u.headPivot.rotation.x=Math.sin(now*.0011+u.headPhase)*.035;
   model.position.y=u.walking?Math.abs(Math.sin(phase*2))*.035:0;
  }
 }
