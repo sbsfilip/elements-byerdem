@@ -550,24 +550,31 @@ function openExperimentRoom(room,joined){
 }
 function closeExperimentMission(){leaveLabRoom_2027();clearInterval(activeExperimentTimer);clearInterval(labPollTimer);activeExperimentTimer=null;labPollTimer=null;if(labThreeCleanup)labThreeCleanup();labThreeCleanup=null;labThreeRenderer=null;labThreeScene=null;activeExperimentState=null;const h=$("#experimentSimulationHost");if(h)h.innerHTML="";}
 function ensureThreeLab(mission){
- const loadScript=(src,attribute)=>new Promise((resolve,reject)=>{
-  if(attribute==="data-three-lab"&&window.THREE){resolve();return;}
-  if(attribute==="data-three-lab-loader"&&window.THREE?.GLTFLoader){resolve();return;}
+ const loadScript=(src,attribute,isReady)=>new Promise((resolve,reject)=>{
+  if(isReady())return resolve();
   let script=document.querySelector("script["+attribute+"]");
-  if(script?.dataset.loaded==="true"){resolve();return;}
-  if(!script){
-   script=document.createElement("script");script.src=src;script.setAttribute(attribute,"1");document.head.appendChild(script);
-  }
-  let settled=false;
-  const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error(attribute==="data-three-lab"?"Three.js yüklemesi zaman aşımına uğradı.":"GLTFLoader yüklemesi zaman aşımına uğradı."));}},20000);
-  const done=()=>{if(settled)return;settled=true;clearTimeout(timer);script.dataset.loaded="true";resolve();};
+  if(script?.dataset.loaded==="true"&&!isReady()){script.remove();script=null;}
+  let settled=false,timer;
+  const done=()=>{
+   if(settled)return;settled=true;clearTimeout(timer);script.dataset.loaded="true";
+   if(isReady())resolve();else reject(new Error(attribute==="data-three-lab"?"Three.js doğru sürümde yüklenemedi.":"GLTFLoader dosyası yüklendi ancak THREE.GLTFLoader kurucusu bulunamadı."));
+  };
   const fail=()=>{if(settled)return;settled=true;clearTimeout(timer);reject(new Error(attribute==="data-three-lab"?"Three.js CDN bağlantısı başarısız oldu.":"GLTFLoader CDN bağlantısı başarısız oldu."));};
+  if(!script){script=document.createElement("script");script.src=src;script.setAttribute(attribute,"1");}
   script.addEventListener("load",done,{once:true});script.addEventListener("error",fail,{once:true});
+  timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error(attribute==="data-three-lab"?"Three.js yüklemesi zaman aşımına uğradı.":"GLTFLoader yüklemesi zaman aşımına uğradı."));}},20000);
+  if(!script.isConnected)document.head.appendChild(script);
  });
- loadScript("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js","data-three-lab")
-  .then(()=>loadScript("https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js","data-three-lab-loader"))
-  .then(()=>{if(!window.THREE?.GLTFLoader)throw new Error("GLTFLoader başlatılamadı.");buildThreeLab(mission);})
-  .catch(error=>{const loading=$("#lab3dLoading");if(loading)loading.textContent="3D laboratuvar yüklenemedi: "+error.message;console.error("3D laboratuvar yüklenemedi:",error);});
+ const loadThree=()=>loadScript("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js","data-three-lab",()=>!!window.THREE&&String(window.THREE.REVISION)==="128");
+ const loadGltf=()=>loadScript("https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js","data-three-lab-loader",()=>typeof window.THREE?.GLTFLoader==="function")
+  .catch(()=>loadScript("https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js","data-three-lab-loader-fallback",()=>typeof window.THREE?.GLTFLoader==="function"));
+ return loadThree().then(loadGltf).then(()=>{
+  if(typeof window.THREE?.GLTFLoader!=="function")throw new Error("GLTFLoader kurucusu bulunamadı. Üç boyutlu model aracı başlatılamadı.");
+  buildThreeLab(mission);
+ }).catch(error=>{
+  const loading=$("#lab3dLoading");if(loading)loading.textContent="3D laboratuvar yüklenemedi: "+error.message;
+  console.error("3D laboratuvar yüklenemedi:",error);throw error;
+ });
 }
 function buildThreeLab(mission){
  const THREE=window.THREE,container=$("#lab3dCanvas");if(!container)throw new Error("3D alan bulunamadı");
