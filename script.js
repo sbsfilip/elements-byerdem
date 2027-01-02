@@ -554,25 +554,42 @@ function ensureThreeLab(mission){
   if(isReady())return resolve();
   let script=document.querySelector("script["+attribute+"]");
   if(script?.dataset.loaded==="true"&&!isReady()){script.remove();script=null;}
+  if(!script){script=document.createElement("script");script.setAttribute(attribute,"1");script.src=src;}
   let settled=false,timer;
+  const cleanup=()=>{clearTimeout(timer);script.removeEventListener("load",done);script.removeEventListener("error",fail);};
   const done=()=>{
-   if(settled)return;settled=true;clearTimeout(timer);script.dataset.loaded="true";
-   if(isReady())resolve();else reject(new Error(attribute==="data-three-lab"?"Three.js doğru sürümde yüklenemedi.":"GLTFLoader dosyası yüklendi ancak THREE.GLTFLoader kurucusu bulunamadı."));
+   if(settled)return;settled=true;cleanup();script.dataset.loaded="true";
+   if(isReady())resolve();else reject(new Error("Dosya yüklendi ancak beklenen Three.js bileşeni bulunamadı."));
   };
-  const fail=()=>{if(settled)return;settled=true;clearTimeout(timer);reject(new Error(attribute==="data-three-lab"?"Three.js CDN bağlantısı başarısız oldu.":"GLTFLoader CDN bağlantısı başarısız oldu."));};
-  if(!script){script=document.createElement("script");script.src=src;script.setAttribute(attribute,"1");}
+  const fail=()=>{if(settled)return;settled=true;cleanup();script.remove();reject(new Error("CDN bağlantısı başarısız: "+src));};
   script.addEventListener("load",done,{once:true});script.addEventListener("error",fail,{once:true});
-  timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error(attribute==="data-three-lab"?"Three.js yüklemesi zaman aşımına uğradı.":"GLTFLoader yüklemesi zaman aşımına uğradı."));}},20000);
+  timer=setTimeout(()=>{if(!settled){settled=true;cleanup();script.remove();reject(new Error("CDN zaman aşımına uğradı: "+src));}},15000);
   if(!script.isConnected)document.head.appendChild(script);
  });
- const loadThree=()=>loadScript("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js","data-three-lab",()=>!!window.THREE&&String(window.THREE.REVISION)==="128");
- const loadGltf=()=>loadScript("https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js","data-three-lab-loader",()=>typeof window.THREE?.GLTFLoader==="function")
-  .catch(()=>loadScript("https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js","data-three-lab-loader-fallback",()=>typeof window.THREE?.GLTFLoader==="function"));
+ const loadFirst=async(sources,attribute,isReady)=>{
+  let lastError;
+  for(let i=0;i<sources.length;i++){
+   if(isReady())return;
+   try{await loadScript(sources[i],attribute+(i?"-fallback-"+i:""),isReady);if(isReady())return;}
+   catch(error){lastError=error;console.warn("3D kitaplığı alternatif kaynağa geçiliyor:",error.message);}
+  }
+  throw lastError||new Error("3D kitaplığı yüklenemedi.");
+ };
+ const loadThree=()=>loadFirst([
+  "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
+  "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js",
+  "https://unpkg.com/three@0.128.0/build/three.min.js"
+ ],"data-three-lab",()=>!!window.THREE&&String(window.THREE.REVISION)==="128");
+ const loadGltf=()=>loadFirst([
+  "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js",
+  "https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js",
+  "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/js/loaders/GLTFLoader.js"
+ ],"data-three-lab-loader",()=>typeof window.THREE?.GLTFLoader==="function");
  return loadThree().then(loadGltf).then(()=>{
-  if(typeof window.THREE?.GLTFLoader!=="function")throw new Error("GLTFLoader kurucusu bulunamadı. Üç boyutlu model aracı başlatılamadı.");
+  if(typeof window.THREE?.GLTFLoader!=="function")throw new Error("GLTFLoader kurucusu bulunamadı.");
   buildThreeLab(mission);
  }).catch(error=>{
-  const loading=$("#lab3dLoading");if(loading)loading.textContent="3D laboratuvar yüklenemedi: "+error.message;
+  const loading=$("#lab3dLoading");if(loading)loading.textContent="3D laboratuvar yüklenemedi: "+(error?.message||"Bilinmeyen hata");
   console.error("3D laboratuvar yüklenemedi:",error);throw error;
  });
 }
