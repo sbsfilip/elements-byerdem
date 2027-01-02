@@ -312,6 +312,30 @@ function findReaction(reactants){
 function renderExperiment(){
  content.innerHTML=`
  <div class="table-heading"><div><div class="eyebrow">ELEMENTS / 02</div><h1 class="page-title">AI Chemistry Lab</h1><p class="page-description">Build formulas, balance equations and explore the chemistry behind each reaction.</p></div><span class="ai-status"><i></i> SMART STUDY MODE</span></div>
+ <section class="virtual-lab panel">
+  <div class="virtual-lab-top">
+   <div><div class="eyebrow">INTERACTIVE 3D LAB / 01</div><h2>Virtual Chemistry Lab</h2><p class="muted small">Laboratuvar masasını döndür, araçları seç ve deney adımlarını uygula.</p></div>
+   <span class="virtual-lab-live"><i></i> SIMULATION READY</span>
+  </div>
+  <div class="virtual-lab-stage" id="virtualLabStage">
+   <div class="virtual-lab-loading" id="virtualLabLoading"><span class="spinner"></span><span>3D laboratuvar hazırlanıyor…</span></div>
+   <div class="virtual-lab-fallback" id="virtualLabFallback" hidden>3D görünüm bu cihazda yüklenemedi. Deney kontrollerini kullanmaya devam edebilirsin.</div>
+   <div class="virtual-lab-hud"><span>LAB 01</span><span id="labStatus">Deney için hazır</span></div>
+   <div class="virtual-lab-caption">SÜRÜKLE: MASAYI DÖNDÜR · TEKERLEK: YAKINLAŞTIR</div>
+  </div>
+  <div class="virtual-lab-console">
+   <div class="virtual-lab-console-head"><div><div class="eyebrow">EXPERIMENT CONTROL</div><h3>Asit–baz gösteri deneyi</h3></div><span class="lab-level">LEVEL 01</span></div>
+   <p class="muted small">Göstermelik ve güvenli bir simülasyondur. Behere su ekle, indikatör damlat ve ısıtmanın renk üzerindeki etkisini gözlemle.</p>
+   <div class="virtual-lab-actions">
+    <button class="btn" id="labAddWater" type="button">＋ Su ekle</button>
+    <button class="btn secondary" id="labAddIndicator" type="button">＋ İndikatör</button>
+    <button class="btn secondary" id="labHeat" type="button">♨ Isıt</button>
+    <button class="btn secondary" id="labStir" type="button">↻ Karıştır</button>
+    <button class="btn secondary" id="labReset" type="button">Sıfırla</button>
+   </div>
+   <div class="virtual-lab-readout"><span>Çözelti durumu</span><strong id="labReadout">Boş beher · Henüz işlem yapılmadı</strong></div>
+  </div>
+ </section>
  <div class="experiment-layout">
   <section class="panel experiment-panel">
    <div class="lab-heading"><div><div class="eyebrow">01 / FORMULA BUILDER</div><h2>Compound Builder</h2></div><span class="lab-icon">⌬</span></div>
@@ -359,7 +383,87 @@ function renderExperiment(){
  $("#assistantForm").onsubmit=e=>{e.preventDefault();const q=$("#assistantQuestion").value.trim();if(!q)return;$("#assistantQuestion").value="";answerQuestion(q);};
  document.querySelectorAll(".prompt-chip").forEach(b=>b.onclick=()=>answerQuestion(b.dataset.question));
  updateFormulaPreview();
+ initElementsVirtualLab();
 }
+
+let elementsLabThreeLoader=null;
+function initElementsVirtualLab(){
+ const stage=$("#virtualLabStage");if(!stage)return;
+ const status=$("#labStatus"),readout=$("#labReadout"),loading=$("#virtualLabLoading"),fallback=$("#virtualLabFallback");
+ let state={water:false,indicator:false,heated:false,stirred:false};
+ const update=()=>{
+  if(status)status.textContent=state.indicator?(state.heated?"Isıtma gözlemleniyor":"İndikatör eklendi"):state.water?"Su behere eklendi":"Deney için hazır";
+  if(readout)readout.textContent=!state.water?"Boş beher · Önce su ekle":!state.indicator?"Renksiz çözelti · İndikatör bekleniyor":state.heated?"Renk değişimi gözlemlendi · Simülasyon tamamlandı":state.stirred?"Çözelti karıştırıldı · Renk homojen":"İndikatör eklendi · Karıştırmayı deneyebilirsin";
+ };
+ const loadThree=()=>new Promise((resolve,reject)=>{
+  if(window.THREE){resolve(window.THREE);return;}
+  if(elementsLabThreeLoader){elementsLabThreeLoader.then(resolve).catch(reject);return;}
+  elementsLabThreeLoader=new Promise((res,rej)=>{
+   const script=document.createElement("script");script.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";script.async=true;
+   script.onload=()=>window.THREE?res(window.THREE):rej(new Error("Three.js unavailable"));
+   script.onerror=()=>rej(new Error("3D engine could not load"));document.head.appendChild(script);
+  });elementsLabThreeLoader.then(resolve).catch(reject);
+ });
+ loadThree().then(THREE=>{
+  if(!stage.isConnected)return;
+  if(loading)loading.remove();
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1b2b);scene.fog=new THREE.Fog(0x0b1b2b,13,25);
+  const camera=new THREE.PerspectiveCamera(34,stage.clientWidth/Math.max(1,stage.clientHeight),.1,100);camera.position.set(7,7,9);camera.lookAt(0,1,0);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(stage.clientWidth,stage.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;stage.insertBefore(renderer.domElement,stage.querySelector(".virtual-lab-hud"));renderer.domElement.className="virtual-lab-canvas";
+  scene.add(new THREE.HemisphereLight(0xb9dcff,0x172333,1.7));
+  const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(4,9,5);key.castShadow=true;scene.add(key);
+  const rim=new THREE.PointLight(0x38bdf8,2.5,12);rim.position.set(-4,4,-3);scene.add(rim);
+  const mat=(color,rough=.55,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+  const wood=mat(0x8b684b),dark=mat(0x243c50),steel=mat(0x9bb2c2,.25,.8),glass=new THREE.MeshPhysicalMaterial({color:0xc8efff,metalness:0,roughness:.08,transparent:true,opacity:.22, transmission:.35, side:THREE.DoubleSide}),liquidMat=new THREE.MeshPhysicalMaterial({color:0x55c9e8,transparent:true,opacity:.68,roughness:.15});
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),mat(0x102638));floor.rotation.x=-Math.PI/2;floor.position.y=-.05;floor.receiveShadow=true;scene.add(floor);
+  const table=new THREE.Mesh(new THREE.BoxGeometry(8,.28,4.6),wood);table.position.y=1;table.castShadow=true;table.receiveShadow=true;scene.add(table);
+  for(const x of [-3.5,3.5])for(const z of [-1.8,1.8]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.22,1.05,.22),dark);leg.position.set(x,.45,z);leg.castShadow=true;scene.add(leg);}
+  const tray=new THREE.Mesh(new THREE.BoxGeometry(2.8,.08,2.2),dark);tray.position.set(-.2,1.18,.05);scene.add(tray);
+  const beakerGroup=new THREE.Group();beakerGroup.position.set(-.2,1.23,.05);scene.add(beakerGroup);
+  const beaker=new THREE.Mesh(new THREE.CylinderGeometry(.55,.48,1.25,48,1,true),glass);beaker.position.y=.62;beaker.castShadow=true;beakerGroup.add(beaker);
+  const bottom=new THREE.Mesh(new THREE.CircleGeometry(.48,48),glass);bottom.rotation.x=-Math.PI/2;bottom.position.y=.02;beakerGroup.add(bottom);
+  const liquid=new THREE.Mesh(new THREE.CylinderGeometry(.45,.43,.08,48),liquidMat);liquid.position.y=.13;liquid.visible=false;beakerGroup.add(liquid);
+  const rimMesh=new THREE.Mesh(new THREE.TorusGeometry(.52,.035,10,48),steel);rimMesh.rotation.x=Math.PI/2;rimMesh.position.y=1.25;beakerGroup.add(rimMesh);
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,.58,32,1,true),glass);neck.position.set(1.65,1.56,.2);scene.add(neck);
+  const flaskBody=new THREE.Mesh(new THREE.SphereGeometry(.55,32,24),glass);flaskBody.scale.set(1,1.18,1);flaskBody.position.set(1.65,1.35,.2);scene.add(flaskBody);
+  const flaskLiquid=new THREE.Mesh(new THREE.SphereGeometry(.43,24,16),liquidMat);flaskLiquid.scale.set(1,.8,1);flaskLiquid.position.set(1.65,1.12,.2);flaskLiquid.visible=false;scene.add(flaskLiquid);
+  const stand=new THREE.Mesh(new THREE.BoxGeometry(.12,2.6,.12),steel);stand.position.set(2.9,2.45,-.9);scene.add(stand);
+  const base=new THREE.Mesh(new THREE.BoxGeometry(1.1,.12,.65),dark);base.position.set(2.9,1.25,-.9);scene.add(base);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(1.25,.1,.1),steel);arm.position.set(2.45,3.45,-.9);scene.add(arm);
+  const tube=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,1.3,24,1,true),glass);tube.position.set(1.95,2.75,-.9);scene.add(tube);
+  const shelf=new THREE.Mesh(new THREE.BoxGeometry(2.4,.12,.65),dark);shelf.position.set(-2.7,2.55,-1.45);scene.add(shelf);
+  for(let i=0;i<3;i++){const jar=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.62,24),glass);jar.position.set(-3.45+i*.72,2.9,-1.45);scene.add(jar);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.12,24),steel);cap.position.set(-3.45+i*.72,3.27,-1.45);scene.add(cap);}
+  const labelMat=mat(0x2a526d);const monitor=new THREE.Mesh(new THREE.BoxGeometry(1.25,.85,.12),labelMat);monitor.position.set(-3,1.85,.9);monitor.rotation.y=.3;scene.add(monitor);
+  const glow=new THREE.PointLight(0x1aa8d4,1.1,4);glow.position.set(-3,2.1,1.5);scene.add(glow);
+  const grid=new THREE.GridHelper(12,24,0x24445a,0x193449);grid.position.y=.02;scene.add(grid);
+  let dragging=false,lastX=0,lastY=0,rotY=-.25,rotX=.0,zoom=1;
+  const rig=new THREE.Group();while(scene.children.length>0){break;}scene.add(rig);
+  const movable=[table,tray,beakerGroup,neck,flaskBody,flaskLiquid,stand,base,arm,tube,shelf,monitor];movable.forEach(obj=>{scene.remove(obj);rig.add(obj);}); 
+  const onDown=e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture?.(e.pointerId);};
+  const onMove=e=>{if(!dragging)return;rotY+=(e.clientX-lastX)*.008;rotX=Math.max(-.35,Math.min(.55,rotX+(e.clientY-lastY)*.005));lastX=e.clientX;lastY=e.clientY;rig.rotation.set(rotX,rotY,0);};
+  const onUp=()=>dragging=false;renderer.domElement.addEventListener("pointerdown",onDown);renderer.domElement.addEventListener("pointermove",onMove);renderer.domElement.addEventListener("pointerup",onUp);renderer.domElement.addEventListener("pointercancel",onUp);
+  renderer.domElement.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(.78,Math.min(1.35,zoom+(e.deltaY>0?-.05:.05)));camera.position.set(7*zoom,7*zoom,9*zoom);camera.lookAt(0,1.6,0);},{passive:false});
+  let animation=0;const animate=()=>{if(!stage.isConnected){cancelAnimationFrame(animation);renderer.dispose();return;}animation=requestAnimationFrame(animate);if(state.stirred&&state.indicator){liquid.rotation.y+=.045;flaskLiquid.rotation.y+=.025;}renderer.render(scene,camera);};animate();
+  const resize=()=>{if(!stage.isConnected){window.removeEventListener("resize",resize);return;}const w=stage.clientWidth,h=stage.clientHeight;if(w&&h){camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}};window.addEventListener("resize",resize);
+  stage.dataset.ready="true";
+  stage._elementsLab={liquid,flaskLiquid,renderer,scene,rig};
+  const sync=()=>{liquid.visible=state.water;flaskLiquid.visible=state.water;if(state.indicator){liquidMat.color.set(state.heated?0x9b72e8:0x42c6a5);}else{liquidMat.color.set(0x55c9e8);}liquid.scale.y=state.water?(state.indicator?.45:.16):.08;liquid.position.y=state.indicator?.42:.13;flaskLiquid.material=liquidMat;};
+  stage._elementsLab.sync=sync;sync();
+ }).catch(()=>{
+  if(loading)loading.hidden=true;if(fallback)fallback.hidden=false;
+ });
+ const act=(name)=>{
+  if(name==="water")state.water=true;
+  if(name==="indicator"&&state.water)state.indicator=true;
+  if(name==="heat"&&state.indicator)state.heated=!state.heated;
+  if(name==="stir"&&state.water)state.stirred=true;
+  if(name==="reset")state={water:false,indicator:false,heated:false,stirred:false};
+  stage._elementsLab?.sync?.();update();
+ };
+ $("#labAddWater").onclick=()=>act("water");$("#labAddIndicator").onclick=()=>act("indicator");$("#labHeat").onclick=()=>act("heat");$("#labStir").onclick=()=>act("stir");$("#labReset").onclick=()=>act("reset");
+ update();
+}
+
 function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 function updateFormulaPreview(){const input=$("#compoundInput"),preview=$("#formulaPreview");if(!input||!preview)return;const raw=input.value.trim();if(!raw){preview.textContent="Formula preview";return;}try{parseFormula(raw);preview.innerHTML=raw.replace(/([A-Z][a-z]?)(\d+)/g,"$1<sub>$2</sub>").replace(/\)(\d+)/g,")<sub>$1</sub>");}catch(e){preview.textContent="Check formula syntax · "+e.message;}}
 function showReactionMessage(message,type="info"){const target=$("#reactionResult");target.innerHTML="";const box=document.createElement("div");box.className=`reaction-message ${type}`;if(type==="error")box.textContent=message;else box.innerHTML=message;target.appendChild(box);}
